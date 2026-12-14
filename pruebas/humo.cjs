@@ -141,6 +141,26 @@ const servidor = http.createServer((q, r) => {
     ok('r2', 'el enlace de WhatsApp de la ficha es un botón con borde', await p.$eval('#pvWa', e => parseFloat(getComputedStyle(e).borderTopWidth) >= 1 && parseFloat(getComputedStyle(e).minHeight) >= 44));
   }
 
+  if (grupos.includes('r3')) {
+    const r = await p.evaluate(() => {
+      if (typeof normalizeProduct !== 'function') return { falta: true };
+      const viejo = normalizeProduct('x', { nombre: 'Polera', color: 'Negro', precio: 100, tallas: [{ t: 'M', n: 1 }, { t: 'L', n: 0 }], fotos: [{ g: 'img/a.webp' }] });
+      const nuevo = normalizeProduct('y', { nombre: 'Tee', precio: 185, fotos: [{ g: 'img/b.webp' }], variantes: [
+        { talla: 'S', color: 'Rojo', n: 2 }, { talla: 'S', color: 'Azul', n: 1 }, { talla: 'M', color: 'Rojo', n: 0 },
+        { talla: '', color: 'Verde', n: 5 }, { talla: 'L', color: 'Rojo', n: -3 }, { talla: 'S', color: 'Rojo', n: 4 } ] });
+      return { viejo, nuevo };
+    });
+    ok('r3', 'existe normalizeProduct(id, crudo)', !r.falta);
+    if (!r.falta) {
+      ok('r3', 'formato viejo: tallas se vuelven variantes con el color de la prenda', JSON.stringify(r.viejo.variants) === JSON.stringify([{ sku: 'x|M|Negro', talla: 'M', color: 'Negro', n: 1 }, { sku: 'x|L|Negro', talla: 'L', color: 'Negro', n: 0 }]), JSON.stringify(r.viejo.variants));
+      ok('r3', 'formato viejo: sizes sigue igual que antes', JSON.stringify(r.viejo.sizes) === JSON.stringify([{ t: 'M', n: 1 }, { t: 'L', n: 0 }]));
+      ok('r3', 'variantes: sin talla se descartan, n negativo es 0, sku repetido se queda con el primero', JSON.stringify(r.nuevo.variants.map(v => v.sku)) === JSON.stringify(['y|S|Rojo', 'y|S|Azul', 'y|M|Rojo', 'y|L|Rojo']) && r.nuevo.variants.find(v => v.sku === 'y|L|Rojo').n === 0 && r.nuevo.variants.find(v => v.sku === 'y|S|Rojo').n === 2, JSON.stringify(r.nuevo.variants));
+      ok('r3', 'variantes: sizes suma el stock por talla en orden de aparición', JSON.stringify(r.nuevo.sizes) === JSON.stringify([{ t: 'S', n: 3 }, { t: 'M', n: 0 }, { t: 'L', n: 0 }]), JSON.stringify(r.nuevo.sizes));
+      ok('r3', 'variantes: colors lista los colores con stock', JSON.stringify(r.nuevo.colors) === JSON.stringify(['Rojo', 'Azul']), JSON.stringify(r.nuevo.colors));
+      ok('r3', 'formato viejo: colors es el color de la prenda si tiene stock', JSON.stringify(r.viejo.colors) === JSON.stringify(['Negro']));
+    }
+  }
+
   await b.close(); servidor.close();
   console.log(fallos ? `\n${fallos} FALLAS` : '\nTODO PASA');
   process.exit(fallos ? 1 : 0);
