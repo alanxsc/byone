@@ -93,6 +93,54 @@ const servidor = http.createServer((q, r) => {
     ok('t4', 'los filtros de categoría avisan que se deslizan (máscara)', await p.$eval('#chips', e => { const s = getComputedStyle(e); return (s.maskImage || s.webkitMaskImage || 'none') !== 'none'; }));
   }
 
+  if (grupos.includes('r1')) {
+    const inv = await p.evaluate(() => {
+      const malos = [];
+      const tallasV = () => [...document.querySelectorAll('#tallas [data-action="talla"]')].map(b => b.dataset.val);
+      const cats = ['', ...[...document.querySelectorAll('#chips [data-action="cat"]')].map(b => b.dataset.val).filter(Boolean)];
+      for (const t of tallasV()) for (const c of cats) {
+        ACTIONS.cat({ dataset: { val: '' } }); ACTIONS.talla({ dataset: { val: t } }); ACTIONS.cat({ dataset: { val: c } });
+        if (talla && !tallasV().includes(talla)) malos.push(`${t}->${c}`);
+      }
+      ACTIONS.limpiar();
+      return malos;
+    });
+    ok('r1', 'la talla activa nunca queda oculta al cambiar de categoría', inv.length === 0, JSON.stringify(inv.slice(0, 5)));
+    ok('r1', 'unaLinea quita saltos de línea', await p.evaluate(() => typeof unaLinea === 'function' && unaLinea(' a\nb\r\nc d ') === 'a b c d'));
+    ok('r1', 'fotoUrl acepta rutas locales y rechaza externas o con ..', await p.evaluate(() => typeof fotoUrl === 'function' && fotoUrl('img/prendas/a.webp') === 'img/prendas/a.webp' && fotoUrl('https://evil.com/a.jpg') === '' && fotoUrl('../a.webp') === '' && fotoUrl('javascript:alert(1)') === ''));
+    ok('r1', 'la marca del saludo sale de ajustes.marca', await p.evaluate(() => CONFIG.brand === 'Savage Bolivia'));
+    ok('r1', 'un ajuste ausente conserva el valor anterior', await p.evaluate(() => {
+      CONFIG.whatsappGroup = 'https://chat.whatsapp.com/ABC';
+      const d = structuredClone(DEMO_DATA); delete d.ajustes.grupo; applyCatalog(d);
+      const okA = CONFIG.whatsappGroup === 'https://chat.whatsapp.com/ABC';
+      d.ajustes.grupo = 'javascript:alert(1)'; applyCatalog(d);
+      return okA && CONFIG.whatsappGroup === '';
+    }));
+    const chip = await p.$('#tallas [data-action="talla"]');
+    if (chip) {
+      const val = await chip.getAttribute('data-val');
+      await chip.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+      ok('r1', 'el foco vuelve al chip de talla tras elegirlo', await p.evaluate(v => document.activeElement?.dataset?.val === v && document.activeElement.closest('#tallas') !== null, val));
+      await p.evaluate(() => ACTIONS.limpiar());
+    } else ok('r1', 'hay chips de talla', false);
+  }
+
+  if (grupos.includes('r2')) {
+    ok('r2', 'los filtros tienen rótulos Categoría y Talla', await p.$$eval('.filtros__titulo', es => { const t = es.map(e => e.textContent.trim()); return t.includes('Categoría') && t.includes('Talla'); }));
+    ok('r2', 'el botón del menú dice Menú', /^Men[uú]$/i.test((await p.$eval('.cab__indice', e => e.textContent)).trim()));
+    ok('r2', 'los chips inactivos parecen botones (tienen borde)', await p.$eval('#tallas .chip:not([aria-pressed="true"])', e => parseFloat(getComputedStyle(e).borderTopWidth) >= 1).catch(() => false));
+    ok('r2', 'el precio de la tarjeta queda abajo (tarjeta en columna)', await p.$eval('#grid .prenda:not(.prenda--vendida)', e => getComputedStyle(e).display === 'flex' && getComputedStyle(e).flexDirection === 'column'));
+    await p.click('#grid .prenda:not(.prenda--vendida) a.prenda__foto'); await p.waitForTimeout(800);
+    const t = await p.$('#pvBody .talla:not([disabled])');
+    if (t) {
+      const antes = await t.evaluate(e => getComputedStyle(e).backgroundColor);
+      await t.click(); await p.waitForTimeout(200);
+      const despues = await t.evaluate(e => getComputedStyle(e).backgroundColor);
+      ok('r2', 'la talla elegida en la ficha cambia de fondo', antes !== despues, `${antes} -> ${despues}`);
+    } else ok('r2', 'la ficha tiene tallas', false);
+    ok('r2', 'el enlace de WhatsApp de la ficha es un botón con borde', await p.$eval('#pvWa', e => parseFloat(getComputedStyle(e).borderTopWidth) >= 1 && parseFloat(getComputedStyle(e).minHeight) >= 44));
+  }
+
   await b.close(); servidor.close();
   console.log(fallos ? `\n${fallos} FALLAS` : '\nTODO PASA');
   process.exit(fallos ? 1 : 0);
