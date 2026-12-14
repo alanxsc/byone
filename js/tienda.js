@@ -33,6 +33,7 @@ const NUEVO_MS = 7 * 864e5;
 let CATEGORIES = [], PRODUCTS = [], ALL = {}, byId = {}, SETS = [], FITS = [], DROPS = {}, PORTADA = {}, ACTOS = {};
 let RES = {};          // tallas apartadas en pedidos pendientes: "id|talla" -> cantidad
 let ready = false, routed = false, DEMO = false, DEMO_DATA = null;
+let REAL = false;      // ajustes.modo === 'catalogo': la web es la tienda, no una demo
 
 /* ==========================================================================
    Utilidades y estado
@@ -40,6 +41,13 @@ let ready = false, routed = false, DEMO = false, DEMO_DATA = null;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Enlaces externos: solo https y solo en los hosts permitidos; lo demás queda vacío */
+function safeUrl(url, hosts) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && hosts.includes(u.hostname) ? url : '';
+  } catch { return ''; }
+}
 const money = n => 'Bs ' + n;
 const prendas = n => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
 const quieto = () => window.Escena?.pausado() ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,10 +160,16 @@ const LUGAR_OK = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,'#°\/()-]{1,79}$/u;
 
 const conTiempo = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('sin respuesta')), ms))]);
 
-/* Catálogo de ejemplo (solo en localhost). Las fechas van relativas a ahora. */
+/* Catálogo de ejemplo (solo en localhost). Las fechas van relativas a ahora.
+   ?catalogo=... solo acepta una ruta relativa simple a un .json: sin "..",
+   sin URL absolutas y sin vacío. Cualquier otra cosa cae al catálogo demo. */
+function catalogoUrl(valor) {
+  const v = String(valor ?? '');
+  return /^[\w-]+(\/[\w-]+)*\.json$/.test(v) ? v : 'demo/catalogo.json';
+}
 async function catalogoDemo() {
   if (!DEMO_DATA) {
-    const r = await fetch('demo/catalogo.json', { cache: 'no-cache' });
+    const r = await fetch(catalogoUrl(PARAMS.get('catalogo')), { cache: 'no-cache' });
     const d = await r.json();
     const ahora = Date.now();
     Object.values(d.prendas || {}).forEach(p => { if ('creadoRel' in p) { p.creado = ahora + p.creadoRel; delete p.creadoRel; } });
@@ -163,7 +177,11 @@ async function catalogoDemo() {
     if (PARAMS.get('demo') === 'sin-drop') d.drops = {};
     DEMO_DATA = d;
   }
-  if (!DEMO) { DEMO = true; $('#avisoDemo').hidden = false; }
+  if (!DEMO) {
+    DEMO = true;
+    REAL = DEMO_DATA.ajustes?.modo === 'catalogo';
+    if (!REAL) $('#avisoDemo').hidden = false;
+  }
   return structuredClone(DEMO_DATA);
 }
 
@@ -217,8 +235,8 @@ function toProduct(id, p) {
 function applyCatalog(data) {
   const a = data.ajustes || {};
   CONFIG.whatsapp = /^[67]\d{7}$/.test(a.whatsapp || '') ? '591' + a.whatsapp : '';
-  if (typeof a.grupo === 'string') CONFIG.whatsappGroup = a.grupo;
-  if (typeof a.instagram === 'string') CONFIG.instagram = a.instagram;
+  CONFIG.whatsappGroup = safeUrl(a.grupo, ['chat.whatsapp.com']);
+  CONFIG.instagram = safeUrl(a.instagram, ['instagram.com', 'www.instagram.com']);
   CATEGORIES = Array.isArray(data.categorias) ? data.categorias : [];
   DROPS = data.drops || {};
   SETS = Object.entries(data.conjuntos || {}).map(([id, s]) => ({ id, name: s?.nombre || '' }));
@@ -494,8 +512,9 @@ function route() {
   const h = location.hash;
   if (h.startsWith('#p=')) {
     if (!ready) return; // se vuelve a llamar cuando llega el catálogo
-    const id = decodeURIComponent(h.slice(3));
-    if (byId[id] && !vendida(byId[id])) { showPv(id); return; }
+    let id = '';
+    try { id = decodeURIComponent(h.slice(3)); } catch { /* hash mal formado: se cierra la ficha */ }
+    if (id && byId[id] && !vendida(byId[id])) { showPv(id); return; }
     history.replaceState(null, '', location.pathname + location.search);
     toast('Esa prenda ya no está disponible.');
   }
@@ -670,8 +689,9 @@ async function placeOrder() {
     }
     sum = items.reduce((a, it) => a + it.precio, 0);
     if (DEMO) {
-      // Datos de ejemplo: no se registra nada, solo se arma el mensaje
-      code = 'PRUEBA';
+      // Datos de ejemplo: no se registra nada, solo se arma el mensaje.
+      // En modo catálogo se usa un código corto, como en la tienda real.
+      code = REAL ? Date.now().toString(36).slice(-5).toUpperCase() : 'PRUEBA';
     } else {
       const user = await sesion();
       const { db, fs } = await fb();
@@ -710,10 +730,14 @@ async function placeOrder() {
   if (!DEMO) { bag = bag.filter(i => !items.some(it => it.id === i.id && it.talla === i.size)); saveBag(); }
   refresh();
   modal.dataset.kind = 'success';
-  modal.setAttribute('aria-label', 'Pedido registrado');
+  modal.setAttribute('aria-label', REAL ? 'Pedido listo' : 'Pedido registrado');
+  const titulo = REAL ? `Pedido #${code} listo` : `Pedido #${code} ${DEMO ? 'de prueba' : 'registrado'}`;
+  const texto = DEMO
+    ? (REAL ? 'Envíalo por WhatsApp para confirmarlo. Ahí coordinamos el pago y la entrega.' : 'Con datos de ejemplo no se registra nada; el mensaje sí se arma igual.')
+    : 'Tus tallas quedan apartadas. Envíalo por WhatsApp para confirmarlo; ahí coordinamos el pago y la entrega.';
   $('#modalBody').innerHTML = `<div class="listo">
-    <h2 class="titulo-m">Pedido #${code} ${DEMO ? 'de prueba' : 'registrado'}</h2>
-    <p>${DEMO ? 'Con datos de ejemplo no se registra nada; el mensaje sí se arma igual.' : 'Tus tallas quedan apartadas. Envíalo por WhatsApp para confirmarlo; ahí coordinamos el pago y la entrega.'}</p>
+    <h2 class="titulo-m">${titulo}</h2>
+    <p>${texto}</p>
     <a class="boton boton--tinta" href="${waLink(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp<span aria-hidden="true">→</span></a>
     <p class="apagado">${prendas(items.length)} · ${money(sum)}</p>
   </div>`;
