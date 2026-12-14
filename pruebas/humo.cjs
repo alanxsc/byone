@@ -161,6 +161,32 @@ const servidor = http.createServer((q, r) => {
     }
   }
 
+  if (grupos.includes('r4')) {
+    const r = await p.evaluate(() => {
+      const out = {};
+      try { out.urlDefecto = catalogoUrl(null); out.urlMala = catalogoUrl('../x.json'); out.urlBuena = catalogoUrl('demo/catalogo.json'); } catch (e) { out.err = e.message; }
+      try { out.m0 = money(0); out.m150 = money(150); } catch (e) { out.err = e.message; }
+      const p0 = PRODUCTS.find(x => x.sizes.some(s => avail(x, s.t)));
+      p0.price = 0;
+      try { out.card = cardHTML(p0); } catch (e) { out.err = e.message; }
+      try { addToBag(p0.id, p0.sizes.find(s => avail(p0, s.t)).t, true); out.enBolsa = bag.some(i => i.id === p0.id); } catch (e) { out.err2 = e.message; }
+      out.id = p0.id;
+      return out;
+    });
+    ok('r4', 'el catálogo por defecto es datos/catalogo.json', r.urlDefecto === 'datos/catalogo.json' && r.urlMala === 'datos/catalogo.json' && r.urlBuena === 'demo/catalogo.json', JSON.stringify(r));
+    ok('r4', 'money(0) dice "Precio por confirmar" y money(150) "Bs 150"', r.m0 === 'Precio por confirmar' && r.m150 === 'Bs 150', `${r.m0} / ${r.m150}`);
+    ok('r4', 'la tarjeta sin precio no muestra "Bs 0"', r.card && !/Bs\s*0\b/.test(r.card) && r.card.includes('Precio por confirmar'));
+    ok('r4', 'una prenda sin precio no entra a la bolsa', r.enBolsa === false, r.err2 || '');
+    await p.evaluate(id => { location.hash = '#p=' + id; }, r.id);
+    await p.waitForSelector('#pvAdd', { state: 'visible', timeout: 5000 }).catch(() => {});
+    const tallaBtn = await p.$('#pv .talla:not([disabled])');
+    if (tallaBtn) await tallaBtn.click();
+    const add = await p.$eval('#pvAdd', e => ({ dis: e.disabled, txt: e.textContent })).catch(() => ({}));
+    const wa = await p.$eval('#pvWa', e => decodeURIComponent(e.href)).catch(() => '');
+    ok('r4', 'ficha sin precio: botón de bolsa desactivado y sin "Bs 0"', add.dis === true && !/Bs\s*0\b/.test(add.txt || ''), JSON.stringify(add));
+    ok('r4', 'ficha sin precio: WhatsApp pregunta el precio', /precio/i.test(wa) && !/Bs\s*0\b/.test(wa), wa.slice(0, 160));
+  }
+
   await b.close(); servidor.close();
   console.log(fallos ? `\n${fallos} FALLAS` : '\nTODO PASA');
   process.exit(fallos ? 1 : 0);
