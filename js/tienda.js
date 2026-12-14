@@ -48,6 +48,13 @@ function safeUrl(url, hosts) {
     return u.protocol === 'https:' && hosts.includes(u.hostname) ? url : '';
   } catch { return ''; }
 }
+/* Texto en una sola línea: se usa al armar el mensaje de WhatsApp */
+const unaLinea = s => String(s ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
+/* Fotos: solo rutas locales con extensión de imagen; lo demás queda vacío */
+function fotoUrl(u) {
+  const v = String(u ?? '');
+  return !v.includes('..') && /^[\w-]+(\/[\w.-]+)*\.(webp|jpe?g|png|avif)$/i.test(v) ? v : '';
+}
 const money = n => 'Bs ' + n;
 const prendas = n => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
 const quieto = () => window.Escena?.pausado() ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -227,7 +234,7 @@ function toProduct(id, p) {
     id, name: p.nombre || '', brand: p.marca || '', cat: p.cat || '', color: p.color || '',
     price: Number(p.precio) || 0, desc: p.desc || '',
     sizes: (p.tallas || []).map(s => ({ t: String(s.t), n: Number(s.n) || 0 })).filter(s => s.t),
-    fotos: (p.fotos || []).filter(f => f && (f.g || f.s)),
+    fotos: (p.fotos || []).map(f => f && ({ g: fotoUrl(f.g), s: fotoUrl(f.s) })).filter(f => f && (f.g || f.s)),
     set: p.conjunto || '', drop: p.drop || '', visible: p.visible !== false,
     orden: Number(p.orden) || 0, creado: Number(p.creado) || 0,
     medidas: { largo: num(m.largo, 0), ancho: num(m.ancho, 0) },
@@ -236,13 +243,20 @@ function toProduct(id, p) {
 function applyCatalog(data) {
   const a = data.ajustes || {};
   CONFIG.whatsapp = /^[67]\d{7}$/.test(a.whatsapp || '') ? '591' + a.whatsapp : '';
-  CONFIG.whatsappGroup = safeUrl(a.grupo, ['chat.whatsapp.com']);
-  CONFIG.instagram = safeUrl(a.instagram, ['instagram.com', 'www.instagram.com']);
+  // Un ajuste ausente conserva el valor anterior; uno presente e inválido queda vacío
+  if ('grupo' in a) CONFIG.whatsappGroup = safeUrl(a.grupo, ['chat.whatsapp.com']);
+  if ('instagram' in a) CONFIG.instagram = safeUrl(a.instagram, ['instagram.com', 'www.instagram.com']);
+  const marca = unaLinea(a.marca);
+  if (typeof a.marca === 'string' && marca) CONFIG.brand = marca.slice(0, 40);
   CATEGORIES = Array.isArray(data.categorias) ? data.categorias : [];
   DROPS = data.drops || {};
   SETS = Object.entries(data.conjuntos || {}).map(([id, s]) => ({ id, name: s?.nombre || '' }));
-  FITS = (data.fits || []).filter(f => f && (f.g || f.s));
+  FITS = (data.fits || []).map(f => f && ({ g: fotoUrl(f.g), s: fotoUrl(f.s) })).filter(f => f && (f.g || f.s));
   PORTADA = data.portada || {};
+  if (PORTADA.foto1) {
+    const f1 = { g: fotoUrl(PORTADA.foto1.g), s: fotoUrl(PORTADA.foto1.s) };
+    PORTADA.foto1 = f1.g || f1.s ? f1 : null;
+  }
   ALL = Object.fromEntries(Object.entries(data.prendas || {}).map(([id, p]) => [id, toProduct(id, p)]));
   ready = true;
   refresh();
@@ -745,8 +759,8 @@ async function placeOrder() {
   }
   const where = m === 'delivery' ? `Delivery en Santa Cruz, ${zone}` : `Envío a ${city}`;
   const msg = [
-    `Hola ${CONFIG.brand}, quiero hacer este pedido (#${code}):`, '',
-    ...items.map(it => `• ${it.nombre}, talla ${it.talla}: ${money(it.precio)}`), '',
+    `Hola ${unaLinea(CONFIG.brand)}, quiero hacer este pedido (#${code}):`, '',
+    ...items.map(it => `• ${unaLinea(it.nombre)}, talla ${unaLinea(it.talla)}: ${money(it.precio)}`), '',
     `Total: ${money(sum)}`, `Nombre: ${name}`, `Celular: +591 ${phone}`,
     `Entrega: ${where}`, `Pago: ${pay === 'efectivo' ? 'Efectivo' : 'QR o transferencia'}`,
     ...(note ? [`Nota: ${note}`] : []),
@@ -860,14 +874,26 @@ function observarApariciones() {
 /* ==========================================================================
    Eventos
    ========================================================================== */
+/* Después de repintar los chips, el foco vuelve al chip activo de su grupo */
+function enfocarChip(grupo, valor) {
+  const g = $(grupo);
+  if (!g) return;
+  const chips = $$('.chip', g);
+  (chips.find(b => b.dataset.val === valor) || chips[0])?.focus({ preventScroll: true });
+}
+
 const ACTIONS = {
   menu: () => openLayer(menuDrawer),
   bag: () => openBag(),
   close: el => closeLayer(el.closest('.layer')),
   open: el => openProduct(el.dataset.id),
   'pv-close': () => closeProduct(),
-  cat: el => { cat = el.dataset.val; renderShop(); observarApariciones(); },
-  talla: el => { talla = el.dataset.val === talla ? '' : el.dataset.val; renderShop(); observarApariciones(); },
+  cat: el => {
+    cat = el.dataset.val;
+    if (talla && !tallasConStock().includes(talla)) talla = '';
+    renderShop(); observarApariciones(); enfocarChip('#chips', cat);
+  },
+  talla: el => { talla = el.dataset.val === talla ? '' : el.dataset.val; renderShop(); observarApariciones(); enfocarChip('#tallas', talla); },
   limpiar: () => {
     cat = ''; talla = ''; busca = '';
     const b = $('#buscar');
