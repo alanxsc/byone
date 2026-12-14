@@ -1,0 +1,820 @@
+{
+  "prendas": {
+    "chaqueta-tnf-roja": {
+      "nombre": "Chaqueta The North Face roja",
+      "marca": "The North Face",
+      "cat": "Chaquetas",
+      "color": "rojo",
+      "precio": 0,
+      "antes": 0,
+      "desc": "The North Face Waterproof Jacket en color rojo, disponible en talla S.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 1,
+      "tallas": [
+        {
+          "t": "S",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/chaqueta-tnf-roja-1.webp",
+          "s": "img/savage/s/chaqueta-tnf-roja-1.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -86400000
+    },
+    "zapatos-nauticos-bershka": {
+      "nombre": "Zapatos náuticos chunky Bershka",
+      "marca": "Bershka",
+      "cat": "Calzado",
+      "color": "negro",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Zapatos náuticos de estilo chunky en color negro de la marca Bershka.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 2,
+      "tallas": [
+        {
+          "t": "42",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/zapatos-nauticos-bershka-1.webp",
+          "s": "img/savage/s/zapatos-nauticos-bershka-1.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -172800000
+    },
+    "sueter-bershka-distressed": {
+      "nombre": "Suéter Bershka distressed",
+      "marca": "Bershka",
+      "cat": "Suéteres",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Suéter Bershka con diseño estilo distressed y detalles deshilachados.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 3,
+      "tallas": [
+        {
+          "t": "S",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/sueter-bershka-distressed-1.webp",
+          "s": "img/savage/s/sueter-bershka-distressed-1.webp"
+        },
+        {
+          "g": "img/savage/sueter-bershka-distressed-2.webp",
+          "s": "img/savage/s/sueter-bershka-distressed-2.webp"
+        },
+        {
+          "g": "img/savage/sueter-bershka-distressed-3.webp",
+          "s": "img/savage/s/sueter-bershka-distressed-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -259200000
+    },
+    "sueter-streetwear-grafico": {
+      "nombre": "Suéter streetwear gráfico",
+      "marca": "",
+      "cat": "Suéteres",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Suéter de estilo streetwear audaz, con textura y diseño gráfico disruptivo.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 4,
+      "tallas": [
+        {
+          "t": "S",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/sueter-streetwear-grafico-1.webp",
+          "s": "img/savage/s/sueter-streetwear-grafico-1.webp"
+        },
+        {
+          "g": "img/savage/sueter-streetwear-grafico-2.webp",
+          "s": "img/savage/s/sueter-streetwear-grafico-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -345600000
+    },
+    "chaqueta-rompiendo": {
+      "nombre": "Chaqueta Rompiendo estilo Lacoste",
+      "marca": "",
+      "cat": "Chaquetas",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Chaqueta Rompiendo, pieza icónica del estilo Lacoste Sport de los años 80 y 90.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 5,
+      "tallas": [
+        {
+          "t": "L",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/chaqueta-rompiendo-1.webp",
+          "s": "img/savage/s/chaqueta-rompiendo-1.webp"
+        },
+        {
+          "g": "img/savage/chaqueta-rompiendo-2.webp",
+          "s": "img/savage/s/chaqueta-rompiendo-2.webp"
+        },
+        {
+          "g": "img/savage/chaqueta-rompiendo-3.webp",
+          "s": "img/savage/s/chaqueta-rompiendo-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -432000000
+    },
+    "hoodie-golf-wang-cafe": {
+      "nombre": "Hoodie Golf Wang café",
+      "marca": "Golf Wang",
+      "cat": "Hoodies",
+      "color": "café/chocolate",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Hoodie premium estilo streetwear de Golf Wang, con logo frontal GOLF bordado.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 6,
+      "tallas": [
+        {
+          "t": "M",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/hoodie-golf-wang-cafe-1.webp",
+          "s": "img/savage/s/hoodie-golf-wang-cafe-1.webp"
+        },
+        {
+          "g": "img/savage/hoodie-golf-wang-cafe-2.webp",
+          "s": "img/savage/s/hoodie-golf-wang-cafe-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -518400000
+    },
+    "polera-rosado-chenille": {
+      "nombre": "Polera rosado pastel chenille",
+      "marca": "",
+      "cat": "Poleras",
+      "color": "rosado pastel",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Polera rosado pastel de corte relajado y gráfico frontal en relieve tipo chenille.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 7,
+      "tallas": [
+        {
+          "t": "M",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/polera-rosado-chenille-1.webp",
+          "s": "img/savage/s/polera-rosado-chenille-1.webp"
+        },
+        {
+          "g": "img/savage/polera-rosado-chenille-2.webp",
+          "s": "img/savage/s/polera-rosado-chenille-2.webp"
+        },
+        {
+          "g": "img/savage/polera-rosado-chenille-3.webp",
+          "s": "img/savage/s/polera-rosado-chenille-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -604800000
+    },
+    "camisa-old-money-crema": {
+      "nombre": "Camisa old money blanco crema",
+      "marca": "",
+      "cat": "Camisas",
+      "color": "blanco crema",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Camisa estilo old money en tono blanco crema, de tejido calado, cuello clásico y botones frontales.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 8,
+      "tallas": [
+        {
+          "t": "M",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/camisa-old-money-crema-1.webp",
+          "s": "img/savage/s/camisa-old-money-crema-1.webp"
+        },
+        {
+          "g": "img/savage/camisa-old-money-crema-2.webp",
+          "s": "img/savage/s/camisa-old-money-crema-2.webp"
+        },
+        {
+          "g": "img/savage/camisa-old-money-crema-3.webp",
+          "s": "img/savage/s/camisa-old-money-crema-3.webp"
+        },
+        {
+          "g": "img/savage/camisa-old-money-crema-4.webp",
+          "s": "img/savage/s/camisa-old-money-crema-4.webp"
+        },
+        {
+          "g": "img/savage/camisa-old-money-crema-5.webp",
+          "s": "img/savage/s/camisa-old-money-crema-5.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -691200000
+    },
+    "polera-just-read-my-lips": {
+      "nombre": "Polera Just Read My Lips",
+      "marca": "",
+      "cat": "Poleras",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Polera boxy fit con diseño frontal JUST READ MY LIPS y print de labios rojos atrás.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 9,
+      "tallas": [
+        {
+          "t": "L",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/polera-just-read-my-lips-1.webp",
+          "s": "img/savage/s/polera-just-read-my-lips-1.webp"
+        },
+        {
+          "g": "img/savage/polera-just-read-my-lips-2.webp",
+          "s": "img/savage/s/polera-just-read-my-lips-2.webp"
+        },
+        {
+          "g": "img/savage/polera-just-read-my-lips-3.webp",
+          "s": "img/savage/s/polera-just-read-my-lips-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -777600000
+    },
+    "chaqueta-denim-celeste": {
+      "nombre": "Chaqueta denim celeste",
+      "marca": "",
+      "cat": "Chaquetas",
+      "color": "celeste lavado",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Chaqueta denim en tono celeste lavado con acabado vintage y look relajado.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 10,
+      "tallas": [
+        {
+          "t": "M",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/chaqueta-denim-celeste-1.webp",
+          "s": "img/savage/s/chaqueta-denim-celeste-1.webp"
+        },
+        {
+          "g": "img/savage/chaqueta-denim-celeste-2.webp",
+          "s": "img/savage/s/chaqueta-denim-celeste-2.webp"
+        },
+        {
+          "g": "img/savage/chaqueta-denim-celeste-3.webp",
+          "s": "img/savage/s/chaqueta-denim-celeste-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -864000000
+    },
+    "bomber-bershka": {
+      "nombre": "Bomber Bershka",
+      "marca": "Bershka",
+      "cat": "Chaquetas",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Bomber Bershka minimalista: no necesita logos gigantes cuando el estilo es fino.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 11,
+      "tallas": [
+        {
+          "t": "M",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/bomber-bershka-1.webp",
+          "s": "img/savage/s/bomber-bershka-1.webp"
+        },
+        {
+          "g": "img/savage/bomber-bershka-2.webp",
+          "s": "img/savage/s/bomber-bershka-2.webp"
+        },
+        {
+          "g": "img/savage/bomber-bershka-3.webp",
+          "s": "img/savage/s/bomber-bershka-3.webp"
+        },
+        {
+          "g": "img/savage/bomber-bershka-4.webp",
+          "s": "img/savage/s/bomber-bershka-4.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -950400000
+    },
+    "baggy-jeans-two-tone": {
+      "nombre": "Baggy jeans two-tone",
+      "marca": "",
+      "cat": "Pantalones",
+      "color": "two-tone",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Baggy jeans de diseño two-tone con contraste elegante, sin necesidad de logos.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 12,
+      "tallas": [
+        {
+          "t": "44",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/baggy-jeans-two-tone-1.webp",
+          "s": "img/savage/s/baggy-jeans-two-tone-1.webp"
+        },
+        {
+          "g": "img/savage/baggy-jeans-two-tone-2.webp",
+          "s": "img/savage/s/baggy-jeans-two-tone-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1036800000
+    },
+    "polo-ralph-lauren": {
+      "nombre": "Polo Ralph Lauren talla L",
+      "marca": "Polo Ralph Lauren",
+      "cat": "Poleras",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Polo Ralph Lauren: una prenda con personalidad que eleva cualquier outfit sin esfuerzo.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 13,
+      "tallas": [
+        {
+          "t": "L",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/polo-ralph-lauren-1.webp",
+          "s": "img/savage/s/polo-ralph-lauren-1.webp"
+        },
+        {
+          "g": "img/savage/polo-ralph-lauren-2.webp",
+          "s": "img/savage/s/polo-ralph-lauren-2.webp"
+        },
+        {
+          "g": "img/savage/polo-ralph-lauren-3.webp",
+          "s": "img/savage/s/polo-ralph-lauren-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1123200000
+    },
+    "pantalon-denim-negro": {
+      "nombre": "Pantalón denim baggy negro",
+      "marca": "",
+      "cat": "Pantalones",
+      "color": "negro desgastado",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Pantalón denim negro desgastado con diseño baggy fit, costuras visibles y acabado lavado.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 14,
+      "tallas": [
+        {
+          "t": "34",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/pantalon-denim-negro-1.webp",
+          "s": "img/savage/s/pantalon-denim-negro-1.webp"
+        },
+        {
+          "g": "img/savage/pantalon-denim-negro-2.webp",
+          "s": "img/savage/s/pantalon-denim-negro-2.webp"
+        },
+        {
+          "g": "img/savage/pantalon-denim-negro-3.webp",
+          "s": "img/savage/s/pantalon-denim-negro-3.webp"
+        },
+        {
+          "g": "img/savage/pantalon-denim-negro-4.webp",
+          "s": "img/savage/s/pantalon-denim-negro-4.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1209600000
+    },
+    "pantalon-workwear-vintage": {
+      "nombre": "Pantalón workwear vintage",
+      "marca": "",
+      "cat": "Pantalones",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Estilo vintage/workwear, ideal para outfits urbanos o inspirados en ropa de trabajo.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 15,
+      "tallas": [
+        {
+          "t": "40",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/pantalon-workwear-vintage-1.webp",
+          "s": "img/savage/s/pantalon-workwear-vintage-1.webp"
+        },
+        {
+          "g": "img/savage/pantalon-workwear-vintage-2.webp",
+          "s": "img/savage/s/pantalon-workwear-vintage-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1296000000
+    },
+    "baggy-jacquard-bershka": {
+      "nombre": "Baggy jacquard jeans Bershka",
+      "marca": "Bershka",
+      "cat": "Pantalones",
+      "color": "azul",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Bershka baggy jacquard jeans en azul, publicado con talla 38/40.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 16,
+      "tallas": [
+        {
+          "t": "38/40",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/baggy-jacquard-bershka-1.webp",
+          "s": "img/savage/s/baggy-jacquard-bershka-1.webp"
+        },
+        {
+          "g": "img/savage/baggy-jacquard-bershka-2.webp",
+          "s": "img/savage/s/baggy-jacquard-bershka-2.webp"
+        },
+        {
+          "g": "img/savage/baggy-jacquard-bershka-3.webp",
+          "s": "img/savage/s/baggy-jacquard-bershka-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1382400000
+    },
+    "gorra-feel-the-wind": {
+      "nombre": "Gorra biker Feel the Wind",
+      "marca": "",
+      "cat": "Accesorios",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Estilo biker/rock vintage americano de los 80 y 90, buscado en gorras retro.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 17,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/gorra-feel-the-wind-1.webp",
+          "s": "img/savage/s/gorra-feel-the-wind-1.webp"
+        },
+        {
+          "g": "img/savage/gorra-feel-the-wind-2.webp",
+          "s": "img/savage/s/gorra-feel-the-wind-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1468800000
+    },
+    "pantalon-workwear-khaki": {
+      "nombre": "Pantalón workwear khaki",
+      "marca": "",
+      "cat": "Pantalones",
+      "color": "khaki",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Pantalón estilo workwear en color khaki, con costuras marcadas y detalles utilitarios.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 18,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/pantalon-workwear-khaki-1.webp",
+          "s": "img/savage/s/pantalon-workwear-khaki-1.webp"
+        },
+        {
+          "g": "img/savage/pantalon-workwear-khaki-2.webp",
+          "s": "img/savage/s/pantalon-workwear-khaki-2.webp"
+        },
+        {
+          "g": "img/savage/pantalon-workwear-khaki-3.webp",
+          "s": "img/savage/s/pantalon-workwear-khaki-3.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1555200000
+    },
+    "chaleco-tejido-zigzag": {
+      "nombre": "Chaleco tejido zigzag",
+      "marca": "",
+      "cat": "Suéteres",
+      "color": "blanco y negro",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Chaleco tejido vintage en tonos blanco y negro, con patrón zigzag y detalles de crochet.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 19,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/chaleco-tejido-zigzag-1.webp",
+          "s": "img/savage/s/chaleco-tejido-zigzag-1.webp"
+        },
+        {
+          "g": "img/savage/chaleco-tejido-zigzag-2.webp",
+          "s": "img/savage/s/chaleco-tejido-zigzag-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1641600000
+    },
+    "chaqueta-workwear-beige": {
+      "nombre": "Chaqueta workwear beige",
+      "marca": "",
+      "cat": "Chaquetas",
+      "color": "beige claro con cuello negro",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Chaqueta corte workwear en beige claro con cuello negro y varios bolsillos al frente.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 20,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/chaqueta-workwear-beige-1.webp",
+          "s": "img/savage/s/chaqueta-workwear-beige-1.webp"
+        },
+        {
+          "g": "img/savage/chaqueta-workwear-beige-2.webp",
+          "s": "img/savage/s/chaqueta-workwear-beige-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1728000000
+    },
+    "air-max-1-97-sean": {
+      "nombre": "Nike Air Max 1/97 Sean Wotherspoon",
+      "marca": "Nike",
+      "cat": "Calzado",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Nike Air Max 1/97 Sean Wotherspoon, disponibles en Savage.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 21,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/air-max-1-97-sean-1.webp",
+          "s": "img/savage/s/air-max-1-97-sean-1.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1814400000
+    },
+    "af1-travis-scott-cactus-jack": {
+      "nombre": "Nike AF1 Travis Scott Cactus Jack",
+      "marca": "Nike",
+      "cat": "Calzado",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Travis Scott x Nike Air Force 1 Low Cactus Jack, disponibles en Savage.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 22,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/af1-travis-scott-cactus-jack-1.webp",
+          "s": "img/savage/s/af1-travis-scott-cactus-jack-1.webp"
+        },
+        {
+          "g": "img/savage/af1-travis-scott-cactus-jack-2.webp",
+          "s": "img/savage/s/af1-travis-scott-cactus-jack-2.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1900800000
+    },
+    "af1-travis-scott-cactus-jack-2": {
+      "nombre": "Nike AF1 Travis Scott Cactus Jack 2",
+      "marca": "Nike",
+      "cat": "Calzado",
+      "color": "",
+      "precio": 0,
+      "antes": 0,
+      "desc": "Travis Scott x Nike Air Force 1 Low Cactus Jack, publicado en Savage.",
+      "conjunto": "",
+      "visible": true,
+      "orden": 23,
+      "tallas": [
+        {
+          "t": "Única",
+          "n": 1
+        }
+      ],
+      "fotos": [
+        {
+          "g": "img/savage/af1-travis-scott-cactus-jack-2-1.webp",
+          "s": "img/savage/s/af1-travis-scott-cactus-jack-2-1.webp"
+        }
+      ],
+      "drop": "",
+      "creadoRel": -1987200000
+    }
+  },
+  "categorias": [
+    "Chaquetas",
+    "Hoodies",
+    "Suéteres",
+    "Poleras",
+    "Camisas",
+    "Pantalones",
+    "Calzado",
+    "Accesorios"
+  ],
+  "conjuntos": {},
+  "drops": {},
+  "portada": {
+    "actos": {
+      "portada": {
+        "prenda": "chaqueta-tnf-roja",
+        "foco": {
+          "x": 50,
+          "y": 35
+        }
+      },
+      "tienda": {
+        "prenda": "chaqueta-rompiendo",
+        "foco": {
+          "x": 50,
+          "y": 35
+        }
+      },
+      "fits": {
+        "foto": {
+          "g": "img/savage/fit-01-1.webp",
+          "s": "img/savage/s/fit-01-1.webp"
+        },
+        "foco": {
+          "x": 50,
+          "y": 45
+        }
+      }
+    }
+  },
+  "fits": [
+    {
+      "g": "img/savage/fit-01-1.webp",
+      "s": "img/savage/s/fit-01-1.webp"
+    },
+    {
+      "g": "img/savage/fit-02-1.webp",
+      "s": "img/savage/s/fit-02-1.webp"
+    },
+    {
+      "g": "img/savage/fit-03-1.webp",
+      "s": "img/savage/s/fit-03-1.webp"
+    },
+    {
+      "g": "img/savage/fit-04-1.webp",
+      "s": "img/savage/s/fit-04-1.webp"
+    },
+    {
+      "g": "img/savage/fit-05-1.webp",
+      "s": "img/savage/s/fit-05-1.webp"
+    },
+    {
+      "g": "img/savage/fit-10-1.webp",
+      "s": "img/savage/s/fit-10-1.webp"
+    },
+    {
+      "g": "img/savage/fit-34-1.webp",
+      "s": "img/savage/s/fit-34-1.webp"
+    },
+    {
+      "g": "img/savage/fit-48-1.webp",
+      "s": "img/savage/s/fit-48-1.webp"
+    }
+  ],
+  "ajustes": {
+    "modo": "catalogo",
+    "marca": "Savage Bolivia",
+    "whatsapp": "75057728",
+    "grupo": "",
+    "instagram": "https://www.instagram.com/savagebolivia/",
+    "aviso": ""
+  }
+}
