@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141312'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='800' font-size='24' text-anchor='middle' fill='%23f3f1ef'%3E@B%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400..900&display=swap">
 <link rel="stylesheet" href="css/estilos.css">
 <script>
   // Antes de pintar: apertura (una vez por visita), movimiento pausado y letra de prueba (?letra=inter|archivo)
@@ -64,7 +64,7 @@
   <div class="cab__der">
     <a class="cab__enlace" href="#fits" data-ir="fits">Fits</a>
     <a class="cab__enlace" href="#pedidos" data-ir="pedidos">Pedidos</a>
-    <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Índice</button>
+    <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Menú</button>
     <button class="cab__bolsa" id="bagBtn" data-action="bag">Bolsa<span class="cab__n" data-count hidden>0</span></button>
   </div>
 </header>
@@ -123,8 +123,10 @@
       <p class="folio"><b>02</b>Tienda</p>
       <h2 class="oculto" id="tiendaTitulo">Tienda</h2>
       <div class="buscador"><label class="oculto" for="buscar">Buscar prendas</label><input class="input buscador__input" id="buscar" type="search" placeholder="Buscar: chaqueta, Nike, negro…" autocomplete="off" enterkeyhint="search"></div>
-      <div class="filtros" id="chips" role="group" aria-label="Filtrar por tipo"></div>
-      <div class="filtros filtros--talla" id="tallas" role="group" aria-label="Filtrar por talla"></div>
+      <p class="filtros__titulo" id="catTitulo">Categoría</p>
+      <div class="filtros" id="chips" role="group" aria-labelledby="catTitulo"></div>
+      <p class="filtros__titulo" id="tallaTitulo">Talla</p>
+      <div class="filtros filtros--talla" id="tallas" role="group" aria-labelledby="tallaTitulo"></div>
       <div class="grilla" id="grid" aria-live="polite"></div>
     </div>
     <i class="rasgado rasgado--abajo"></i>
