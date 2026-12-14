@@ -228,17 +228,53 @@ async function boot() {
   }
 }
 
-function toProduct(id, p) {
+/* Formato del catálogo (se aceptan dos; si vienen los dos, manda `variantes`):
+   - Viejo: { tallas: [{ t, n }], color } -> una variante por talla, con el color de la prenda.
+   - Nuevo: { variantes: [{ talla, color, n }] } -> una variante por combinación de talla y color.
+   Cada variante lleva un sku estable `id|talla|color`. Las reservas todavía usan `id|talla`.
+   Las variantes sin talla se descartan, el stock nunca es negativo y un sku repetido
+   se queda con la primera aparición. `sizes` suma el stock por talla y `colors` lista
+   los colores con stock, en orden de aparición. */
+function normalizeProduct(id, p) {
   const m = p.medidas || {};
+  const color = p.color || '';
+  let variants, sizes;
+  if (Array.isArray(p.variantes)) {
+    // Formato nuevo: una variante por talla y color.
+    const vistos = new Set();
+    variants = [];
+    p.variantes.forEach(v => {
+      if (!v) return;
+      const talla = String(v.talla ?? '').trim();
+      if (!talla) return;
+      const col = String(v.color ?? '').trim();
+      const sku = id + '|' + talla + '|' + col;
+      if (vistos.has(sku)) return;
+      vistos.add(sku);
+      variants.push({ sku, talla, color: col, n: Math.max(0, Number(v.n) || 0) });
+    });
+    const porTalla = new Map();
+    variants.forEach(v => porTalla.set(v.talla, (porTalla.get(v.talla) || 0) + v.n));
+    sizes = [...porTalla].map(([t, n]) => ({ t, n }));
+  } else {
+    // Formato viejo: una variante por talla, igual que antes.
+    sizes = (p.tallas || []).map(s => ({ t: String(s.t), n: Number(s.n) || 0 })).filter(s => s.t);
+    variants = sizes.map(s => ({ sku: id + '|' + s.t + '|' + color, talla: s.t, color, n: s.n }));
+  }
+  const colors = [...new Set(variants.filter(v => v.n > 0 && v.color).map(v => v.color))];
   return {
-    id, name: p.nombre || '', brand: p.marca || '', cat: p.cat || '', color: p.color || '',
+    id, name: p.nombre || '', brand: p.marca || '', cat: p.cat || '', color,
     price: Number(p.precio) || 0, desc: p.desc || '',
-    sizes: (p.tallas || []).map(s => ({ t: String(s.t), n: Number(s.n) || 0 })).filter(s => s.t),
+    sizes, variants, colors,
     fotos: (p.fotos || []).map(f => f && ({ g: fotoUrl(f.g), s: fotoUrl(f.s) })).filter(f => f && (f.g || f.s)),
     set: p.conjunto || '', drop: p.drop || '', visible: p.visible !== false,
     orden: Number(p.orden) || 0, creado: Number(p.creado) || 0,
     medidas: { largo: num(m.largo, 0), ancho: num(m.ancho, 0) },
   };
+}
+/* Alias histórico: el resto del código sigue llamando a toProduct. */
+function toProduct(id, p) {
+  return normalizeProduct(id, p);
 }
 function applyCatalog(data) {
   const a = data.ajustes || {};
