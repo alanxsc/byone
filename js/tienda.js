@@ -55,7 +55,7 @@ function fotoUrl(u) {
   const v = String(u ?? '');
   return !v.includes('..') && /^[\w-]+(\/[\w.-]+)*\.(webp|jpe?g|png|avif)$/i.test(v) ? v : '';
 }
-const money = n => 'Bs ' + n;
+const money = n => n > 0 ? 'Bs ' + n : 'Precio por confirmar';
 const prendas = n => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
 const quieto = () => window.Escena?.pausado() ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth = () => (quieto() ? 'instant' : 'smooth');
@@ -170,10 +170,10 @@ const conTiempo = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(
 
 /* Catálogo de ejemplo (solo en localhost). Las fechas van relativas a ahora.
    ?catalogo=... solo acepta una ruta relativa simple a un .json: sin "..",
-   sin URL absolutas y sin vacío. Cualquier otra cosa cae al catálogo demo. */
+   sin URL absolutas y sin vacío. Cualquier otra cosa cae al catálogo por defecto. */
 function catalogoUrl(valor) {
   const v = String(valor ?? '');
-  return /^[\w-]+(\/[\w-]+)*\.json$/.test(v) ? v : 'demo/catalogo.json';
+  return /^[\w-]+(\/[\w-]+)*\.json$/.test(v) ? v : 'datos/catalogo.json';
 }
 async function catalogoDemo() {
   if (!DEMO_DATA) {
@@ -457,7 +457,7 @@ function cardHTML(p) {
       ${img(pic(f[0]), p.name)}
       ${f[1] && isDesktop() ? img(pic(f[1]), '', 'alt') : ''}
       ${esNueva(p) ? '<span class="sello">Nuevo</span>' : ''}
-    </a><h3 class="prenda__nombre">${esc(p.name + marca)}</h3><p class="prenda__talla">${esc(tallaTxt)}</p><p class="prenda__precio">${esc('Bs\u00a0' + p.price)}</p>
+    </a><h3 class="prenda__nombre">${esc(p.name + marca)}</h3><p class="prenda__talla">${esc(tallaTxt)}</p><p class="prenda__precio">${p.price > 0 ? esc('Bs\u00a0' + p.price) : 'Precio por confirmar'}</p>
   </article>`;
 }
 
@@ -542,14 +542,18 @@ function updatePv() {
     b.setAttribute('aria-pressed', String(b.dataset.size === pv.size));
   });
   const left = availTotal(p);
+  const sinPrecio = !(p.price > 0);
   const inBag = pv.size && bag.some(i => i.id === p.id && i.size === pv.size);
   const add = $('#pvAdd');
-  add.disabled = !left || !!inBag;
-  add.textContent = !left ? 'Vendida' : inBag ? 'Ya está en tu bolsa' : `Agregar a la bolsa · ${money(p.price)}`;
+  add.disabled = !left || sinPrecio || !!inBag;
+  add.textContent = !left ? 'Vendida' : sinPrecio ? 'Precio por confirmar' : inBag ? 'Ya está en tu bolsa' : `Agregar a la bolsa · ${money(p.price)}`;
   $('#sizeLabel').textContent = left ? 'Talla' : 'Sin stock';
-  $('#pvWa').href = waLink(left
-    ? `Hola ${CONFIG.brand}, quiero consultar por "${p.name}"${pv.size ? ` en talla ${pv.size}` : ''} (${money(p.price)}). ¿Sigue disponible?`
-    : `Hola ${CONFIG.brand}, ¿va a volver "${p.name}"?`);
+  const enTalla = pv.size ? ` en talla ${pv.size}` : '';
+  $('#pvWa').href = waLink(!left
+    ? `Hola ${CONFIG.brand}, ¿va a volver "${p.name}"?`
+    : sinPrecio
+      ? `Hola ${CONFIG.brand}, ¿qué precio tiene "${p.name}"${enTalla}?`
+      : `Hola ${CONFIG.brand}, quiero consultar por "${p.name}"${enTalla} (${money(p.price)}). ¿Sigue disponible?`);
 }
 
 function showPv(id) {
@@ -598,11 +602,12 @@ function route() {
 /* ==========================================================================
    Bolsa
    ========================================================================== */
-const bagOk = i => !!byId[i.id] && avail(byId[i.id], i.size) > 0;
+const bagOk = i => !!byId[i.id] && avail(byId[i.id], i.size) > 0 && byId[i.id].price > 0;
 const okItems = () => bag.filter(bagOk);
 const total = () => okItems().reduce((a, i) => a + byId[i.id].price, 0);
 function saveBag() { store.set('bag2', bag); renderCount(); if (!bagDrawer.hidden) renderBag(); }
 function addToBag(id, size, quiet = false) {
+  if (!(byId[id]?.price > 0)) { if (!quiet) toast('Esa prenda todavía no tiene precio; pregúntanos por WhatsApp.'); return false; }
   if (bag.some(i => i.id === id && i.size === size)) { if (!quiet) toast('Ya está en tu bolsa.'); return false; }
   bag.push({ id, size });
   saveBag();
