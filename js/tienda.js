@@ -66,6 +66,7 @@ const store = {
 };
 let bag = store.get('bag2', []).filter(i => i && i.id && i.size);   // [{ id, size }]
 let cat = '';
+let talla = '', busca = '';
 let pv = null;
 
 const pic = (f, big = false) => (big ? f?.g || f?.s : f?.s || f?.g) || '';
@@ -260,6 +261,8 @@ function refresh() {
 function showState(kind) {
   const g = $('#grid');
   $('#chips').innerHTML = '';
+  const tallasEl = $('#tallas');
+  if (tallasEl) tallasEl.innerHTML = '';
   if (kind === 'loading') {
     g.innerHTML = Array.from({ length: 8 }, () => `<div class="prenda" aria-hidden="true"><div class="prenda__foto sk"></div><div class="sk sk-linea"></div><div class="sk sk-linea sk-linea--corta"></div></div>`).join('');
     g.setAttribute('aria-busy', 'true');
@@ -372,23 +375,39 @@ function renderLinks() {
 const chipCats = () => CATEGORIES.filter(c => PRODUCTS.some(p => p.cat === c));
 const chipValues = () => chipCats();
 const inChip = (p, v) => !v || p.cat === v;
+const normal = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const pasaFiltros = p => inChip(p, cat) && (!talla || avail(p, talla) > 0) && (!busca || normal([p.name, p.brand, p.color, p.cat].join(' ')).includes(normal(busca)));
+const filtrosActivos = () => !!cat || !!talla || !!busca;
+const ORDEN_TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+function tallasConStock() {
+  const vistas = new Set();
+  PRODUCTS.filter(p => inChip(p, cat)).forEach(p => p.sizes.forEach(s => { if (avail(p, s.t) > 0) vistas.add(s.t); }));
+  const rango = t => { const i = ORDEN_TALLAS.indexOf(t); return i === -1 ? ORDEN_TALLAS.length : i; };
+  return [...vistas].sort((a, b) => rango(a) - rango(b) || a.localeCompare(b));
+}
 // Disponibles primero; las vendidas al final
 const ordenar = list => [...list.filter(p => !vendida(p)), ...list.filter(vendida)];
 
 function cardHTML(p) {
   const f = p.fotos;
-  const nombre = `<h3 class="prenda__nombre">${esc(p.name)}</h3><p class="prenda__meta">${meta(p)}</p>`;
   if (vendida(p)) {
+    const nombre = `<h3 class="prenda__nombre">${esc(p.name)}</h3><p class="prenda__meta">${meta(p)}</p>`;
     return `<article class="prenda prenda--vendida" data-aparece>
       <div class="prenda__foto">${img(pic(f[0]), p.name)}<span class="sello">Vendida</span></div>${nombre}
     </article>`;
   }
+  const conStock = p.sizes.filter(s => avail(p, s.t) > 0).map(s => s.t);
+  const tallaTxt = availTotal(p) === 1
+    ? `Talla ${conStock[0]} · Pieza única`
+    : `Tallas ${conStock.join(' · ')}`;
+  // La marca solo se suma al nombre cuando este todavía no la menciona
+  const marca = p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? ` · ${p.brand}` : '';
   return `<article class="prenda" data-aparece>
     <a class="prenda__foto" href="#p=${esc(p.id)}" data-action="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${money(p.price)}">
       ${img(pic(f[0]), p.name)}
       ${f[1] && isDesktop() ? img(pic(f[1]), '', 'alt') : ''}
       ${esNueva(p) ? '<span class="sello">Nuevo</span>' : ''}
-    </a>${nombre}
+    </a><h3 class="prenda__nombre">${esc(p.name + marca)}</h3><p class="prenda__talla">${esc(tallaTxt)}</p><p class="prenda__precio">${esc('Bs\u00a0' + p.price)}</p>
   </article>`;
 }
 
@@ -398,8 +417,13 @@ function renderShop() {
   const cats = chipCats();
   $('#chips').innerHTML = `<button class="chip" data-action="cat" data-val="" aria-pressed="${!cat}">Todo</button>`
     + cats.map(c => `<button class="chip" data-action="cat" data-val="${esc(c)}" aria-pressed="${cat === c}">${esc(c)}</button>`).join('');
-  const list = ordenar(PRODUCTS.filter(p => inChip(p, cat)));
-  g.innerHTML = list.length ? list.map(cardHTML).join('') : `<div class="vacio"><h3>Todavía no hay prendas aquí</h3><p>Lo nuevo llega primero al grupo de WhatsApp.</p></div>`;
+  const tallasEl = $('#tallas');
+  if (tallasEl) tallasEl.innerHTML = tallasConStock().map(t => `<button class="chip" data-action="talla" data-val="${esc(t)}" aria-pressed="${talla === t}">${esc(t)}</button>`).join('');
+  const list = ordenar(PRODUCTS.filter(pasaFiltros));
+  g.innerHTML = list.length ? list.map(cardHTML).join('')
+    : filtrosActivos()
+      ? `<div class="vacio"><h3>No hay prendas con ese filtro</h3><button class="boton boton--linea" data-action="limpiar">Limpiar filtros</button></div>`
+      : `<div class="vacio"><h3>Todavía no hay prendas aquí</h3><p>Lo nuevo llega primero al grupo de WhatsApp.</p></div>`;
 }
 
 /* ==========================================================================
@@ -843,6 +867,13 @@ const ACTIONS = {
   open: el => openProduct(el.dataset.id),
   'pv-close': () => closeProduct(),
   cat: el => { cat = el.dataset.val; renderShop(); observarApariciones(); },
+  talla: el => { talla = el.dataset.val === talla ? '' : el.dataset.val; renderShop(); observarApariciones(); },
+  limpiar: () => {
+    cat = ''; talla = ''; busca = '';
+    const b = $('#buscar');
+    if (b) { b.value = ''; b.focus({ preventScroll: true }); }
+    renderShop(); observarApariciones();
+  },
   retry: () => { showState('loading'); boot(); },
   size: el => { pv.size = el.dataset.size; updatePv(); },
   add: () => { if (!pv.size) { toast('Primero elige tu talla.'); $('#pvBody .talla:not([disabled])')?.focus(); return; } if (addToBag(pv.id, pv.size)) updatePv(); },
@@ -878,6 +909,7 @@ document.addEventListener('click', e => {
 });
 LAYERS.forEach(l => l.addEventListener('click', e => { if (e.target === l) closeLayer(l); }));
 pvEl.addEventListener('click', e => { if (e.target === pvEl) closeProduct(); });
+$('#buscar')?.addEventListener('input', e => { busca = e.target.value; renderShop(); observarApariciones(); });
 document.addEventListener('keydown', e => {
   if (!visor.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { visorMostrar(visorI + (e.key === 'ArrowRight' ? 1 : -1)); return; }
   if (e.key !== 'Escape') return;
