@@ -45,7 +45,7 @@ const servidor = http.createServer((q, r) => {
     await p.evaluate(() => { location.hash = '#p=%E0%A4%A'; });
     await p.waitForTimeout(400);
     ok('t1', 'un hash de ficha mal formado no lanza errores', errores.length === antes, errores.slice(antes).join(' | '));
-    ok('t1', 'catalogo= con ruta peligrosa se ignora', await p.evaluate(() => typeof catalogoUrl === 'function' && catalogoUrl('../secreto.json') === 'demo/catalogo.json' && catalogoUrl('https://evil.com/x.json') === 'demo/catalogo.json' && catalogoUrl('datos/catalogo.json') === 'datos/catalogo.json'));
+    ok('t1', 'catalogo= con ruta peligrosa se ignora', await p.evaluate(() => typeof catalogoUrl === 'function' && catalogoUrl('../secreto.json') === 'datos/catalogo.json' && catalogoUrl('https://evil.com/x.json') === 'datos/catalogo.json' && catalogoUrl('datos/catalogo.json') === 'datos/catalogo.json'));
     await p.evaluate(() => { location.hash = ''; });
   }
 
