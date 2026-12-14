@@ -28,7 +28,7 @@ const servidor = http.createServer((q, r) => {
   const errores = [];
   p.on('pageerror', e => errores.push(e.message));
   await p.goto(url, { waitUntil: 'networkidle' });
-  await p.waitForSelector('#grid .prenda', { timeout: 10000 }).catch(() => {});
+  await p.waitForSelector('#grid .prenda:not([aria-hidden])', { timeout: 10000 }).catch(() => {});
 
   if (grupos.includes('base')) {
     ok('base', 'la grilla tiene prendas', await p.$$eval('#grid .prenda', e => e.length) > 0);
