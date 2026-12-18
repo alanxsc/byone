@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+  <!-- Sigilo portal: V tribal cerrada y rellena que apunta hacia abajo (y = 96%) -->
+  <defs>
+    <path id="mitad" fill="currentColor" d="M200.5 384 L200.5 134 C186 106 162 78 130 54 C100 32 68 18 32 10 C52 34 66 58 76 82 C84 102 90 120 94 138 C72 150 54 166 38 182 C64 174 86 170 104 170 C112 196 120 222 130 246 C114 258 100 270 88 282 C108 278 126 274 142 274 C152 296 162 316 172 336 C160 342 150 350 142 358 C156 354 170 352 180 354 C189 365 195 375 200.5 384 Z"/>
+  </defs>
+  <use href="#mitad"/>
+  <use href="#mitad" transform="translate(400,0) scale(-1,1)"/>
+</svg>
