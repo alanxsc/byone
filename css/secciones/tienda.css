@@ -433,3 +433,29 @@ section.tramo[data-acto="tienda"] .sello {
 #grupo .grupo__boton {
   transition: background-color .15s ease;
 }
+
+/* W16: el sello del separador y el folio de Fits quedan fuera de la pausa
+   fija; en móvil el título no invade la leyenda de la prenda. */
+@media (min-width: 1024px) {
+  #fits .hoja__in {
+    padding-left: max(var(--lado), 200px);
+  }
+
+  section.tramo[data-acto="tienda"] .sello {
+    left: calc(var(--margen) + var(--lado));
+  }
+}
+
+@media (max-width: 640px) {
+  section.tramo[data-acto="tienda"] .palabra {
+    font-size: clamp(48px, 16vw, 76px);
+  }
+
+  section.tramo[data-acto="tienda"] .tramo__titulo {
+    padding-bottom: 52px;
+  }
+
+  #tienda .prenda > :not(.prenda__foto) {
+    padding-inline: 8px;
+  }
+}

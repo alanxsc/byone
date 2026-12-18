@@ -7,6 +7,10 @@
 #inicio {
   min-height: 100svh;
   overflow-x: clip;
+  /* W16: --papel-tex se define en estilos.css con url(../img/papel.svg), que desde
+     css/secciones/ resuelve a /css/img/papel.svg (404). Aquí se redefine con la ruta
+     correcta relativa a esta hoja; los usos en estilos.css conservan su valor. */
+  --papel-tex: url(../../img/papel.svg);
   /* Papel opaco sobre el fondo fijo oscuro de escena.js */
   background: var(--papel) var(--papel-tex) center / 900px;
   color: var(--tinta);
@@ -296,18 +300,21 @@ html.saliendo .apertura {
    degradado de papel a negro y la V estática en la mitad clara. */
 #portal {
   position: relative;
-  height: 30svh;
+  height: auto;
+  min-height: calc(30svh + var(--cab));
   overflow: hidden;
-  background: linear-gradient(to bottom, #f3f1ef 0%, #f3f1ef 48%, #080808 100%);
+  padding-top: var(--cab);
+  background: linear-gradient(to bottom, #f3f1ef 0%, #f3f1ef calc(var(--cab) + 14.4svh), #080808 100%);
 }
 .portal__escena {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 30svh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 4svh;
+  padding-top: 12px;
 }
 .portal__v {
   width: 18vmin;
@@ -323,13 +330,16 @@ html.saliendo .apertura {
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
   html:not(.pausa) #portal {
     height: 160vh;
+    min-height: 0;
     overflow: clip;
+    padding-top: 0;
     background: #f3f1ef;
   }
   html:not(.pausa) #portal .portal__escena {
     position: sticky;
     top: 0;
     height: 100vh;
+    min-height: 0;
     overflow: hidden;
     display: grid;
     place-items: center;

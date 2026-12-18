@@ -122,7 +122,6 @@ html.abriendo .apertura { display: block; }
 .apertura__logo img { height: 100%; width: auto; max-width: 78vw; object-fit: contain; }
 .apertura__logo .vector { filter: brightness(0); }
 .apertura__logo .foto { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.25); height: 220%; }
-.apertura__logo .es-byone { height: 200%; }
 .apertura__texto {
   font-weight: 800;
   font-size: clamp(28px, 6vw, 56px);
@@ -199,6 +198,11 @@ html.pausa .fondo__capa { transition: opacity .3s ease; }
   transition: color .25s ease;
 }
 .cab--papel { color: var(--tinta); }
+.cab:not(.cab--papel) {
+  background: rgba(8, 8, 8, .92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
 /* Sobre una hoja, la cabecera lleva su propio papel para no mezclarse con las fotos de la grilla */
 .cab::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
@@ -207,6 +211,14 @@ html.pausa .fondo__capa { transition: opacity .3s ease; }
   opacity: 0; transition: opacity .25s ease;
 }
 .cab--papel::before { opacity: 1; }
+/* Velo superior solo cuando la foto ampliada del grupo queda detrás. */
+.cab::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0;
+  height: calc(100% + 40px); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 8, 8, .78) 0%, rgba(8, 8, 8, .72) 60%, rgba(8, 8, 8, 0) 100%);
+  opacity: 0; transition: opacity .25s ease;
+}
+.cab--foto::after { opacity: 1; }
 .cab__izq, .cab__der { display: flex; align-items: center; gap: 28px; }
 .cab__der { justify-content: flex-end; }
 .cab__izq a, .cab__enlace, .cab__indice {
@@ -251,7 +263,15 @@ html.pausa .fondo__capa { transition: opacity .3s ease; }
   transition: opacity .3s ease, color .25s ease;
 }
 html.con-indice .indice { opacity: 1; pointer-events: auto; }
-.indice li.papel, .pausa-fija--papel { color: var(--tinta); }
+.indice li.papel, .pausa-fija.pausa-fija--papel { color: var(--tinta); }
+.indice li.foto, .pausa-fija.pausa-fija--foto { color: var(--sobre-foto); }
+.indice li.foto a, .pausa-fija--foto { text-shadow: 0 1px 12px rgba(8, 8, 8, .85); }
+/* El degradado queda abajo a la izquierda, detrás del índice y la pausa. */
+.pausa-fija--foto::before {
+  content: ''; position: fixed; left: 0; bottom: 0; z-index: -1;
+  width: min(320px, 70vw); height: 220px; pointer-events: none;
+  background: linear-gradient(35deg, rgba(8, 8, 8, .72) 0%, rgba(8, 8, 8, .38) 48%, rgba(8, 8, 8, 0) 100%);
+}
 .indice li { transition: color .25s ease; }
 .indice a {
   display: flex; align-items: baseline; gap: 8px;
@@ -395,7 +415,10 @@ main:focus { outline: none; }
    Hojas de papel
    ========================================================================== */
 .hoja {
-  position: relative; z-index: 2;
+  /* W16: z-index 3 para que el rasgado--abajo de una hoja se vea POR ENCIMA de
+     la sección de abajo (#grupo y #pie tienen z-index 2 y la tapa el rasgado
+     de #tienda si las hojas quedan en 2). Las cajas no se solapan, solo el rasgado. */
+  position: relative; z-index: 3;
   background-color: var(--papel);
   background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), var(--papel-tex);
   background-size: auto, 900px;

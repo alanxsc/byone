@@ -87,15 +87,56 @@
   const cab = $('#cab'), indice = $('#indice'), pausaFija = $('#pausaFija'), tarjeta = $('#tarjeta');
   let pendiente = 0;
   const pedir = () => { if (!pendiente) pendiente = requestAnimationFrame(cuadro); };
-  // La portada es papel claro y las hojas con data-fondo="negro" no cuentan como papel.
-  // En móvil la cabecera sigue en modo papel hasta que #drop cruza su línea media.
-  const sobrePapel = y => {
-    if (cab && y <= cab.offsetHeight && innerWidth <= 640) {
-      const drop = $('#drop');
-      if (drop && drop.getBoundingClientRect().top > y) return true;
+  // El fondo se evalúa en el punto exacto de cada control fijo. El portal
+  // estático tiene una franja clara bajo la cabecera; en el modo animado,
+  // el velo negro indica cuándo esa franja desaparece.
+  const contiene = (r, x, y) => r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
+  const fondoEn = (x, y) => {
+    const portal = $('#portal');
+    if (portal && contiene(portal.getBoundingClientRect(), x, y)) {
+      const escena = $('.portal__escena', portal);
+      if (pausado() || innerWidth <= 640) {
+        if (!escena) return 'papel';
+        const r = escena.getBoundingClientRect();
+        return y <= r.top + r.height * .48 ? 'papel' : 'negro';
+      }
+      const velo = $('.portal__velo', portal);
+      return velo && parseFloat(getComputedStyle(velo).opacity) >= .5 ? 'negro' : 'papel';
     }
-    return $$('.hoja:not([data-fondo="negro"]), #inicio').some(h => { const r = h.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+
+    const grupo = $('#grupo');
+    if (grupo && contiene(grupo.getBoundingClientRect(), x, y)) {
+      const foto = $('.grupo__foto', grupo);
+      if (foto) {
+        const r = foto.getBoundingClientRect();
+        // Cuando la foto ya domina el viewport, el resto del tramo se trata
+        // como foto oscura y recibe los velos de contraste.
+        if (r.width >= innerWidth * .4 && r.height >= innerHeight * .4) return 'foto';
+      }
+      return 'negro';
+    }
+
+    return $$('#inicio, .hoja:not([data-fondo="negro"]), #pie')
+      .some(h => contiene(h.getBoundingClientRect(), x, y)) ? 'papel' : 'negro';
   };
+  const fondoElemento = el => {
+    const r = el.getBoundingClientRect();
+    return fondoEn(r.left + r.width / 2, r.top + r.height / 2);
+  };
+
+  function pintarContraste() {
+    const modoCab = fondoElemento(cab);
+    cab.classList.toggle('cab--papel', modoCab === 'papel');
+    cab.classList.toggle('cab--foto', modoCab === 'foto');
+    $$('li', indice).forEach(li => {
+      const modo = fondoElemento(li);
+      li.classList.toggle('papel', modo === 'papel');
+      li.classList.toggle('foto', modo === 'foto');
+    });
+    const modoPausa = fondoElemento(pausaFija);
+    pausaFija.classList.toggle('pausa-fija--papel', modoPausa === 'papel');
+    pausaFija.classList.toggle('pausa-fija--foto', modoPausa === 'foto');
+  }
 
   function cuadro() {
     pendiente = 0;
@@ -134,13 +175,11 @@
     raiz.classList.toggle('con-indice', -port.r.top > vh * .4 && !enCierre);
     raiz.classList.toggle('en-cierre', !!enCierre);
 
-    // Colores según lo que pasa por debajo
-    cab.classList.toggle('cab--papel', sobrePapel(cab.offsetHeight / 2));
-    $$('li', indice).forEach(li => { const r = li.getBoundingClientRect(); li.classList.toggle('papel', sobrePapel(r.top + r.height / 2)); });
-    pausaFija.classList.toggle('pausa-fija--papel', sobrePapel(vh - 30));
+    // Color y velo según el fondo real bajo cada elemento fijo
+    pintarContraste();
 
     // Pie de foto: solo el de la foto que se ve, y nunca encima del papel
-    const sobreHoja = sobrePapel(vh - 30);
+    const sobreHoja = fondoEn(innerWidth / 2, vh - 30) === 'papel';
     $$('.pie-foto').forEach(el => { el.classList.toggle('visible', !sobreHoja && !el.hidden && el.closest('[data-acto]') === (t >= .5 ? cur.el : prev?.el)); });
 
     // Sección activa en el índice
@@ -167,6 +206,14 @@
 
   addEventListener('scroll', pedir, { passive: true });
   addEventListener('resize', pedir, { passive: true });
+
+  // El scrub cambia la V y la foto sin emitir scroll: actualiza solo los
+  // controles fijos mientras la escena animada esté activa.
+  if (window.gsap && window.SavageMov) {
+    window.gsap.ticker.add(() => {
+      if (!window.SavageMov.esMovil() && window.SavageMov.activo()) pintarContraste();
+    });
+  }
 
   window.Escena = {
     pausado,

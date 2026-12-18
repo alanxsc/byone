@@ -15,6 +15,12 @@
    inline al pausar, con movimiento reducido o al cambiar de breakpoint.
    Sin JS, sin GSAP o con movimiento reducido el contenido se ve completo
    y en su lugar: los estados ocultos los pone GSAP al montar, nunca el CSS.
+
+   Orden de los triggers (W16): se crean en el orden de la página (E5, E6, E7)
+   y el carrusel del Drop (W09, arriba de todo esto) tiene refreshPriority:
+   100, así en cada refresh su pin-spacer se mide primero y E5–E7 miden
+   después con el layout ya definitivo, incluso cuando el catálogo vuelve a
+   registrar el Drop. No hace falta recalcular start/end a mano.
    ========================================================================== */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -25,10 +31,6 @@
   const grupo = $('#grupo');
 
   if (!window.SavageMov || (!manifiesto && !tramoTienda && !grupo)) return;
-
-  /* ScrollTrigger de esta escena, para mantener sus posiciones sincronizadas
-     con el layout vivo (ver sincronizar() más abajo). */
-  let misTriggers = [];
 
   /* Factor de escala E7: la foto debe cubrir el viewport completamente.
      Se mide en coordenadas relativas a #grupo (invariantes al scroll y al
@@ -47,57 +49,26 @@
     return Math.max(sx, sy);
   }
 
-  /* Si el layout cambia después de crear los triggers (p. ej. el pin-spacer
-     del Drop de W09 se añade o se recrea cuando se vuelve a renderizar el
-     catálogo), ScrollTrigger los deja medidos sobre el layout sin ese spacer
-     y un refresh() posterior no los corrige. En cada refresh volvemos a
-     calcular el inicio desde la posición real del elemento y desplazamos
-     start y end en el mismo delta (la duración del tramo no cambia). */
-  function sincronizar() {
-    const vh = window.innerHeight;
-    misTriggers.forEach(({ st, el, calc }) => {
-      if (!st || !el.isConnected) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      const delta = calc(top, vh) - st.start;
-      if (Math.abs(delta) > 1) {
-        st.start += delta;
-        st.end += delta;
-      }
-    });
-  }
-
-  if (window.ScrollTrigger) {
-    ScrollTrigger.addEventListener('refresh', sincronizar);
-  }
-
   const definicion = {
     montar() {
-      misTriggers = [];
-      const registrarTrigger = (tween, el, calc) => {
-        if (tween.scrollTrigger) misTriggers.push({ st: tween.scrollTrigger, el, calc });
-      };
-      const inicioLinea = (top, vh) => top - vh * 0.85;
-
       /* ---------- E5 · Manifiesto ---------- */
       if (manifiesto) {
         $$('.m-linea', manifiesto).forEach((linea) => {
-          const twLinea = gsap.fromTo(linea,
+          gsap.fromTo(linea,
             { y: 40, opacity: 0 },
             {
               y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
               scrollTrigger: { trigger: linea, start: 'top 85%', once: true },
             });
-          registrarTrigger(twLinea, linea, inicioLinea);
 
           const foto = $('.m-foto', linea);
           if (foto) {
-            const twFoto = gsap.fromTo(foto,
+            gsap.fromTo(foto,
               { clipPath: 'inset(0 50% 0 50%)' },
               {
                 clipPath: 'inset(0 0% 0 0%)', duration: 1, ease: 'power3.out', delay: 0.15,
                 scrollTrigger: { trigger: linea, start: 'top 85%', once: true },
               });
-            registrarTrigger(twFoto, linea, inicioLinea);
           }
         });
       }
@@ -105,7 +76,7 @@
       /* ---------- E6 · Tienda: la palabra cruza en horizontal ---------- */
       const palabraTienda = tramoTienda && $('p.palabra', tramoTienda);
       if (tramoTienda && palabraTienda) {
-        const twTienda = gsap.fromTo(palabraTienda,
+        gsap.fromTo(palabraTienda,
           { xPercent: 20 },
           {
             xPercent: -60, ease: 'none',
@@ -116,7 +87,6 @@
               scrub: 1,
             },
           });
-        registrarTrigger(twTienda, tramoTienda, (top, vh) => top - vh);
       }
 
       /* ---------- E7 · Grupo ---------- */
@@ -128,28 +98,26 @@
         if (SavageMov.esMovil()) {
           // Móvil: sin pin. La foto aparece creciendo y el cierre al entrar.
           if (foto) {
-            const twFoto = gsap.fromTo(foto,
+            gsap.fromTo(foto,
               { scale: 0.8 },
               {
                 scale: 1, duration: 0.9, ease: 'power2.out',
                 scrollTrigger: { trigger: grupo, start: 'top 85%', once: true },
               });
-            registrarTrigger(twFoto, grupo, inicioLinea);
           }
           if (cierre.length) {
-            const twCierre = gsap.fromTo(cierre,
+            gsap.fromTo(cierre,
               { y: 30, opacity: 0 },
               {
                 y: 0, opacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.1,
                 scrollTrigger: { trigger: grupo, start: 'top 80%', once: true },
               });
-            registrarTrigger(twCierre, grupo, (top, vh) => top - vh * 0.8);
           }
         } else if (foto && pals.length === 2 && cierre.length) {
           // Escritorio: pin + scrub. La foto cubre la pantalla, las palabras
           // se van a los lados y se apagan, y entonces suben bajada y botón
           // (encima de la foto, con position/z-index desde tienda.css).
-          const tl = gsap.timeline({
+          gsap.timeline({
             scrollTrigger: {
               trigger: grupo,
               start: 'top top',
@@ -170,7 +138,6 @@
             .fromTo(cierre,
               { y: 40, opacity: 0 },
               { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out', stagger: 0.05 }, 0.75);
-          registrarTrigger(tl, grupo, (top) => top);
         }
       }
     },
@@ -179,7 +146,6 @@
       // El ctx.revert() del núcleo ya revierte todo; esto es una red de
       // seguridad para que no queden estilos inline ni pin-spacer. Solo
       // sobre los elementos de esta escena.
-      misTriggers = [];
       const propios = [];
       if (manifiesto) propios.push(...$$('.m-linea, .m-foto', manifiesto));
       const palabraTienda = tramoTienda && $('p.palabra', tramoTienda);
@@ -193,10 +159,10 @@
     window.SavageMov.registrar('secciones', definicion);
   }
 
-  /* Registrar en window load: para entonces el pin-spacer del Drop (W09) ya
-     está en el layout. Si los ScrollTrigger se crean antes, el spacer que se
-     añade después los deja desfasados (miden el layout sin el spacer y un
-     refresh() posterior no los corrige). */
+  /* Registrar en window load: la creación inicial ocurre con el layout ya
+     asentado. Si el catálogo llega después y el Drop se vuelve a registrar,
+     su trigger tiene refreshPriority: 100 (escaparate.js), así el refresh
+     deja E5–E7 medidos sobre el pin-spacer nuevo sin parches aquí. */
   if (document.readyState === 'complete') {
     registrarEscena();
   } else {

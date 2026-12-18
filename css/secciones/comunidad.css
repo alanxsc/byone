@@ -106,6 +106,16 @@
   }
 }
 
+/* #cierre repite el llamado del grupo de E7: va en el mismo mundo visual
+   (fondo oscuro de la foto fija y Oswald display, como .grupo__linea). */
+#cierre .cierre__linea {
+  font-family: var(--f-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  line-height: .95;
+}
+
 /* ==========================================================================
    E8 · Así se pide (#pedidos)
    ========================================================================== */
@@ -156,10 +166,12 @@
   flex-wrap: nowrap;
   align-items: stretch;
   gap: 0;
+  min-height: 100svh;
+  justify-content: space-between;
   background: var(--papel);
   color: var(--tinta);
   border-top: 1px solid var(--linea);
-  padding: clamp(48px, 7vw, 88px) 0 0;
+  padding: 96px 0 0;
   font-family: var(--f-grot);
   font-size: 16px;
   letter-spacing: 0;
@@ -169,7 +181,7 @@
 
 @media (max-width: 860px) {
   #pie {
-    padding-top: clamp(88px, 12vw, 120px);
+    padding-top: 84px;
   }
 }
 

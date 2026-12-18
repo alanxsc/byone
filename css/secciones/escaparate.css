@@ -70,6 +70,8 @@
    ========================================================================== */
 #drop {
   overflow: clip;
+  padding-top: 76px;
+  scroll-margin-top: 64px;
 }
 
 #drop .hoja__cab {
@@ -165,8 +167,8 @@
    ========================================================================== */
 #drop.drop--curvo {
   min-height: 100svh;
-  padding-top: calc(var(--cab) + 28px);
-  padding-bottom: 40px;
+  padding-top: 76px;
+  padding-bottom: 24px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -181,7 +183,7 @@
 }
 
 #drop.drop--curvo .hoja__cab {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 #drop.drop--curvo #dropCuerpo {
@@ -201,7 +203,7 @@
   position: relative;
   overflow: visible;
   scroll-snap-type: none;
-  padding: 20px 0 16px;
+  padding: 8px 0 8px;
   gap: clamp(64px, 6vw, 96px);
   -webkit-mask-image: none;
   mask-image: none;
@@ -212,10 +214,10 @@
 
 #drop.drop--curvo #dropCuerpo .prenda {
   position: relative;
-  flex: 0 0 clamp(280px, 23vw, 360px);
-  width: clamp(280px, 23vw, 360px);
-  min-width: 280px;
-  max-width: 360px;
+  flex: 0 0 clamp(260px, 20vw, 320px);
+  width: clamp(260px, 20vw, 320px);
+  min-width: 260px;
+  max-width: 320px;
   scroll-snap-align: none;
   transform-origin: center center;
   backface-visibility: hidden;

@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW_CORE || 'C:/Users/juice/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
 const RAIZ = path.resolve(__dirname, '..');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
-const grupos = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 't1', 't2', 't3', 't4'];
+const grupos = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 't1', 't2', 't3', 't4', 'w16'];
 let fallos = 0;
 const ok = (g, nombre, cond, extra = '') => { try { cond = !!cond; } catch (e) { cond = false; } return _ok(g, nombre, cond, extra); };
 const _ok = (g, nombre, cond, extra = '') => { console.log(`${cond ? 'PASA' : 'FALLA'} [${g}] ${nombre}${cond ? '' : ' ' + extra}`); if (!cond) fallos++; };
@@ -185,6 +185,22 @@ const servidor = http.createServer((q, r) => {
     const wa = await p.$eval('#pvWa', e => decodeURIComponent(e.href)).catch(() => '');
     ok('r4', 'ficha sin precio: botón de bolsa desactivado y sin "Bs 0"', add.dis === true && !/Bs\s*0\b/.test(add.txt || ''), JSON.stringify(add));
     ok('r4', 'ficha sin precio: WhatsApp pregunta el precio', /precio/i.test(wa) && !/Bs\s*0\b/.test(wa), wa.slice(0, 160));
+  }
+
+  if (grupos.includes('w16')) {
+    // (a) el botón del grupo apunta a WhatsApp (wa.me o chat.whatsapp.com)
+    ok('w16', 'el botón #grupo [data-grupo] apunta a WhatsApp', await p.$eval('#grupo [data-grupo]', e => /^https:\/\/(wa\.me|chat\.whatsapp\.com)\//.test(e.href)));
+    // (b) el aviso de precios aparece en #tienda cuando hay texto de ajustes.aviso
+    // (el catálogo de prueba viene con aviso vacío, así que se pone uno temporal)
+    const avisoPrev = await p.evaluate(() => CONFIG.aviso);
+    await p.evaluate(() => { CONFIG.aviso = 'Precios de demostración'; pintarAviso(); });
+    ok('w16', 'el aviso .aviso-precios aparece en #tienda', await p.$eval('#tienda .aviso-precios', e => e.textContent.includes('Precios de demostración')).catch(() => false));
+    await p.evaluate(v => { CONFIG.aviso = v; pintarAviso(); }, avisoPrev);
+    // (c) no hay scroll horizontal en 390 px
+    const ancho = await p.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+    ok('w16', 'no hay scroll horizontal en 390 px', ancho <= 390, 'scrollWidth=' + ancho);
+    // (d) no hay errores de página acumulado desde la carga
+    ok('w16', 'no hay errores de página', errores.length === 0, errores.join(' | '));
   }
 
   await b.close(); servidor.close();

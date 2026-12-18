@@ -24,13 +24,15 @@ const PARAMS = new URLSearchParams(location.search);
 const GRUPO_PROVISIONAL = 'https://wa.me/';
 
 const CONFIG = {
-  brand: 'ByOne',
+  brand: 'Savage Bolivia',
   whatsapp: '', // lo pone el panel (Ajustes); vacío: quien compra elige a quién mandar el mensaje
   whatsappGroup: 'https://chat.whatsapp.com/BVaDpVHx2O62XTm1S2REcM',
-  instagram: 'https://www.instagram.com/byone.bo/',
+  instagram: '', // lo pone el panel (Ajustes); vacío: el enlace de Instagram queda oculto
   recaptcha: '', // clave de reCAPTCHA v3 para App Check; vacía: desactivado
   aviso: '',
 };
+// Título original de index.html: al cerrar la ficha de una prenda la pestaña vuelve a él
+const TITULO_INICIAL = document.title;
 const ACTOS_KEYS = ['portada', 'drop', 'tienda', 'fits'];
 const NUEVO_MS = 7 * 864e5;
 
@@ -563,7 +565,7 @@ function renderPv(id) {
   </div>`;
   updatePv();
   $('.ficha__panel', pvEl).scrollTop = 0;
-  document.title = `${p.name} | @ByOne`;
+  document.title = `${p.name} | ${CONFIG.brand}`;
 }
 function updatePv() {
   if (!pv) return;
@@ -615,7 +617,7 @@ function hidePv() {
   pvEl.setAttribute('aria-hidden', 'true');
   pv = null;
   syncLock();
-  document.title = '@ByOne | Grateful & Growing';
+  document.title = TITULO_INICIAL;
   const f = lastFocus.get(pvEl); if (f && document.contains(f)) f.focus({ preventScroll: true });
 }
 function openProduct(id) {

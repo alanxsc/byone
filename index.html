@@ -15,7 +15,8 @@
 <link rel="stylesheet" href="css/secciones/tienda.css">
 <link rel="stylesheet" href="css/secciones/comunidad.css">
 <script>
-  // Antes de pintar: apertura (una vez por visita), movimiento pausado y letra de prueba (?letra=inter|archivo)
+  // Antes de pintar: apertura (una vez por visita) y movimiento pausado.
+  // Las fuentes son locales (vendor/fonts); no se carga nada desde CDN.
   (function () {
     var r = document.documentElement;
     try {
@@ -24,14 +25,6 @@
     } catch (e) { /* sin almacenamiento */ }
     // Si algo falla, la apertura nunca tapa la página más de 6 s
     setTimeout(function () { r.classList.remove('abriendo', 'rasgando'); }, 6000);
-    var letra = { inter: 'Inter+Tight', archivo: 'Archivo' }[new URLSearchParams(location.search).get('letra')];
-    if (letra) {
-      var l = document.createElement('link');
-      l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?family=' + letra + ':wght@400..900&display=swap';
-      document.head.appendChild(l);
-      r.style.setProperty('--f-grot', "'" + letra.replace('+', ' ') + "', system-ui, sans-serif");
-    }
   })();
 </script>
 <script src="vendor/gsap/gsap.min.js" defer></script>
@@ -265,7 +258,7 @@
     </div>
   </div>
   <p class="pie__legal">Fotos: Savage Bolivia. Santa Cruz de la Sierra, <span id="year">2026</span>.</p>
-  <img class="pie__marca" src="img/logo-savage-negro.svg" alt="" width="470" height="139" aria-hidden="true">
+  <img class="pie__marca" src="img/logo-savage-negro.svg" alt="" width="470" height="139" loading="lazy" decoding="async" aria-hidden="true">
 </footer>
 
 <!-- Ficha de prenda -->
@@ -288,7 +281,7 @@
 <!-- Índice en celular -->
 <div class="capa capa--menu layer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="Índice" hidden>
   <div class="capa__panel">
-    <div class="capa__cab"><img src="img/logo-savage-negro.svg" alt="Savage" width="470" height="139"><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
+    <div class="capa__cab"><img src="img/logo-savage-negro.svg" alt="Savage" width="470" height="139" loading="lazy" decoding="async"><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
     <ol class="menu">
       <li><a href="#drop" data-ir="drop" data-sec="drop">Drop<b>01</b></a></li>
       <li><a href="#fits" data-ir="fits" data-sec="fits">Fits<b>02</b></a></li>

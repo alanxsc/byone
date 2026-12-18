@@ -286,6 +286,11 @@
               pin: true,
               scrub: 0.6,
               invalidateOnRefresh: true,
+              // W16: su pin-spacer cambia el layout de las escenas de abajo (E5–E7).
+              // Alta prioridad: en cada refresh este trigger se mide primero y los de
+              // E5–E7 miden después, con el spacer ya en su lugar. Así el Drop puede
+              // registrarse de nuevo cuando llega el catálogo sin desfasarlos.
+              refreshPriority: 100,
               onRefreshInit: recalcularMedidas,
               onRefresh: actualizarCurva,
               onUpdate: actualizarCurva,
