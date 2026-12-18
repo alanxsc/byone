@@ -1,1 +1,114 @@
 /* Tramo base: variables, tipografía, foco y movimiento reducido. */
+
+/* ==========================================================================
+   Fuentes locales
+   ========================================================================== */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url('../../vendor/fonts/oswald-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../../vendor/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../vendor/fonts/geist-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../../vendor/fonts/geist-mono-latin-500-normal.woff2') format('woff2');
+}
+
+/* ==========================================================================
+   Variables del rediseño
+   ========================================================================== */
+:root {
+  --noche: #080808;
+
+  --negro: #080808;
+  --negro-elevado: #111111;
+  --blanco: #f4f2ef;
+  --sobre-negro-2: #b8b5b1;
+  --linea-negro: #6f6b68;
+  --cromo: linear-gradient(180deg, #ffffff 0%, #c8c8c8 30%, #777777 52%, #e8e8e8 70%, #3a3a3a 100%);
+  --f-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --curva: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ==========================================================================
+   Utilidades
+   ========================================================================== */
+.display {
+  font-family: var(--f-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: .86;
+  letter-spacing: -.01em;
+}
+
+.cromo-texto {
+  background: var(--cromo);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sigilo {
+  display: block;
+  color: currentColor;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Foco visible
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.tramo:focus-visible,
+.tramo :focus-visible,
+[data-tramo="E4"]:focus-visible,
+[data-tramo="E4"] :focus-visible,
+[data-tramo="E7"]:focus-visible,
+[data-tramo="E7"] :focus-visible,
+[data-tramo="E8"]:focus-visible,
+[data-tramo="E8"] :focus-visible {
+  outline-color: var(--blanco);
+}
+
+/* ==========================================================================
+   Movimiento reducido o pausado
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  [data-anima] {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
+
+html.pausa [data-anima] {
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transition: none !important;
+}
