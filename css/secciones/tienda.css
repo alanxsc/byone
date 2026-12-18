@@ -1,1 +1,113 @@
 /* Tramo tienda: E5 manifiesto y E6 tienda. */
+
+/* ==========================================================================
+   E5 · Manifiesto
+   ========================================================================== */
+#manifiesto {
+  background: var(--papel);
+  color: var(--tinta);
+  padding: 18vh 6vw;
+  overflow-x: clip;
+}
+
+#manifiesto .m-bloque {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14em;
+}
+
+#manifiesto .m-linea {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(34px, 7vw, 100px);
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  color: var(--tinta);
+}
+
+#manifiesto .m-linea--der {
+  text-align: right;
+}
+
+#manifiesto .m-palabra {
+  color: var(--tinta);
+}
+
+#manifiesto .m-foto {
+  display: inline-block;
+  height: 0.78em;
+  width: 1.35em;
+  vertical-align: -0.08em;
+  margin: 0 .18em;
+  overflow: hidden;
+}
+
+#manifiesto .m-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.1);
+  transition: filter .35s var(--curva);
+}
+
+#manifiesto .m-foto:hover img {
+  filter: none;
+}
+
+#manifiesto .m-foto--2 img {
+  object-position: 50% 30%;
+}
+
+#manifiesto .m-foto--3 img {
+  object-position: 50% 80%;
+}
+
+#manifiesto .m-mono {
+  display: inline-block;
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: clamp(12px, 1.1vw, 15px);
+  letter-spacing: .12em;
+  line-height: 1.4;
+  color: var(--apagado);
+  vertical-align: middle;
+  margin-left: .4em;
+}
+
+#manifiesto .m-mono .m-palabra {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #manifiesto .m-foto img {
+    transition: none;
+  }
+}
+
+html.pausa #manifiesto .m-foto img {
+  transition: none;
+}
+
+@media (max-width: 640px) {
+  #manifiesto .m-bloque {
+    gap: 0.22em;
+  }
+
+  #manifiesto .m-linea {
+    font-size: clamp(26px, 8.2vw, 44px);
+    text-align: left;
+  }
+
+  #manifiesto .m-mono {
+    display: block;
+    margin-left: 0;
+    margin-top: 0.6em;
+  }
+
+  #manifiesto .m-mono .m-sep {
+    display: none;
+  }
+}
