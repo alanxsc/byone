@@ -20,12 +20,16 @@ const VITRINA = location.hostname.endsWith('.github.io');
 const SDK = 'https://www.gstatic.com/firebasejs/12.15.0/';
 const PARAMS = new URLSearchParams(location.search);
 
+// Provisional hasta tener el enlace del grupo; en el celular abre la app de WhatsApp
+const GRUPO_PROVISIONAL = 'https://wa.me/';
+
 const CONFIG = {
   brand: 'ByOne',
   whatsapp: '', // lo pone el panel (Ajustes); vacío: quien compra elige a quién mandar el mensaje
   whatsappGroup: 'https://chat.whatsapp.com/BVaDpVHx2O62XTm1S2REcM',
   instagram: 'https://www.instagram.com/byone.bo/',
   recaptcha: '', // clave de reCAPTCHA v3 para App Check; vacía: desactivado
+  aviso: '',
 };
 const ACTOS_KEYS = ['portada', 'drop', 'tienda', 'fits'];
 const NUEVO_MS = 7 * 864e5;
@@ -279,11 +283,14 @@ function toProduct(id, p) {
 function applyCatalog(data) {
   const a = data.ajustes || {};
   CONFIG.whatsapp = /^[67]\d{7}$/.test(a.whatsapp || '') ? '591' + a.whatsapp : '';
-  // Un ajuste ausente conserva el valor anterior; uno presente e inválido queda vacío
-  if ('grupo' in a) CONFIG.whatsappGroup = safeUrl(a.grupo, ['chat.whatsapp.com']);
+  // Un ajuste ausente conserva el valor anterior (también validado); lo que no pase
+  // la validación, presente o conservado, usa el enlace provisional
+  if ('grupo' in a) CONFIG.whatsappGroup = a.grupo;
+  CONFIG.whatsappGroup = safeUrl(CONFIG.whatsappGroup, ['chat.whatsapp.com']) || GRUPO_PROVISIONAL;
   if ('instagram' in a) CONFIG.instagram = safeUrl(a.instagram, ['instagram.com', 'www.instagram.com']);
   const marca = unaLinea(a.marca);
   if (typeof a.marca === 'string' && marca) CONFIG.brand = marca.slice(0, 40);
+  CONFIG.aviso = typeof a.aviso === 'string' ? unaLinea(a.aviso).slice(0, 60) : '';
   CATEGORIES = Array.isArray(data.categorias) ? data.categorias : [];
   DROPS = data.drops || {};
   SETS = Object.entries(data.conjuntos || {}).map(([id, s]) => ({ id, name: s?.nombre || '' }));
@@ -302,7 +309,7 @@ function refresh() {
   PRODUCTS = Object.values(ALL).filter(isLive).sort((a, b) => a.orden - b.orden || b.creado - a.creado);
   byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   if (cat && !chipValues().includes(cat)) cat = '';
-  renderLinks(); renderActos(); renderDrop(); renderShop(); renderFits();
+  renderLinks(); pintarGrupo(); pintarAviso(); renderActos(); renderDrop(); renderShop(); renderFits();
   renderCount();
   if (pv && byId[pv.id]) updatePv();
   if (!bagDrawer.hidden) renderBag();
@@ -422,6 +429,33 @@ function renderLinks() {
   $$('[data-group]').forEach(el => { el.href = CONFIG.whatsappGroup || '#'; el.hidden = !CONFIG.whatsappGroup; });
   $$('[data-ig]').forEach(el => { el.href = CONFIG.instagram || '#'; el.hidden = !CONFIG.instagram; });
 }
+function pintarGrupo() {
+  const el = $('#grupo [data-grupo]');
+  if (!el) return;
+  el.href = CONFIG.whatsappGroup || GRUPO_PROVISIONAL;
+  el.target = '_blank';
+  el.rel = 'noopener';
+}
+function pintarAviso() {
+  const texto = CONFIG.aviso;
+  const html = texto ? `<p class="aviso-precios" role="note">${esc(texto)}</p>` : '';
+  const tienda = $('#tienda');
+  if (tienda) {
+    const prev = $('.aviso-precios', tienda);
+    if (prev) prev.remove();
+    if (html) {
+      const buscador = $('.buscador', tienda);
+      if (buscador) buscador.insertAdjacentHTML('beforebegin', html);
+      else tienda.insertAdjacentHTML('afterbegin', html);
+    }
+  }
+  const pie = $('#pie');
+  if (pie) {
+    const prev = $('.aviso-precios', pie);
+    if (prev) prev.remove();
+    if (html) pie.insertAdjacentHTML('beforeend', html);
+  }
+}
 const chipCats = () => CATEGORIES.filter(c => PRODUCTS.some(p => p.cat === c));
 const chipValues = () => chipCats();
 const inChip = (p, v) => !v || p.cat === v;
@@ -522,6 +556,7 @@ function renderPv(id) {
       ${p.desc ? `<p class="ficha__desc">${esc(p.desc)}</p>` : ''}
       <div><p class="etiqueta" id="sizeLabel">Talla</p><div class="tallas" role="group" aria-labelledby="sizeLabel">${p.sizes.map(s => `<button class="talla" data-action="size" data-size="${esc(s.t)}" aria-pressed="false">${esc(s.t)}</button>`).join('')}</div></div>
       <button class="boton boton--tinta boton--bloque" id="pvAdd" data-action="add"></button>
+      ${CONFIG.aviso ? `<p class="aviso-precios" role="note">${esc(CONFIG.aviso)}</p>` : ''}
       ${conjunto ? `<button class="boton boton--linea boton--bloque" data-action="set" data-set="${esc(p.set)}">Llevar el conjunto<span aria-hidden="true">→</span></button>` : ''}
       <a class="ficha__wa" id="pvWa" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
     </div>
@@ -554,6 +589,14 @@ function updatePv() {
     : sinPrecio
       ? `Hola ${CONFIG.brand}, ¿qué precio tiene "${p.name}"${enTalla}?`
       : `Hola ${CONFIG.brand}, quiero consultar por "${p.name}"${enTalla} (${money(p.price)}). ¿Sigue disponible?`);
+  // El aviso de demo también se refresca aquí, para que la ficha abierta
+  // lo refleje al actualizar el catálogo (una sola vez, sin duplicar)
+  const avisoPrev = $('#pvBody .aviso-precios');
+  if (avisoPrev) avisoPrev.remove();
+  if (CONFIG.aviso) {
+    const add = $('#pvAdd');
+    if (add) add.insertAdjacentHTML('afterend', `<p class="aviso-precios" role="note">${esc(CONFIG.aviso)}</p>`);
+  }
 }
 
 function showPv(id) {
