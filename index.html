@@ -7,11 +7,13 @@
 <title>Savage Bolivia | Streetwear y piezas únicas</title>
 <meta name="description" content="Streetwear, gorpcore, vintage y piezas únicas en Santa Cruz. Arma tu bolsa y pide por WhatsApp.">
 <meta name="theme-color" content="#0c0a09">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141312'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='800' font-size='24' text-anchor='middle' fill='%23f3f1ef'%3E@B%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141312'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='800' font-size='24' text-anchor='middle' fill='%23f3f1ef'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/secciones/base.css">
+<link rel="stylesheet" href="css/secciones/portada.css">
+<link rel="stylesheet" href="css/secciones/escaparate.css">
+<link rel="stylesheet" href="css/secciones/tienda.css">
+<link rel="stylesheet" href="css/secciones/comunidad.css">
 <script>
   // Antes de pintar: apertura (una vez por visita), movimiento pausado y letra de prueba (?letra=inter|archivo)
   (function () {
@@ -32,6 +34,13 @@
     }
   })();
 </script>
+<script src="vendor/gsap/gsap.min.js" defer></script>
+<script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="vendor/lenis/lenis.min.js" defer></script>
+<script src="js/animaciones/core.js" defer></script>
+<script src="js/animaciones/portada.js" defer></script>
+<script src="js/animaciones/escaparate.js" defer></script>
+<script src="js/animaciones/secciones.js" defer></script>
 <script src="js/escena.js" defer></script>
 <script src="js/tienda.js" defer></script>
 </head>
@@ -55,14 +64,14 @@
 <header class="cab" id="cab">
   <nav class="cab__izq" aria-label="Secciones">
     <a href="#drop" data-ir="drop">Drop</a>
-    <a href="#tienda" data-ir="tienda">Tienda</a>
+    <a class="cab__enlace" href="#fits" data-ir="fits">Fits</a>
   </nav>
   <a class="cab__logo" href="#inicio" data-ir="inicio" aria-label="Savage Bolivia, ir al inicio">
     <img class="logo-claro" src="img/logo-byone-claro.png" alt="" width="470" height="117">
     <img class="logo-oscuro" src="img/logo-byone.png" alt="" width="470" height="117">
   </a>
   <div class="cab__der">
-    <a class="cab__enlace" href="#fits" data-ir="fits">Fits</a>
+    <a class="cab__enlace" href="#tienda" data-ir="tienda">Tienda</a>
     <a class="cab__enlace" href="#pedidos" data-ir="pedidos">Pedidos</a>
     <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Menú</button>
     <button class="cab__bolsa" id="bagBtn" data-action="bag">Bolsa<span class="cab__n" data-count hidden>0</span></button>
@@ -73,15 +82,15 @@
 <nav class="indice" id="indice" aria-label="Índice">
   <ol>
     <li><a href="#drop" data-ir="drop" data-sec="drop"><span>Drop</span><i></i><b>01</b></a></li>
-    <li><a href="#tienda" data-ir="tienda" data-sec="tienda"><span>Tienda</span><i></i><b>02</b></a></li>
-    <li><a href="#fits" data-ir="fits" data-sec="fits"><span>Fits</span><i></i><b>03</b></a></li>
+    <li><a href="#fits" data-ir="fits" data-sec="fits"><span>Fits</span><i></i><b>02</b></a></li>
+    <li><a href="#tienda" data-ir="tienda" data-sec="tienda"><span>Tienda</span><i></i><b>03</b></a></li>
     <li><a href="#pedidos" data-ir="pedidos" data-sec="pedidos"><span>Pedidos</span><i></i><b>04</b></a></li>
   </ol>
 </nav>
 <button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
 
 <main id="main" tabindex="-1">
-  <section class="tramo tramo--portada" id="inicio" data-acto="portada" aria-labelledby="titulo">
+  <section class="tramo tramo--portada" id="inicio" data-acto="portada" data-tramo="E2" aria-labelledby="titulo">
     <div class="tramo__fijo portada">
       <h1 class="oculto" id="titulo">Savage Bolivia, streetwear y piezas únicas en Santa Cruz de la Sierra</h1>
       <div class="portada__bloque" id="tarjeta">
@@ -96,13 +105,15 @@
     </div>
   </section>
 
+  <section class="tramo-portal" id="portal" aria-hidden="true" data-tramo="E3"></section>
+
   <section class="tramo" data-acto="drop" data-zona="drop" aria-label="Drop">
     <div class="tramo__fijo">
       <div class="tramo__titulo"><span class="sello">01</span><p class="palabra">Drop</p></div>
       <p class="pie-foto" data-pie="drop" hidden></p>
     </div>
   </section>
-  <section class="hoja" id="drop" data-zona="drop" aria-labelledby="dropTitulo">
+  <section class="hoja" id="drop" data-zona="drop" data-tramo="E4" aria-labelledby="dropTitulo">
     <i class="rasgado rasgado--arriba"></i>
     <div class="hoja__in">
       <p class="folio"><b>01</b>Drop</p>
@@ -111,16 +122,33 @@
     <i class="rasgado rasgado--abajo"></i>
   </section>
 
+  <section class="tramo" data-acto="fits" data-zona="fits" aria-label="Fits">
+    <div class="tramo__fijo">
+      <div class="tramo__titulo"><span class="sello">02</span><p class="palabra">Fits</p></div>
+      <p class="pie-foto" data-pie="fits" hidden></p>
+    </div>
+  </section>
+  <section class="hoja" id="fits" data-zona="fits" aria-labelledby="fitsTitulo">
+    <i class="rasgado rasgado--arriba"></i>
+    <div class="hoja__in">
+      <p class="folio"><b>02</b>Fits</p>
+      <h2 class="oculto" id="fitsTitulo">Fits</h2>
+      <div class="fits" id="fitsGrid"></div>
+    </div>
+  </section>
+
+  <section class="hoja manifiesto" id="manifiesto" data-tramo="E5" aria-label="Savage"></section>
+
   <section class="tramo" data-acto="tienda" data-zona="tienda" aria-label="Tienda">
     <div class="tramo__fijo">
-      <div class="tramo__titulo"><span class="sello">02</span><p class="palabra">Tienda</p></div>
+      <div class="tramo__titulo"><span class="sello">03</span><p class="palabra">Tienda</p></div>
       <p class="pie-foto" data-pie="tienda" hidden></p>
     </div>
   </section>
-  <section class="hoja" id="tienda" data-zona="tienda" aria-labelledby="tiendaTitulo">
+  <section class="hoja" id="tienda" data-zona="tienda" data-tramo="E6" aria-labelledby="tiendaTitulo">
     <i class="rasgado rasgado--arriba"></i>
     <div class="hoja__in">
-      <p class="folio"><b>02</b>Tienda</p>
+      <p class="folio"><b>03</b>Tienda</p>
       <h2 class="oculto" id="tiendaTitulo">Tienda</h2>
       <div class="buscador"><label class="oculto" for="buscar">Buscar prendas</label><input class="input buscador__input" id="buscar" type="search" placeholder="Buscar: chaqueta, Nike, negro…" autocomplete="off" enterkeyhint="search"></div>
       <p class="filtros__titulo" id="catTitulo">Categoría</p>
@@ -132,22 +160,9 @@
     <i class="rasgado rasgado--abajo"></i>
   </section>
 
-  <section class="tramo" data-acto="fits" data-zona="fits" aria-label="Fits">
-    <div class="tramo__fijo">
-      <div class="tramo__titulo"><span class="sello">03</span><p class="palabra">Fits</p></div>
-      <p class="pie-foto" data-pie="fits" hidden></p>
-    </div>
-  </section>
-  <section class="hoja" id="fits" data-zona="fits" aria-labelledby="fitsTitulo">
-    <i class="rasgado rasgado--arriba"></i>
-    <div class="hoja__in">
-      <p class="folio"><b>03</b>Fits</p>
-      <h2 class="oculto" id="fitsTitulo">Fits</h2>
-      <div class="fits" id="fitsGrid"></div>
-    </div>
-  </section>
+  <section class="grupo-cta" id="grupo" data-tramo="E7" aria-label="Grupo de WhatsApp"></section>
 
-  <section class="hoja hoja--sigue" id="pedidos" data-zona="pedidos" aria-labelledby="pedidosTitulo">
+  <section class="hoja hoja--sigue" id="pedidos" data-zona="pedidos" data-tramo="E8" aria-labelledby="pedidosTitulo">
     <div class="hoja__in">
       <p class="folio"><b>04</b>Pedidos</p>
       <h2 class="hoja__titulo" id="pedidosTitulo">Así se pide</h2>
@@ -181,20 +196,21 @@
       <p class="cierre__linea">Lo nuevo llega primero al grupo.</p>
       <a class="boton boton--papel" data-group href="#" target="_blank" rel="noopener">Unirme al grupo<span aria-hidden="true">→</span></a>
     </div>
-    <footer class="pie">
-      <nav aria-label="Secciones">
-        <a href="#drop" data-ir="drop">Drop</a>
-        <a href="#tienda" data-ir="tienda">Tienda</a>
-        <a href="#fits" data-ir="fits">Fits</a>
-        <a href="#pedidos" data-ir="pedidos">Pedidos</a>
-        <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
-        <button data-action="privacy">Privacidad</button>
-      </nav>
-      <p>Fotos: Savage Bolivia. Santa Cruz de la Sierra, <span id="year">2026</span>.</p>
-      <button data-pausa>Pausar movimiento</button>
-    </footer>
   </section>
 </main>
+
+<footer class="pie" id="pie" data-tramo="E9">
+  <nav aria-label="Secciones">
+    <a href="#drop" data-ir="drop">Drop</a>
+    <a href="#fits" data-ir="fits">Fits</a>
+    <a href="#tienda" data-ir="tienda">Tienda</a>
+    <a href="#pedidos" data-ir="pedidos">Pedidos</a>
+    <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+    <button data-action="privacy">Privacidad</button>
+  </nav>
+  <p>Fotos: Savage Bolivia. Santa Cruz de la Sierra, <span id="year">2026</span>.</p>
+  <button data-pausa>Pausar movimiento</button>
+</footer>
 
 <!-- Ficha de prenda -->
 <div class="ficha" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvName" aria-hidden="true">
@@ -219,8 +235,8 @@
     <div class="capa__cab"><img src="img/logo-byone.png" alt="ByOne" width="470" height="117"><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
     <ol class="menu">
       <li><a href="#drop" data-ir="drop" data-sec="drop">Drop<b>01</b></a></li>
-      <li><a href="#tienda" data-ir="tienda" data-sec="tienda">Tienda<b>02</b></a></li>
-      <li><a href="#fits" data-ir="fits" data-sec="fits">Fits<b>03</b></a></li>
+      <li><a href="#fits" data-ir="fits" data-sec="fits">Fits<b>02</b></a></li>
+      <li><a href="#tienda" data-ir="tienda" data-sec="tienda">Tienda<b>03</b></a></li>
       <li><a href="#pedidos" data-ir="pedidos" data-sec="pedidos">Pedidos<b>04</b></a></li>
     </ol>
     <div class="menu__pie">
