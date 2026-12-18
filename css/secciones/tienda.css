@@ -111,3 +111,256 @@ html.pausa #manifiesto .m-foto img {
     display: none;
   }
 }
+
+/* ==========================================================================
+   E6 · Tienda
+   ========================================================================== */
+
+/* Cabecera: divisor sigilo sobre el folio gigante */
+#tienda {
+  padding-top: 8px;
+}
+
+#tienda .folio {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(56px, 9.5vw, 144px);
+  line-height: .9;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+#tienda .folio::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin-bottom: 12px;
+  background: url('../../img/sigilos/sigilo-divisor.svg') left center / contain no-repeat;
+  opacity: .8;
+}
+
+/* La línea que hereda del folio pasa a sólida, a juego con los bordes afilados */
+#tienda .folio::after {
+  display: block;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--linea-fuerte);
+}
+
+#tienda .folio b {
+  margin-right: 14px;
+  font: 400 13px var(--f-mono);
+  letter-spacing: .08em;
+  color: var(--apagado);
+}
+
+/* Buscador: solo un trazo inferior, sin caja */
+#tienda .buscador {
+  margin-bottom: 10px;
+}
+
+#tienda .buscador__input {
+  border: 0;
+  border-bottom: 1px solid var(--tinta);
+  border-radius: 0;
+  padding: 6px 0;
+  font-size: 18px;
+  background-color: transparent;
+}
+
+#tienda .buscador__input::placeholder {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: var(--apagado);
+}
+
+/* Filtros: espaciado compacto para que la primera fila entre completa en pantalla */
+#tienda .filtros__titulo {
+  margin-bottom: 4px;
+}
+
+#tienda .filtros {
+  margin-bottom: 10px;
+  padding-bottom: 0;
+}
+
+/* Chips de categoría y talla: rectángulos afilados, mono en mayúsculas */
+#chips .chip,
+#tallas .chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--tinta);
+  border-radius: 0;
+  font: 400 12px var(--f-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+#chips .chip[aria-pressed="true"],
+#tallas .chip[aria-pressed="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+
+/* Grilla: 2 columnas en celular, 3 desde 861 px, 4 desde 1280 px;
+   2 px entre fotos y 24 px entre filas */
+#tienda .grilla {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 2px;
+}
+
+@media (min-width: 861px) {
+  #tienda .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  #tienda .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Tarjeta: foto 4:5 sin bordes, tipografía afilada */
+#tienda .prenda__foto {
+  aspect-ratio: 4 / 5;
+  border-radius: 0;
+}
+
+#tienda .prenda__nombre {
+  margin-top: 8px;
+  font-family: var(--f-grot);
+  font-size: 15px;
+}
+
+#tienda .prenda__meta,
+#tienda .prenda__talla {
+  margin-top: 2px;
+  font: 400 11px var(--f-mono);
+  letter-spacing: .04em;
+}
+
+#tienda .prenda__precio {
+  padding-top: 2px;
+  font: 500 14px var(--f-mono);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Al pasar el mouse: la foto escala y asoman las garras del sigilo esquina
+   en dos esquinas opuestas de la tarjeta */
+#tienda .prenda::before,
+#tienda .prenda::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  background: url('../../img/sigilos/sigilo-esquina.svg') center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s var(--curva);
+}
+
+#tienda .prenda::before { top: -6px; left: -6px; }
+
+#tienda .prenda::after {
+  bottom: -6px;
+  right: -6px;
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  #tienda .prenda__foto img {
+    transition: transform .5s var(--curva), opacity .3s ease;
+  }
+
+  #tienda .prenda:hover .prenda__foto img {
+    transform: scale(1.03);
+  }
+
+  #tienda .prenda:hover::before,
+  #tienda .prenda:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Vendida: foto en gris, apagada */
+#tienda .prenda--vendida img {
+  filter: grayscale(1);
+  opacity: .55;
+}
+
+#tienda .prenda--vendida .fade.in {
+  opacity: .55;
+}
+
+/* Aviso de precios (tienda, ficha y pie): mono en mayúsculas con rombo */
+.aviso-precios {
+  margin: 0 0 10px;
+  font: 500 11px var(--f-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.aviso-precios::before {
+  content: '◆\2002';
+}
+
+#pie .aviso-precios,
+#pvBody .aviso-precios {
+  margin: 0;
+}
+
+/* Ficha de la prenda: solo tipografía, ni tamaños de capa ni animación */
+.capa .ficha__nombre,
+#pv .ficha__nombre {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(32px, 3vw, 44px);
+  line-height: .95;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+
+#pv .ficha__meta {
+  font: 500 14px var(--f-mono);
+  letter-spacing: .04em;
+}
+
+/* El precio de la ficha viaja dentro del texto del botón (lo pinta tienda.js):
+   el botón pasa a Geist Mono, como todos los precios */
+#pv .boton--tinta {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Movimiento reducido o pausado: sin escala ni aparición de esquinas */
+@media (prefers-reduced-motion: reduce) {
+  #tienda .prenda__foto img,
+  #tienda .prenda:hover .prenda__foto img {
+    transform: none;
+    transition: none;
+  }
+
+  #tienda .prenda::before,
+  #tienda .prenda::after {
+    opacity: 0;
+    transition: none;
+  }
+}
+
+html.pausa #tienda .prenda__foto img,
+html.pausa #tienda .prenda:hover .prenda__foto img {
+  transform: none;
+  transition: none;
+}
+
+html.pausa #tienda .prenda::before,
+html.pausa #tienda .prenda::after {
+  opacity: 0;
+  transition: none;
+}
