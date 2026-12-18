@@ -1,1 +1,318 @@
 /* Tramo comunidad: E7 grupo, E8 pedidos y E9 pie. */
+
+/* ==========================================================================
+   E7 · Grupo de WhatsApp (#grupo)
+   ========================================================================== */
+#grupo {
+  position: relative;
+  z-index: 2;
+  background: var(--noche);
+  color: var(--blanco);
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(64px, 10svh, 120px) var(--margen);
+  overflow: hidden;
+}
+
+#grupo .grupo {
+  width: 100%;
+  max-width: 1360px;
+  padding-inline: clamp(24px, 4vw, 64px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+}
+
+#grupo .grupo__linea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.5vw, 36px);
+  font-family: var(--f-display);
+  font-size: clamp(48px, 11vw, 190px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: var(--blanco);
+}
+
+#grupo .grupo__pal {
+  white-space: nowrap;
+}
+
+#grupo .grupo__foto {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(120px, 16vw, 260px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--negro-elevado);
+  outline: 1px solid rgba(255, 255, 255, .18);
+}
+
+#grupo .grupo__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#grupo .grupo__bajada {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: .04em;
+  color: var(--sobre-negro-2);
+}
+
+#grupo .grupo__boton {
+  min-height: 48px;
+  padding: 0 24px;
+}
+
+@media (min-width: 861px) {
+  #grupo .grupo__linea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 36px);
+    font-size: clamp(48px, 8.8vw, 148px);
+    width: 100%;
+  }
+
+  #grupo .grupo__pal:first-child {
+    justify-self: end;
+    text-align: right;
+  }
+
+  #grupo .grupo__pal:last-child {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 860px) {
+  #grupo .grupo__linea {
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
+/* ==========================================================================
+   E8 · Así se pide (#pedidos)
+   ========================================================================== */
+#pedidos .hoja__titulo {
+  font-family: var(--f-display);
+  font-size: clamp(44px, 8vw, 120px);
+  font-weight: 300;
+  line-height: .95;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+#pedidos .pasos li {
+  font-size: 18px;
+  color: var(--tinta);
+}
+
+#pedidos .pasos b {
+  font-family: var(--f-display);
+  font-size: clamp(48px, 4.5vw, 64px);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--tinta);
+  margin-bottom: 12px;
+}
+
+#pedidos .lista h3 {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#pedidos .preguntas summary {
+  font-size: clamp(18px, 1.5vw, 20px);
+}
+
+/* ==========================================================================
+   E9 · Pie (#pie)
+   ========================================================================== */
+#pie {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  border-top: 1px solid var(--linea);
+  padding: clamp(48px, 7vw, 88px) 0 0;
+  font-family: var(--f-grot);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  #pie {
+    padding-top: clamp(88px, 12vw, 120px);
+  }
+}
+
+/* Contenedor común: .pie__arriba, .pie__cols, .pie__legal y .aviso-precios
+   (inyectado por tienda.js) comparten el mismo ancho, máximo y alineación.
+   La clase .pie de estilos.css los centrara a su ancho de contenido si no
+   se anula arriba. */
+#pie .pie__arriba,
+#pie .pie__cols,
+#pie .pie__legal,
+#pie .aviso-precios {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 48px);
+  box-sizing: border-box;
+}
+
+#pie .pie__arriba {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--linea);
+}
+
+#pie .pie__frase {
+  font-family: var(--f-display);
+  font-size: clamp(28px, 3.6vw, 52px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  opacity: 1;
+}
+
+#pie .pie__arriba .boton {
+  min-height: 48px;
+  padding: 0 22px;
+}
+
+#pie .pie__cols {
+  order: 2;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--linea);
+}
+
+@media (min-width: 861px) {
+  #pie .pie__cols {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+
+#pie .pie__cols nav,
+#pie .pie__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+#pie .pie__cols a,
+#pie .pie__cols button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  font-family: var(--f-grot);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+#pie .pie__cols a:hover,
+#pie .pie__cols button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+#pie .pie__legal {
+  order: 3;
+  padding-block: 20px 8px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--texto);
+  opacity: 1;
+}
+
+#pie .aviso-precios {
+  order: 4;
+  margin-block: 0 clamp(24px, 4vw, 40px);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+
+#pie .pie__marca {
+  order: 5;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin-bottom: -12%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* En móvil compacta el aire vertical del pie para que, al final del scroll
+   en 390x844, la frase de .pie__arriba no quede cortada bajo la cabecera. */
+@media (max-width: 860px) {
+  #pie .pie__arriba {
+    padding-block: 16px;
+    gap: 16px;
+  }
+
+  #pie .pie__cols {
+    padding-block: 16px;
+    gap: 16px;
+  }
+
+  #pie .pie__legal {
+    padding-block: 16px;
+  }
+
+  #pie .aviso-precios {
+    margin-bottom: 16px;
+  }
+
+  #pie .pie__marca {
+    margin-top: 16px;
+  }
+}

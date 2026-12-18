@@ -193,7 +193,18 @@
     <i class="rasgado rasgado--abajo"></i>
   </section>
 
-  <section class="grupo-cta" id="grupo" data-tramo="E7" aria-label="Grupo de WhatsApp"></section>
+  <section class="grupo-cta" id="grupo" data-tramo="E7" aria-label="Grupo de WhatsApp">
+    <div class="grupo">
+      <p class="grupo__linea display" aria-hidden="true">
+        <span class="grupo__pal cromo-texto">Únete</span>
+        <span class="grupo__foto"><img src="img/savage/fit-05-1.webp" alt="" width="1170" height="1560" loading="lazy" decoding="async"></span>
+        <span class="grupo__pal cromo-texto">al grupo</span>
+      </p>
+      <h2 class="oculto">Únete al grupo de WhatsApp de Savage</h2>
+      <p class="grupo__bajada">Lo nuevo llega primero al grupo.</p>
+      <a class="boton boton--papel grupo__boton" data-grupo href="https://wa.me/" target="_blank" rel="noopener">Unirme al grupo<span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 
   <section class="hoja hoja--sigue" id="pedidos" data-zona="pedidos" data-tramo="E8" aria-labelledby="pedidosTitulo">
     <div class="hoja__in">
@@ -233,16 +244,28 @@
 </main>
 
 <footer class="pie" id="pie" data-tramo="E9">
-  <nav aria-label="Secciones">
-    <a href="#drop" data-ir="drop">Drop</a>
-    <a href="#fits" data-ir="fits">Fits</a>
-    <a href="#tienda" data-ir="tienda">Tienda</a>
-    <a href="#pedidos" data-ir="pedidos">Pedidos</a>
-    <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
-    <button data-action="privacy">Privacidad</button>
-  </nav>
-  <p>Fotos: Savage Bolivia. Santa Cruz de la Sierra, <span id="year">2026</span>.</p>
-  <button data-pausa>Pausar movimiento</button>
+  <div class="pie__arriba">
+    <p class="pie__frase">Streetwear y piezas únicas · Santa Cruz</p>
+    <a class="boton boton--tinta" href="#tienda" data-ir="tienda">Ver la tienda<span aria-hidden="true">→</span></a>
+  </div>
+  <div class="pie__cols">
+    <nav aria-label="Secciones">
+      <a href="#drop" data-ir="drop">Drop</a>
+      <a href="#fits" data-ir="fits">Fits</a>
+      <a href="#tienda" data-ir="tienda">Tienda</a>
+      <a href="#pedidos" data-ir="pedidos">Pedidos</a>
+    </nav>
+    <div class="pie__col">
+      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-wa href="https://wa.me/59175057728" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <div class="pie__col">
+      <button data-action="privacy">Privacidad</button>
+      <button data-pausa>Pausar movimiento</button>
+    </div>
+  </div>
+  <p class="pie__legal">Fotos: Savage Bolivia. Santa Cruz de la Sierra, <span id="year">2026</span>.</p>
+  <img class="pie__marca" src="img/logo-savage-negro.svg" alt="" width="470" height="139" aria-hidden="true">
 </footer>
 
 <!-- Ficha de prenda -->
