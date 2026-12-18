@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/secciones/escaparate.css">
 <link rel="stylesheet" href="css/secciones/tienda.css">
 <link rel="stylesheet" href="css/secciones/comunidad.css">
+<link rel="stylesheet" href="css/secciones/sigilos.css">
 <script>
   // Antes de pintar: apertura (una vez por visita) y movimiento pausado.
   // Las fuentes son locales (vendor/fonts); no se carga nada desde CDN.
@@ -34,6 +35,7 @@
 <script src="js/animaciones/portada.js" defer></script>
 <script src="js/animaciones/escaparate.js" defer></script>
 <script src="js/animaciones/secciones.js" defer></script>
+<script src="js/animaciones/sigilos.js" defer></script>
 <script src="js/escena.js" defer></script>
 <script src="js/tienda.js" defer></script>
 </head>
@@ -50,6 +52,10 @@
 <div class="fondo" id="fondo" aria-hidden="true">
   <figure class="fondo__capa"><img class="fondo__relleno" alt=""><img class="fondo__foto" alt=""></figure>
   <figure class="fondo__capa"><img class="fondo__relleno" alt=""><img class="fondo__foto" alt=""></figure>
+  <div class="sf" aria-hidden="true">
+    <i class="sf__s sf__s--2" data-prof=".4"></i>
+    <i class="sf__s sf__s--1" data-prof="-.25"></i>
+  </div>
   <div class="fondo__grano"></div>
   <div class="fondo__sombra"></div>
 </div>
@@ -84,6 +90,10 @@
 
 <main id="main" tabindex="-1">
   <section class="tramo tramo--portada" id="inicio" data-acto="portada" data-tramo="E2" aria-labelledby="titulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--3" data-prof=".5"></i>
+      <i class="sf__s sf__s--5" data-prof="-.75"></i>
+    </div>
     <div class="tramo__fijo portada">
       <h1 class="oculto" id="titulo">Savage Bolivia, streetwear y piezas únicas en Santa Cruz de la Sierra</h1>
       <figure class="portada__marco">
@@ -112,6 +122,10 @@
     </div>
   </section>
   <section class="hoja" id="drop" data-zona="drop" data-tramo="E4" data-fondo="negro" aria-labelledby="dropTitulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--4" data-prof="-.4"></i>
+      <i class="sf__s sf__s--2" data-prof=".3"></i>
+    </div>
     <i class="rasgado rasgado--arriba"></i>
     <div class="hoja__in">
       <p class="folio"><b>01</b>Drop</p>
@@ -127,6 +141,10 @@
     </div>
   </section>
   <section class="hoja" id="fits" data-zona="fits" data-fondo="negro" aria-labelledby="fitsTitulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--1" data-prof=".45"></i>
+      <i class="sf__s sf__s--5" data-prof="-.2"></i>
+    </div>
     <i class="rasgado rasgado--arriba"></i>
     <div class="hoja__in">
       <p class="folio"><b>02</b>Fits</p>
@@ -136,6 +154,10 @@
   </section>
 
   <section class="hoja manifiesto" id="manifiesto" data-tramo="E5" aria-label="Savage">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--3" data-prof="-.35"></i>
+      <i class="sf__s sf__s--4" data-prof=".25"></i>
+    </div>
     <h2 class="oculto">Savage — Streetwear y piezas únicas en Santa Cruz. Arma tu bolsa y pide por WhatsApp. Envíos a toda Bolivia.</h2>
     <div class="m-bloque" aria-hidden="true">
       <p class="m-linea">
@@ -172,6 +194,11 @@
     </div>
   </section>
   <section class="hoja" id="tienda" data-zona="tienda" data-tramo="E6" aria-labelledby="tiendaTitulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--1" data-prof=".3"></i>
+      <i class="sf__s sf__s--2" data-prof="-.4"></i>
+      <i class="sf__s sf__s--4" data-prof=".45"></i>
+    </div>
     <i class="rasgado rasgado--arriba"></i>
     <div class="hoja__in">
       <p class="folio"><b>03</b>Tienda</p>
@@ -187,6 +214,10 @@
   </section>
 
   <section class="grupo-cta" id="grupo" data-tramo="E7" aria-label="Grupo de WhatsApp">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--4 sf__s--cromo" data-prof=".4"></i>
+      <i class="sf__s sf__s--3" data-prof="-.3"></i>
+    </div>
     <div class="grupo">
       <p class="grupo__linea display" aria-hidden="true">
         <span class="grupo__pal cromo-texto">Únete</span>
@@ -200,6 +231,10 @@
   </section>
 
   <section class="hoja hoja--sigue" id="pedidos" data-zona="pedidos" data-tramo="E8" aria-labelledby="pedidosTitulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--5" data-prof=".3"></i>
+      <i class="sf__s sf__s--2" data-prof="-.35"></i>
+    </div>
     <div class="hoja__in">
       <p class="folio"><b>04</b>Pedidos</p>
       <h2 class="hoja__titulo" id="pedidosTitulo">Así se pide</h2>
@@ -237,6 +272,10 @@
 </main>
 
 <footer class="pie" id="pie" data-tramo="E9">
+  <div class="sf" aria-hidden="true">
+    <i class="sf__s sf__s--1" data-prof="-.4"></i>
+    <i class="sf__s sf__s--3" data-prof=".3"></i>
+  </div>
   <div class="pie__arriba">
     <p class="pie__frase">Streetwear y piezas únicas · Santa Cruz</p>
     <a class="boton boton--tinta" href="#tienda" data-ir="tienda">Ver la tienda<span aria-hidden="true">→</span></a>

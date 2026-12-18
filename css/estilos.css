@@ -24,7 +24,7 @@
   --cab: 56px;
   --lado: 0px;              /* espacio del índice lateral (escritorio) */
   --salida: cubic-bezier(.22, 1, .36, 1);
-  --papel-tex: url(../img/papel.svg);
+  --papel-tex: url(../img/sigilos/fondo/textura-tinta.svg);
   --papel-velo: rgb(243 241 239 / .66);   /* dos tercios de papel sobre la textura de rayones */
   color-scheme: light;
 }

@@ -2,10 +2,11 @@
    Tramo escaparate: E4 Drop (carrusel curvo sobre negro) y Fits tramados
    ========================================================================== */
 
-/* Fondo negro para Drop y Fits */
+/* Fondo negro para Drop y Fits, con la textura de luz de W17b en mosaico */
 .hoja[data-fondo="negro"] {
-  background-color: var(--negro);
-  background-image: none;
+  background-color: var(--noche);
+  background-image: url(../../img/sigilos/fondo/textura-luz.svg);
+  background-size: 900px;
   color: var(--blanco);
 }
 

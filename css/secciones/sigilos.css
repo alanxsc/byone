@@ -1,0 +1,336 @@
+/* ==========================================================================
+   W17b — Capas de sigilos cybersigilism (img/sigilos/fondo/)
+   Decoración aria-hidden: no recibe eventos y queda por debajo del contenido
+   de cada sección. El movimiento va en js/animaciones/sigilos.js (transform
+   solamente); sin JS o con movimiento reducido los sigilos se ven quietos en
+   su posición de reposo.
+   ========================================================================== */
+
+/* #inicio no crea contexto de apilamiento por sí sola: se añade para que la
+   capa .sf no escape al contexto de main y tape su propio fondo de papel. */
+#inicio {
+  isolation: isolate;
+}
+
+/* En escritorio la portada (.tramo__fijo) queda fija con position: sticky
+   mientras #inicio recorre 170svh. Se ancla #inicio > .sf al mismo marco
+   sticky de 100svh (superpuesto en la misma celda de grid) para que los
+   sigilos se muevan en capas opuestas respecto a la portada quieta sin
+   subir junto con el scroll de la sección. Móvil (≤ 640 px) queda intacto. */
+@media (min-width: 641px) {
+  #inicio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #inicio > .sf,
+  #inicio > .tramo__fijo {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  #inicio > .sf {
+    position: sticky;
+    inset: auto;
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    z-index: 0;
+  }
+}
+
+/* La capa: cubre la sección completa y recorta lo que sobresale */
+.sf {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Cada sigilo: máscara SVG contenida, sin fondo salvo el color de su capa */
+.sf__s {
+  position: absolute;
+  display: block;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.sf__s--1 {
+  -webkit-mask-image: url(../../img/sigilos/fondo/sigilo-fondo-1.svg);
+  mask-image: url(../../img/sigilos/fondo/sigilo-fondo-1.svg);
+}
+
+.sf__s--2 {
+  -webkit-mask-image: url(../../img/sigilos/fondo/sigilo-fondo-2.svg);
+  mask-image: url(../../img/sigilos/fondo/sigilo-fondo-2.svg);
+}
+
+.sf__s--3 {
+  -webkit-mask-image: url(../../img/sigilos/fondo/sigilo-fondo-3.svg);
+  mask-image: url(../../img/sigilos/fondo/sigilo-fondo-3.svg);
+}
+
+.sf__s--4 {
+  -webkit-mask-image: url(../../img/sigilos/fondo/sigilo-fondo-4.svg);
+  mask-image: url(../../img/sigilos/fondo/sigilo-fondo-4.svg);
+}
+
+.sf__s--5 {
+  -webkit-mask-image: url(../../img/sigilos/fondo/sigilo-fondo-5.svg);
+  mask-image: url(../../img/sigilos/fondo/sigilo-fondo-5.svg);
+}
+
+/* Color según el fondo: tinta tenue sobre papel, blanco tenue sobre negro */
+#inicio .sf__s,
+#manifiesto .sf__s,
+#tienda .sf__s,
+#pedidos .sf__s,
+#pie .sf__s {
+  background-color: var(--tinta);
+  opacity: .07;
+}
+
+#drop .sf__s,
+#fits .sf__s,
+#grupo .sf__s {
+  background-color: var(--blanco);
+  opacity: .1;
+}
+
+/* En #grupo un sigilo en cromo, como el logo y las palabras «Únete al grupo» */
+#grupo .sf__s--cromo {
+  background: var(--cromo);
+  opacity: .2;
+}
+
+/* Capa fija: va encima de las fotos (z-index 1-2 de .fondo__capa) y debajo
+del grano (3, posterior en el DOM) y la sombra (4) */
+.fondo > .sf {
+  z-index: 3;
+}
+
+.fondo .sf__s {
+  background-color: var(--blanco);
+  opacity: .1;
+}
+
+/* El contenido de cada sección queda por encima de la capa de sigilos */
+.hoja__in,
+#manifiesto .m-bloque,
+#grupo .grupo,
+#pie > *:not(.sf) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ubicaciones: bordes y esquinas, asimétricas, grandes y parcialmente fuera
+   del cuadro. Los anchos en vw escalan con el viewport. */
+
+/* Capa fija (se ve por los tramos transparentes de Drop, Fits, Tienda y #cierre) */
+.fondo .sf__s--2 {
+  left: -7vw;
+  top: -12vh;
+  width: 26vw;
+  height: 90vh;
+}
+
+.fondo .sf__s--1 {
+  right: -12vw;
+  bottom: -14vh;
+  width: 48vw;
+  height: 48vw;
+}
+
+/* E2 · Portada (#inicio, papel) */
+#inicio .sf__s--3 {
+  /* En escritorio .sf mide 100svh y es sticky: el sigilo derecho arranca bajo
+     la cabecera y baja con el scroll (data-prof positivo) sin tapar el aviso
+     «SCROLL PARA VER EL DROP». */
+  top: 16%;
+  right: -13%;
+  width: 48vw;
+  height: 16vw;
+}
+
+#inicio .sf__s--5 {
+  /* Abajo a la izquierda, sube suavemente (data-prof negativo) sin acercarse
+     nunca al titular, subtítulo ni botón. */
+  top: 66%;
+  left: -14%;
+  width: 46vw;
+  height: 10vw;
+}
+
+/* E4 · Drop (#drop, negro) */
+#drop .sf__s--4 {
+  top: -8vw;
+  left: -10vw;
+  width: 42vw;
+  height: 42vw;
+}
+
+#drop .sf__s--2 {
+  bottom: -16vw;
+  right: -5vw;
+  width: 24vw;
+  height: 72vw;
+}
+
+/* Fits (#fits, negro) */
+#fits .sf__s--1 {
+  bottom: -10vw;
+  left: -8vw;
+  width: 38vw;
+  height: 38vw;
+}
+
+#fits .sf__s--5 {
+  top: 4vw;
+  right: -24vw;
+  width: 66vw;
+  height: 13vw;
+}
+
+/* E5 · Manifiesto (#manifiesto, papel) */
+#manifiesto .sf__s--3 {
+  bottom: -6vw;
+  left: -14vw;
+  width: 60vw;
+  height: 20vw;
+}
+
+#manifiesto .sf__s--4 {
+  top: -6vw;
+  right: -8vw;
+  width: 34vw;
+  height: 36vw;
+}
+
+/* E6 · Tienda (#tienda, papel; la grilla tapa el centro, se ven en los márgenes) */
+#tienda .sf__s--2 {
+  top: -10vw;
+  left: -6vw;
+  width: 20vw;
+  height: 60vw;
+}
+
+/* W17b-retry: segundo sigilo arriba a la derecha, junto al título «Tienda».
+   La sección es muy alta y su recorrido se mide por pantalla (ver
+   js/animaciones/sigilos.js), así el desplazamiento en capas se nota en
+   ~300 px de scroll. data-prof positivo: opuesto al del sigilo izquierdo */
+#tienda .sf__s--4 {
+  top: 3%;
+  right: -12vw;
+  width: 50vw;
+  height: 50vw;
+}
+
+#tienda .sf__s--1 {
+  bottom: -12vw;
+  right: -10vw;
+  width: 40vw;
+  height: 40vw;
+}
+
+/* E7 · Grupo (#grupo, negro) */
+#grupo .sf__s--4 {
+  top: 18%;
+  left: -12vw;
+  width: 44vw;
+  height: 44vw;
+}
+
+#grupo .sf__s--3 {
+  bottom: 10%;
+  right: -16vw;
+  width: 58vw;
+  height: 19vw;
+}
+
+/* E8 · Pedidos (#pedidos, papel; el costado derecho queda libre) */
+#pedidos .sf__s--5 {
+  top: 30%;
+  right: -20vw;
+  width: 56vw;
+  height: 11vw;
+}
+
+#pedidos .sf__s--2 {
+  bottom: -14vw;
+  left: -4vw;
+  width: 22vw;
+  height: 64vw;
+}
+
+/* E9 · Pie (#pie, papel) */
+#pie .sf__s--1 {
+  top: -8vw;
+  right: -10vw;
+  width: 36vw;
+  height: 36vw;
+}
+
+#pie .sf__s--3 {
+  top: 34%;
+  left: -18vw;
+  width: 52vw;
+  height: 17vw;
+}
+
+/* Móvil (≤ 640 px): como máximo 1 sigilo por sección. El movimiento (la
+   mitad del recorrido y sin rotación) lo decide js/animaciones/sigilos.js.
+   El sigilo que queda (el primero de cada capa) se ubica donde se nota:
+   esquinas superiores libres o franjas de padding, parcialmente fuera. */
+@media (max-width: 640px) {
+  .sf__s:nth-child(n+2) {
+    display: none;
+  }
+
+  #inicio .sf__s--3 {
+    top: 52%;
+    right: -25vw;
+    width: 75vw;
+    height: 24vw;
+  }
+
+  #drop .sf__s--4 {
+    top: -4vw;
+    left: auto;
+    right: -12vw;
+    width: 45vw;
+    height: 45vw;
+  }
+
+  #fits .sf__s--1 {
+    width: 60vw;
+    height: 60vw;
+  }
+
+  #manifiesto .sf__s--3 {
+    width: 70vw;
+    height: 22vw;
+  }
+
+  #tienda .sf__s--1 {
+    top: calc(var(--cab) + 6px);
+    right: -25vw;
+    bottom: auto;
+    left: auto;
+    width: 60vw;
+    height: 60vw;
+  }
+
+  #pedidos .sf__s--5 {
+    top: auto;
+    right: auto;
+    bottom: -4vw;
+    left: -10vw;
+    width: 80vw;
+    height: 16vw;
+  }
+}

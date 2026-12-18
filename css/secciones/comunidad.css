@@ -6,7 +6,10 @@
 #grupo {
   position: relative;
   z-index: 2;
-  background: var(--noche);
+  background-color: var(--noche);
+  /* W17b: textura de luz en mosaico sobre el negro */
+  background-image: url(../../img/sigilos/fondo/textura-luz.svg);
+  background-size: 900px;
   color: var(--blanco);
   min-height: 100svh;
   display: flex;

@@ -7,12 +7,16 @@
 #inicio {
   min-height: 100svh;
   overflow-x: clip;
-  /* W16: --papel-tex se define en estilos.css con url(../img/papel.svg), que desde
-     css/secciones/ resuelve a /css/img/papel.svg (404). Aquí se redefine con la ruta
+  /* W16/W17b: --papel-tex se define en estilos.css con una ruta relativa a esa
+     hoja; desde css/secciones/ resuelve mal (404). Aquí se redefine con la ruta
      correcta relativa a esta hoja; los usos en estilos.css conservan su valor. */
-  --papel-tex: url(../../img/papel.svg);
-  /* Papel opaco sobre el fondo fijo oscuro de escena.js */
-  background: var(--papel) var(--papel-tex) center / 900px;
+  --papel-tex: url(../../img/sigilos/fondo/textura-tinta.svg);
+  /* Papel opaco sobre el fondo fijo oscuro de escena.js. W17b-retry: la
+     textura va con el mismo velo que .hoja (css/estilos.css), para que los
+     trazos se vean tan suaves como en #tienda y #pedidos */
+  background-color: var(--papel);
+  background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), var(--papel-tex);
+  background-size: auto, 900px;
   color: var(--tinta);
 }
 
