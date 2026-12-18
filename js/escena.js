@@ -12,44 +12,48 @@
   const pausado = () => raiz.classList.contains('pausa') || sistema.matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  /* ---------- Apertura ---------- */
-  // Logos reales, solo para probar (ver DISENO.md §5). Si un archivo falta, se escribe el nombre.
-  const LOGOS = [
-    { nombre: 'Maison Margiela', src: 'img/logos/margiela.jpg', tipo: 'foto' },
-    { nombre: 'Stüssy', src: 'img/logos/stussy.svg', tipo: 'vector' },
-    { nombre: 'Palace', src: 'img/logos/palace.jpg', tipo: 'foto' },
-    { nombre: 'Polo Ralph Lauren', src: 'img/logos/ralph-lauren.svg', tipo: 'vector' },
-    { nombre: 'True Religion', src: 'img/logos/true-religion.svg', tipo: 'vector' },
-  ];
-
+  /* ---------- Apertura (W08) ---------- */
+  // El logo de Savage sobre negro: aparece de izquierda a derecha, lo cruza
+  // un brillo de cromo y sale hacia arriba. Se salta con tecla, clic o toque.
   function apertura() {
     if (!raiz.classList.contains('abriendo')) return;
     const caja = $('#aperturaLogo');
-    const imgs = LOGOS.map(l => { const i = new Image(); i.decoding = 'async'; i.src = l.src; return i; });
-    let paso = 0, timer = 0, fin = false;
-    const pinta = k => {
-      const l = LOGOS[k], i = imgs[k];
-      caja.innerHTML = i.complete && i.naturalWidth
-        ? `<img class="${l.tipo}" src="${l.src}" alt="">`
-        : `<span class="apertura__texto">${l.nombre}</span>`;
-    };
-    const byone = () => { caja.innerHTML = '<img class="es-byone" src="img/logo-byone.png" alt="">'; };
+    let fin = false, timer = 0;
     const terminar = () => {
       if (fin) return;
       fin = true;
       clearTimeout(timer);
       try { sessionStorage.setItem('byone:apertura', '1'); } catch { /* sin almacenamiento */ }
-      const suave = pausado();
-      raiz.classList.add(suave ? 'apagando' : 'rasgando');
-      setTimeout(() => raiz.classList.remove('abriendo', 'rasgando', 'apagando'), suave ? 320 : 650);
+      // Salida en 450 ms con opacity + translateY: el rasgado es de papel y sobre negro no funciona
+      raiz.classList.add('saliendo');
+      setTimeout(() => raiz.classList.remove('abriendo', 'rasgando', 'apagando', 'saliendo'), 500);
     };
-    if (pausado()) { byone(); timer = setTimeout(terminar, 600); }
-    else {
-      const siguiente = () => {
-        if (paso < LOGOS.length) { pinta(paso++); timer = setTimeout(siguiente, 300); }
-        else { byone(); timer = setTimeout(terminar, 800); }
+    const logo = '<img class="es-savage" src="img/logo-savage-blanco.svg" alt="">';
+    if (pausado()) {
+      // Sin movimiento: logo estático 600 ms y cierre
+      caja.innerHTML = `<span class="apertura__marca">${logo}</span>`;
+      timer = setTimeout(terminar, 600);
+    } else {
+      // Con movimiento: trazo 900 ms + brillo 300 ms + salida 450 ms ≈ 1,7 s en total.
+      // Arranca cuando el SVG ya decodificó para que la animación no corra antes de pintar.
+      caja.innerHTML = `<span class="apertura__marca">${logo}<i class="apertura__brillo"></i></span>`;
+      const img = $('.es-savage', caja);
+      const arrancar = () => {
+        if (fin || caja.classList.contains('apertura--viva')) return;
+        requestAnimationFrame(() => {
+          if (fin) return;
+          caja.classList.add('apertura--viva');
+          timer = setTimeout(terminar, 1250);
+        });
       };
-      siguiente();
+      if (img && typeof img.decode === 'function') {
+        img.decode().then(arrancar, arrancar);
+      } else if (img && !img.complete) {
+        img.addEventListener('load', arrancar, { once: true });
+        img.addEventListener('error', arrancar, { once: true });
+      } else {
+        arrancar();
+      }
     }
     addEventListener('pointerdown', terminar, { once: true });
     addEventListener('keydown', terminar, { once: true });

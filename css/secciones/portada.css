@@ -198,3 +198,154 @@ html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
     height: 32svh;
   }
 }
+
+/* ==========================================================================
+   W08 — E1 apertura (logo Savage sobre negro) y E3 portal en «V»
+   ========================================================================== */
+
+/* E1: fondo #080808 en lugar del papel claro; extendido 6vh abajo para que
+   al subir -4% en la salida no aparezca ninguna franja clara en el borde. */
+html.abriendo .apertura__papel {
+  inset: 0 0 -6vh 0;
+  background: #080808;
+}
+html.abriendo .apertura .rasgado {
+  display: none;
+}
+
+/* Logo de Savage: ancho de la ficha min(72vw, 760px), sin límites heredados */
+html.abriendo #aperturaLogo {
+  width: min(72vw, 760px);
+  max-width: 760px;
+  height: auto;
+}
+html.abriendo #aperturaLogo .apertura__marca {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+html.abriendo #aperturaLogo .es-savage {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  opacity: 0.72;
+}
+
+/* Con movimiento: trazo de izquierda a derecha y brillo de cromo enmascarado
+   con la forma del logo; arranca al agregar .apertura--viva tras decodificar */
+html.abriendo:not(.pausa) #aperturaLogo .es-savage {
+  clip-path: inset(0 100% 0 0);
+}
+html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .es-savage {
+  animation: w08-trazo 0.9s ease-in-out both;
+}
+.apertura__brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.95) 50%, transparent 65%);
+  background-size: 200% 100%;
+  background-position: 150% 0;
+  background-repeat: no-repeat;
+  -webkit-mask-image: url("../../img/logo-savage-blanco.svg");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: url("../../img/logo-savage-blanco.svg");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.6));
+}
+html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .apertura__brillo {
+  animation: w08-brillo 0.3s ease-in-out 0.9s both;
+}
+@keyframes w08-trazo {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes w08-brillo {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+html.pausa .apertura__brillo {
+  display: none;
+}
+
+/* Salida sobre negro: toda .apertura (fondo y logo juntos) con opacity + translateY en 450 ms */
+html.abriendo .apertura {
+  will-change: opacity, transform;
+}
+html.saliendo .apertura {
+  opacity: 0;
+  transform: translateY(-4%);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.abriendo #aperturaLogo .es-savage,
+  html.abriendo #aperturaLogo .apertura__brillo {
+    animation: none;
+    clip-path: none;
+  }
+  .apertura__brillo {
+    display: none;
+  }
+}
+
+/* E3 portal. Por defecto (móvil o sin movimiento): franja de 30svh con
+   degradado de papel a negro y la V estática en la mitad clara. */
+#portal {
+  position: relative;
+  height: 30svh;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #f3f1ef 0%, #f3f1ef 48%, #080808 100%);
+}
+.portal__escena {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 4svh;
+}
+.portal__v {
+  width: 18vmin;
+  height: auto;
+  transform-origin: 50% 50%;
+}
+.portal__velo {
+  display: none;
+}
+
+/* Escritorio con movimiento: tramo de 160vh sobre papel #f3f1ef, escena
+   sticky de 100vh con la V de 24vmin centrada y velo #080808 entre 65 % y 90 % */
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+  html:not(.pausa) #portal {
+    height: 160vh;
+    overflow: clip;
+    background: #f3f1ef;
+  }
+  html:not(.pausa) #portal .portal__escena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    padding-top: 0;
+  }
+  html:not(.pausa) #portal .portal__v {
+    width: 24vmin;
+    transform-origin: 50% 82%;
+    will-change: transform;
+  }
+  html:not(.pausa) #portal .portal__velo {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #080808;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
