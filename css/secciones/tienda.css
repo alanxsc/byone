@@ -364,3 +364,72 @@ html.pausa #tienda .prenda::after {
   opacity: 0;
   transition: none;
 }
+
+/* ==========================================================================
+   W15 · estados de movimiento (animaciones E5–E7, js/animaciones/secciones.js)
+   ========================================================================== */
+
+/* E6: la palabra gigante cruza en horizontal; el tramo recorta en X para que
+   el desplazamiento no genere scroll horizontal. overflow: clip no crea
+   contenedor de scroll, así que el panel sticky del tramo sigue funcionando. */
+section.tramo[data-acto="tienda"] {
+  overflow-x: clip;
+}
+
+/* La palabra del tramo, en el estilo display del rediseño: mayúsculas
+   condensadas y gigante, en una sola línea para que crucen completa. */
+section.tramo[data-acto="tienda"] .palabra {
+  font-family: var(--f-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  font-size: clamp(140px, 24vw, 360px);
+  line-height: .88;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* El rótulo 03 se ancla en la esquina superior del panel sticky (su ancestor
+   con posición), aparte del flujo de la palabra: no queda flotando sobre una
+   letra mientras la palabra se desplaza. */
+section.tramo[data-acto="tienda"] .sello {
+  position: absolute;
+  top: 24px;
+  left: clamp(20px, 4vw, 56px);
+  z-index: 2;
+}
+
+/* E5: las fotos del manifiesto se revelan animando clip-path */
+#manifiesto .m-foto {
+  will-change: clip-path;
+}
+
+/* E7: la foto chica escala hasta llenar la pantalla (crea contexto de
+   apilamiento); la bajada y el botón van encima para poder leerlos,
+   recibir foco y clic durante y después de la animación */
+#grupo .grupo__foto {
+  will-change: transform;
+}
+
+#grupo .grupo__bajada,
+#grupo .grupo__boton {
+  position: relative;
+  z-index: 1;
+}
+
+/* E7 final: la foto ampliada se atenúa a 0.4 sobre el fondo --noche de #grupo
+   (lo anima GSAP); la bajada va en blanco con sombra para mantener contraste
+   AA también sobre las zonas claras de la foto. La especificidad lleva .grupo
+   de más porque comunidad.css carga después y con #grupo .grupo__bajada
+   (misma especificidad) ganaría su color gris. */
+#grupo .grupo .grupo__bajada {
+  color: var(--blanco);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .75);
+}
+
+/* El .boton general transita transform/opacity; aquí los anima GSAP con scrub
+   (W15), así que se anula esa transición para no duplicar el movimiento.
+   Se conserva el hover de background-color. */
+#grupo .grupo__boton {
+  transition: background-color .15s ease;
+}
