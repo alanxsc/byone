@@ -87,8 +87,15 @@
   const cab = $('#cab'), indice = $('#indice'), pausaFija = $('#pausaFija'), tarjeta = $('#tarjeta');
   let pendiente = 0;
   const pedir = () => { if (!pendiente) pendiente = requestAnimationFrame(cuadro); };
-  // La portada es papel claro: cuenta como papel para la cabecera, el índice y «Pausar movimiento»
-  const sobrePapel = y => $$('.hoja, #inicio').some(h => { const r = h.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+  // La portada es papel claro y las hojas con data-fondo="negro" no cuentan como papel.
+  // En móvil la cabecera sigue en modo papel hasta que #drop cruza su línea media.
+  const sobrePapel = y => {
+    if (cab && y <= cab.offsetHeight && innerWidth <= 640) {
+      const drop = $('#drop');
+      if (drop && drop.getBoundingClientRect().top > y) return true;
+    }
+    return $$('.hoja:not([data-fondo="negro"]), #inicio').some(h => { const r = h.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+  };
 
   function cuadro() {
     pendiente = 0;

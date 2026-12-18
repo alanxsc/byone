@@ -1,1 +1,303 @@
-/* Tramo escaparate: E4 Drop y Fits. */
+/* ==========================================================================
+   Tramo escaparate: E4 Drop (carrusel curvo sobre negro) y Fits tramados
+   ========================================================================== */
+
+/* Fondo negro para Drop y Fits */
+.hoja[data-fondo="negro"] {
+  background-color: var(--negro);
+  background-image: none;
+  color: var(--blanco);
+}
+
+.hoja[data-fondo="negro"] .rasgado {
+  display: none;
+}
+
+.hoja[data-fondo="negro"] .folio {
+  font-family: var(--f-display);
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 400;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sobre-negro-2);
+}
+
+.hoja[data-fondo="negro"] .folio b {
+  font-family: var(--f-display);
+  font-weight: 500;
+  color: var(--blanco);
+}
+
+.hoja[data-fondo="negro"] .folio::after {
+  border-bottom-color: var(--linea-negro);
+}
+
+.hoja[data-fondo="negro"] .hoja__titulo {
+  font-family: var(--f-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  line-height: .9;
+  font-size: clamp(36px, 4.5vw, 64px);
+  color: var(--blanco);
+}
+
+.hoja[data-fondo="negro"] .hoja__frase,
+.hoja[data-fondo="negro"] .prenda__talla,
+.hoja[data-fondo="negro"] .prenda__meta {
+  color: var(--sobre-negro-2);
+}
+
+.hoja[data-fondo="negro"] .cuenta {
+  color: var(--blanco);
+}
+
+.hoja[data-fondo="negro"] .cuenta small {
+  color: var(--sobre-negro-2);
+}
+
+.hoja[data-fondo="negro"] .boton--linea {
+  border-color: var(--linea-negro);
+  color: var(--blanco);
+}
+
+.hoja[data-fondo="negro"] .vacio h3 {
+  color: var(--blanco);
+}
+
+/* ==========================================================================
+   Drop: tarjetas y modo nativo (móvil o sin movimiento)
+   ========================================================================== */
+#drop {
+  overflow: clip;
+}
+
+#drop .hoja__cab {
+  margin-bottom: 24px;
+  align-items: flex-end;
+}
+
+.drop-contador {
+  font: 500 13px/1 var(--f-mono);
+  letter-spacing: .08em;
+  color: var(--sobre-negro-2);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 16px;
+}
+
+.drop-contador b {
+  color: var(--blanco);
+  font-weight: 500;
+}
+
+/* Fila horizontal nativa por defecto (móvil, pausa o reduced-motion) */
+#drop #dropCuerpo .grilla {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding: 8px 40px 16px 0;
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+  mask-image: linear-gradient(to right, #000 88%, transparent);
+}
+
+#drop #dropCuerpo .grilla::-webkit-scrollbar {
+  display: none;
+}
+
+#drop #dropCuerpo .grilla:focus-visible {
+  outline: 2px solid var(--blanco);
+  outline-offset: 4px;
+}
+
+#drop #dropCuerpo .prenda {
+  flex: 0 0 30vw;
+  min-width: 240px;
+  max-width: 380px;
+  scroll-snap-align: center;
+}
+
+@media (max-width: 640px) {
+  #drop #dropCuerpo .prenda {
+    flex: 0 0 78vw;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+#drop .prenda__foto {
+  aspect-ratio: 3 / 4;
+  background: var(--negro-elevado);
+}
+
+#drop .prenda .sello {
+  z-index: 3;
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+#drop .prenda__nombre {
+  margin-top: 14px;
+  font-family: var(--f-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.04;
+  letter-spacing: -.01em;
+  color: var(--blanco);
+}
+
+#drop .prenda__precio {
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: var(--blanco);
+}
+
+/* ==========================================================================
+   Drop: modo carrusel curvo en escritorio (> 640 px y con movimiento)
+   ========================================================================== */
+#drop.drop--curvo {
+  min-height: 100svh;
+  padding-top: calc(var(--cab) + 28px);
+  padding-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#drop.drop--curvo .hoja__in {
+  width: 100%;
+}
+
+#drop.drop--curvo .folio {
+  margin-bottom: 16px;
+}
+
+#drop.drop--curvo .hoja__cab {
+  margin-bottom: 20px;
+}
+
+#drop.drop--curvo #dropCuerpo {
+  position: relative;
+}
+
+#drop.drop--curvo .drop-escenario {
+  position: relative;
+  overflow: hidden;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 64px, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 64px, #000 calc(100% - 48px), transparent 100%);
+}
+
+#drop.drop--curvo #dropCuerpo .grilla {
+  position: relative;
+  overflow: visible;
+  scroll-snap-type: none;
+  padding: 20px 0 16px;
+  gap: clamp(64px, 6vw, 96px);
+  -webkit-mask-image: none;
+  mask-image: none;
+  perspective: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+#drop.drop--curvo #dropCuerpo .prenda {
+  position: relative;
+  flex: 0 0 clamp(280px, 23vw, 360px);
+  width: clamp(280px, 23vw, 360px);
+  min-width: 280px;
+  max-width: 360px;
+  scroll-snap-align: none;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Tramado (Drop y Fits)
+   ========================================================================== */
+#drop .prenda__foto img.tramado,
+#fits .fits button img.tramado {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 350ms var(--curva);
+}
+
+#drop .prenda:hover .prenda__foto img.tramado,
+#drop .prenda:focus-visible .prenda__foto img.tramado,
+#drop .prenda:focus-within .prenda__foto img.tramado,
+#drop .prenda.en-centro .prenda__foto img.tramado,
+#fits .fits button:hover img.tramado,
+#fits .fits button:focus-visible img.tramado,
+#fits .fits button:focus-within img.tramado,
+#fits .fits button.en-centro img.tramado {
+  opacity: 0;
+}
+
+html.pausa #drop .prenda__foto img.tramado,
+html.pausa #fits .fits button img.tramado {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #drop .prenda__foto img.tramado,
+  #fits .fits button img.tramado {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Fits sobre fondo negro
+   ========================================================================== */
+#fits {
+  position: relative;
+}
+
+#fits::before {
+  content: "";
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 88px;
+  margin-bottom: -88px;
+  z-index: 5;
+  background: linear-gradient(to bottom, rgba(8, 8, 8, 0.92) 0%, rgba(8, 8, 8, 0) 100%);
+  pointer-events: none;
+}
+
+#fits .fits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 641px) {
+  #fits .fits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+#fits .fits button {
+  background: var(--negro-elevado);
+  aspect-ratio: 3 / 4;
+}
+
+#fits .fits button img {
+  object-fit: cover;
+}
