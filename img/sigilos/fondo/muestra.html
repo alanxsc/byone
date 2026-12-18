@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra de sigilos y texturas de fondo — Savage Bolivia (W17a)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    background: #080808;
+    color: #f4f2ef;
+  }
+
+  /* Control opcional por ?vista=negro | papel | texturas para capturas limpias */
+  html[data-vista="negro"] .solo-papel,
+  html[data-vista="negro"] .solo-texturas { display: none; }
+  html[data-vista="papel"] .solo-negro,
+  html[data-vista="papel"] .solo-texturas { display: none; }
+  html[data-vista="texturas"] .solo-negro,
+  html[data-vista="texturas"] .solo-papel { display: none; }
+  html[data-vista="papel"] body { background: #f3f1ef; color: #151514; }
+
+  .bloque {
+    padding: 36px 40px 48px;
+  }
+  .tema-negro {
+    background-color: #080808;
+    color: #f4f2ef;
+    --tinta: #f4f2ef;
+    --borde: rgba(244, 242, 239, 0.16);
+    --texto-suave: rgba(244, 242, 239, 0.65);
+  }
+  .tema-papel {
+    background-color: #f3f1ef;
+    color: #151514;
+    --tinta: #151514;
+    --borde: rgba(21, 21, 20, 0.16);
+    --texto-suave: rgba(21, 21, 20, 0.65);
+  }
+
+  .cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    border-bottom: 1px solid var(--borde);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+  }
+  .cabecera h1 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cabecera p {
+    margin: 0;
+    color: var(--texto-suave);
+  }
+  .ref-logo {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .ref-logo span {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+  .ref-logo img {
+    height: 44px;
+    width: auto;
+    display: block;
+  }
+
+  /* Retícula de los 5 sigilos */
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  .ficha {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--borde);
+  }
+  .ficha--1 { grid-column: span 4; }
+  .ficha--4 { grid-column: span 5; }
+  .ficha--2 { grid-column: span 3; grid-row: span 2; }
+  .ficha--3 { grid-column: span 9; }
+  .ficha--5 { grid-column: span 12; }
+
+  .lienzo {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    min-height: 280px;
+    position: relative;
+  }
+  .ficha--1 .lienzo,
+  .ficha--4 .lienzo { min-height: 400px; }
+  .ficha--2 .lienzo { min-height: 620px; padding: 22px 16px; }
+  .ficha--3 .lienzo { min-height: 300px; padding: 24px 36px; }
+  .ficha--5 .lienzo { min-height: 220px; padding: 24px 36px; }
+
+  /* Los 5 sigilos se muestran mediante CSS mask-image, igual que en W17b */
+  .sigilo-mask {
+    width: 100%;
+    height: 100%;
+    background-color: var(--tinta);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+  .m-1 {
+    min-height: 350px;
+    -webkit-mask-image: url("sigilo-fondo-1.svg");
+    mask-image: url("sigilo-fondo-1.svg");
+  }
+  .m-2 {
+    min-height: 620px;
+    -webkit-mask-image: url("sigilo-fondo-2.svg");
+    mask-image: url("sigilo-fondo-2.svg");
+  }
+  .m-3 {
+    min-height: 250px;
+    -webkit-mask-image: url("sigilo-fondo-3.svg");
+    mask-image: url("sigilo-fondo-3.svg");
+  }
+  .m-4 {
+    min-height: 350px;
+    -webkit-mask-image: url("sigilo-fondo-4.svg");
+    mask-image: url("sigilo-fondo-4.svg");
+  }
+  .m-5 {
+    min-height: 170px;
+    -webkit-mask-image: url("sigilo-fondo-5.svg");
+    mask-image: url("sigilo-fondo-5.svg");
+  }
+
+  figcaption {
+    padding: 10px 14px;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-size: 12px;
+  }
+  figcaption strong { font-weight: 700; white-space: nowrap; }
+  figcaption span { color: var(--texto-suave); }
+
+  /* Mosaico 3×3 dentro de cada tema */
+  .mosaico-bloque {
+    border: 1px solid var(--borde);
+  }
+  .mosaico-barra {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--borde);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .mosaico-barra span { color: var(--texto-suave); }
+  .mosaico-3x3 {
+    width: 100%;
+    height: 540px;
+    background-repeat: repeat;
+    background-size: 450px 450px; /* Escala 50%: 3 columnas completas en 1350 px */
+  }
+  .mosaico-3x3--luz {
+    background-color: #080808;
+    background-image: url("textura-luz.svg");
+  }
+  .mosaico-3x3--tinta {
+    background-color: #f3f1ef;
+    background-image: url("textura-tinta.svg");
+  }
+
+  /* Sección dedicada: mosaicos 3×3 de cerca para verificar ausencia total de costuras */
+  .texturas-cerca {
+    background: #141413;
+    color: #f4f2ef;
+    padding: 36px 40px 48px;
+  }
+  .texturas-cerca h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .texturas-cerca .sub {
+    margin: 0 0 24px;
+    color: rgba(244, 242, 239, 0.7);
+  }
+  .par-mosaicos {
+    display: grid;
+    grid-template-columns: repeat(2, 660px);
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .tarjeta-mosaico {
+    border: 1px solid rgba(244, 242, 239, 0.22);
+    background: #080808;
+  }
+  .tarjeta-mosaico__cabeza {
+    padding: 10px 14px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(244, 242, 239, 0.18);
+  }
+  .tarjeta-mosaico__lienzo {
+    position: relative;
+    width: 660px;
+    height: 660px;
+    background-repeat: repeat;
+    /* Exactamente 3×3 repeticiones dentro de 660×660 (cada loseta a 220×220 px) */
+    background-size: 220px 220px;
+  }
+  .tarjeta-mosaico__lienzo--tinta {
+    background-color: #f3f1ef;
+    background-image: url("textura-tinta.svg");
+  }
+  .tarjeta-mosaico__lienzo--luz {
+    background-color: #080808;
+    background-image: url("textura-luz.svg");
+  }
+  /* Marcas diminutas solo en el borde exterior para ubicar el cruce de las 3×3 losetas sin rayar encima */
+  .marca-x1, .marca-x2, .marca-y1, .marca-y2 {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(220, 70, 70, 0.55);
+  }
+  .marca-x1 { top: 0; left: 220px; width: 1px; height: 10px; }
+  .marca-x2 { top: 0; left: 440px; width: 1px; height: 10px; }
+  .marca-y1 { left: 0; top: 220px; height: 1px; width: 10px; }
+  .marca-y2 { left: 0; top: 440px; height: 1px; width: 10px; }
+
+  /* Zoom 1:1 en el cruce de esquina (0,0) donde se juntan 4 losetas */
+  .cruce-esquina {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(2, 660px);
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .cruce-lienzo {
+    position: relative;
+    width: 660px;
+    height: 360px;
+    background-repeat: repeat;
+    /* Escala real 1:1 (900×900) desplazada para centrar la costura (0,0) exactamente en el centro */
+    background-size: 900px 900px;
+    background-position: 330px 180px;
+  }
+  .cruce-lienzo--tinta {
+    background-color: #f3f1ef;
+    background-image: url("textura-tinta.svg");
+  }
+  .cruce-lienzo--luz {
+    background-color: #080808;
+    background-image: url("textura-luz.svg");
+  }
+  .cruce-tick-x { position: absolute; top: 0; left: 330px; width: 1px; height: 10px; background: rgba(220, 70, 70, 0.65); }
+  .cruce-tick-y { position: absolute; left: 0; top: 180px; width: 10px; height: 1px; background: rgba(220, 70, 70, 0.65); }
+</style>
+<script>
+  const vista = new URLSearchParams(location.search).get("vista");
+  if (vista) document.documentElement.dataset.vista = vista;
+</script>
+</head>
+<body>
+
+  <!-- TEMA NEGRO (#080808, sigilos en #f4f2ef) -->
+  <section class="bloque tema-negro solo-negro">
+    <header class="cabecera">
+      <div>
+        <h1>W17a · Piezas cybersigilism sobre negro (#080808)</h1>
+        <p>Sigilos rellenos en #000 aplicados con CSS mask-image en #f4f2ef + textura-luz.svg</p>
+      </div>
+      <div class="ref-logo">
+        <span>Lenguaje base</span>
+        <img src="../../logo-savage-blanco.svg" alt="" aria-hidden="true">
+      </div>
+    </header>
+
+    <div class="galeria">
+      <figure class="ficha ficha--1">
+        <div class="lienzo"><div class="sigilo-mask m-1" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-1.svg</strong><span>Halo / corona de espinas con hueco central</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--4">
+        <div class="lienzo"><div class="sigilo-mask m-4" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-4.svg</strong><span>Estrella cyber 4 puntas con arcos de espinas</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--2">
+        <div class="lienzo"><div class="sigilo-mask m-2" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-2.svg</strong><span>Espina dorsal (≈ 1:4)</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--3">
+        <div class="lienzo"><div class="sigilo-mask m-3" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-3.svg</strong><span>Alas tribales anchas en el lenguaje del logo (≈ 3:1)</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--5">
+        <div class="lienzo"><div class="sigilo-mask m-5" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-5.svg</strong><span>Alambre de púas ondulado horizontal (≈ 6:1)</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="mosaico-bloque">
+      <div class="mosaico-barra">
+        <strong>textura-luz.svg — Mosaico continuo sobre #080808</strong>
+        <span>900×900 · #f4f2ef · stroke-opacity 0.055–0.10</span>
+      </div>
+      <div class="mosaico-3x3 mosaico-3x3--luz" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- TEMA PAPEL (#f3f1ef, sigilos en #151514) -->
+  <section class="bloque tema-papel solo-papel">
+    <header class="cabecera">
+      <div>
+        <h1>W17a · Piezas cybersigilism sobre papel (#f3f1ef)</h1>
+        <p>Sigilos rellenos en #000 aplicados con CSS mask-image en #151514 + textura-tinta.svg</p>
+      </div>
+      <div class="ref-logo">
+        <span>Lenguaje base</span>
+        <img src="../../logo-savage-negro.svg" alt="" aria-hidden="true">
+      </div>
+    </header>
+
+    <div class="galeria">
+      <figure class="ficha ficha--1">
+        <div class="lienzo"><div class="sigilo-mask m-1" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-1.svg</strong><span>Halo / corona de espinas con hueco central</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--4">
+        <div class="lienzo"><div class="sigilo-mask m-4" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-4.svg</strong><span>Estrella cyber 4 puntas con arcos de espinas</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--2">
+        <div class="lienzo"><div class="sigilo-mask m-2" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-2.svg</strong><span>Espina dorsal (≈ 1:4)</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--3">
+        <div class="lienzo"><div class="sigilo-mask m-3" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-3.svg</strong><span>Alas tribales anchas en el lenguaje del logo (≈ 3:1)</span></figcaption>
+      </figure>
+      <figure class="ficha ficha--5">
+        <div class="lienzo"><div class="sigilo-mask m-5" aria-hidden="true"></div></div>
+        <figcaption><strong>sigilo-fondo-5.svg</strong><span>Alambre de púas ondulado horizontal (≈ 6:1)</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="mosaico-bloque">
+      <div class="mosaico-barra">
+        <strong>textura-tinta.svg — Mosaico continuo sobre #f3f1ef</strong>
+        <span>900×900 · #151514 · stroke-opacity 0.09–0.16</span>
+      </div>
+      <div class="mosaico-3x3 mosaico-3x3--tinta" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- MOSAICOS 3×3 DE CERCA -->
+  <section class="texturas-cerca solo-texturas">
+    <h2>Inspección de texturas en mosaico 3×3 y cruce de bordes a escala 1:1</h2>
+    <p class="sub">Arriba: 3×3 losetas completas (marcas rojas diminutas en el borde señalan las líneas de unión). Abajo: detalle 1:1 centrado exactamente en el vértice (0, 0) donde coinciden 4 losetas.</p>
+
+    <div class="par-mosaicos">
+      <div class="tarjeta-mosaico">
+        <div class="tarjeta-mosaico__cabeza">
+          <strong>textura-tinta.svg (3×3)</strong>
+          <span>#151514 sobre #f3f1ef · opacidad 0.09–0.16</span>
+        </div>
+        <div class="tarjeta-mosaico__lienzo tarjeta-mosaico__lienzo--tinta" aria-hidden="true">
+          <span class="marca-x1"></span><span class="marca-x2"></span>
+          <span class="marca-y1"></span><span class="marca-y2"></span>
+        </div>
+      </div>
+
+      <div class="tarjeta-mosaico">
+        <div class="tarjeta-mosaico__cabeza">
+          <strong>textura-luz.svg (3×3)</strong>
+          <span>#f4f2ef sobre #080808 · opacidad 0.055–0.10</span>
+        </div>
+        <div class="tarjeta-mosaico__lienzo tarjeta-mosaico__lienzo--luz" aria-hidden="true">
+          <span class="marca-x1"></span><span class="marca-x2"></span>
+          <span class="marca-y1"></span><span class="marca-y2"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cruce-esquina">
+      <div class="tarjeta-mosaico">
+        <div class="tarjeta-mosaico__cabeza">
+          <strong>Detalle 1:1 en el cruce de 4 losetas — tinta</strong>
+          <span>Escala real 900×900 px</span>
+        </div>
+        <div class="cruce-lienzo cruce-lienzo--tinta" aria-hidden="true">
+          <span class="cruce-tick-x"></span><span class="cruce-tick-y"></span>
+        </div>
+      </div>
+
+      <div class="tarjeta-mosaico">
+        <div class="tarjeta-mosaico__cabeza">
+          <strong>Detalle 1:1 en el cruce de 4 losetas — luz</strong>
+          <span>Escala real 900×900 px</span>
+        </div>
+        <div class="cruce-lienzo cruce-lienzo--luz" aria-hidden="true">
+          <span class="cruce-tick-x"></span><span class="cruce-tick-y"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
