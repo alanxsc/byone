@@ -1,1 +1,200 @@
-/* Tramo portada: E1 apertura, E2 portada y E3 portal. */
+/* Portada E2: papel claro, foto enmarcada al centro y el logo SAVAGE gigante
+   cortado por el borde de abajo, detrás de la foto. Sin animaciones (E1 y E3
+   son de W08). Todo con prefijo #inicio o .portada… para no tocar otras
+   secciones, salvo la regla de «Pausar movimiento» (.pausa-fija--papel solo
+   se activa sobre papel) y la del pie de foto del tramo. */
+
+#inicio {
+  min-height: 100svh;
+  overflow-x: clip;
+  /* Papel opaco sobre el fondo fijo oscuro de escena.js */
+  background: var(--papel) var(--papel-tex) center / 900px;
+  color: var(--tinta);
+}
+
+#inicio .portada {
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-bottom: 32px;
+}
+
+/* Foto enmarcada, centrada */
+#inicio .portada__marco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  height: 52vh;
+  aspect-ratio: 3 / 4;
+  padding: 10px;
+  background: #e7e4e0;
+  box-shadow: 0 30px 80px rgb(0 0 0 / .18);
+  z-index: 2;
+}
+#inicio .portada__marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Logo gigante, cortado ≈ 30 % por el borde de abajo y detrás del marco */
+#inicio .portada__marca {
+  position: absolute;
+  left: 50%;
+  bottom: -11vw;
+  transform: translateX(-50%);
+  width: min(118vw, 1700px);
+  max-width: none; /* el max-width global de img la capearía al ancho del panel */
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Lema, bajada y botón: a la izquierda, fuera de la franja del logo */
+#inicio .portada__bloque {
+  position: absolute;
+  left: var(--margen);
+  top: 24vh;
+  z-index: 3;
+  width: min(340px, 26vw);
+  margin: 0;
+}
+#inicio .tarjeta {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent; /* sin parche: el logo se ve de lado a lado */
+  color: var(--tinta);
+  text-shadow: none;
+}
+#inicio .tarjeta__lema {
+  font-family: var(--f-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  font-size: clamp(28px, 3.2vw, 46px);
+  line-height: 1.14; /* aire para la tilde de ÚNICAS */
+  letter-spacing: -.01em;
+  color: var(--tinta);
+}
+#inicio .tarjeta__bajada {
+  margin-top: 10px;
+  font: 400 12px/1.5 var(--f-mono);
+  letter-spacing: .02em;
+  color: var(--texto);
+}
+#inicio .tarjeta__drop {
+  margin: 0;
+}
+/* El botón de papel desaparecería sobre el papel: va en tinta */
+#inicio .portada__boton {
+  min-height: 48px;
+  margin-top: 16px;
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+/* Pie de foto: chip de papel bajo el marco, legible sobre las letras del logo.
+   La visibilidad va por CSS: escena.js nunca le da .visible sobre la portada. */
+#inicio .pie-foto {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 26vh + 12px);
+  transform: translateX(-50%);
+  right: auto;
+  bottom: auto;
+  z-index: 3;
+  margin: 0;
+  padding: 3px 10px;
+  background: var(--papel);
+  font: 400 12px var(--f-mono);
+  letter-spacing: .02em;
+  text-align: center;
+  color: #4a4845;
+  white-space: nowrap;
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+#inicio .pie-foto button { text-align: center; }
+
+/* Etiqueta a la derecha del marco, a media altura */
+#inicio .portada__scroll {
+  position: absolute;
+  right: var(--margen);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  margin: 0;
+  font: 400 11px var(--f-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+
+/* «Pausar movimiento» sobre la portada: en tinta y fuera de la franja del
+   logo. Sin .con-indice (que solo aparece al pasar la portada) la regla no
+   cambia nada sobre las hojas; en .en-cierre el botón ya está oculto. */
+html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
+  bottom: 42vh;
+  color: var(--tinta);
+}
+
+/* Tabletas angostas: todo apilado y centrado sobre la franja del logo */
+@media (max-width: 860px) {
+  #inicio .portada {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding-top: calc(var(--cab) + 12px);
+    padding-bottom: 24px;
+  }
+  #inicio .portada__marco {
+    position: static;
+    transform: none;
+    order: 1;
+    height: 44vh;
+  }
+  #inicio .pie-foto {
+    position: static;
+    transform: none;
+    order: 2;
+    max-width: 100%;
+    white-space: normal;
+  }
+  #inicio .portada__scroll {
+    position: static;
+    transform: none;
+    order: 3;
+    text-align: center;
+  }
+  #inicio .portada__bloque {
+    position: static;
+    order: 4;
+    width: min(340px, 100%);
+  }
+  #inicio .portada__marca {
+    bottom: -14vw;
+  }
+}
+
+/* Móvil */
+@media (max-width: 640px) {
+  #inicio .portada__marco {
+    height: 38svh;
+  }
+  #inicio .portada__marca {
+    width: 120vw;
+    bottom: -8vw;
+  }
+  #inicio .tarjeta__lema {
+    font-size: clamp(26px, 8vw, 36px);
+  }
+}
+
+/* Celulares bajos: marco más corto para que el botón no baje a la franja del logo */
+@media (max-width: 640px) and (max-height: 700px) {
+  #inicio .portada__marco {
+    height: 32svh;
+  }
+}

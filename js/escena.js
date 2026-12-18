@@ -83,7 +83,8 @@
   const cab = $('#cab'), indice = $('#indice'), pausaFija = $('#pausaFija'), tarjeta = $('#tarjeta');
   let pendiente = 0;
   const pedir = () => { if (!pendiente) pendiente = requestAnimationFrame(cuadro); };
-  const sobrePapel = y => $$('.hoja').some(h => { const r = h.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+  // La portada es papel claro: cuenta como papel para la cabecera, el índice y «Pausar movimiento»
+  const sobrePapel = y => $$('.hoja, #inicio').some(h => { const r = h.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
 
   function cuadro() {
     pendiente = 0;
