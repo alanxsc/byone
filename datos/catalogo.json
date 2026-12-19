@@ -765,8 +765,8 @@
       },
       "fits": {
         "foto": {
-          "g": "img/savage/fit-01-1.webp",
-          "s": "img/savage/s/fit-01-1.webp"
+          "g": "img/savage/fit-34-1.webp",
+          "s": "img/savage/s/fit-34-1.webp"
         },
         "foco": {
           "x": 50,
@@ -777,28 +777,8 @@
   },
   "fits": [
     {
-      "g": "img/savage/fit-01-1.webp",
-      "s": "img/savage/s/fit-01-1.webp"
-    },
-    {
-      "g": "img/savage/fit-02-1.webp",
-      "s": "img/savage/s/fit-02-1.webp"
-    },
-    {
-      "g": "img/savage/fit-03-1.webp",
-      "s": "img/savage/s/fit-03-1.webp"
-    },
-    {
-      "g": "img/savage/fit-04-1.webp",
-      "s": "img/savage/s/fit-04-1.webp"
-    },
-    {
       "g": "img/savage/fit-05-1.webp",
       "s": "img/savage/s/fit-05-1.webp"
-    },
-    {
-      "g": "img/savage/fit-10-1.webp",
-      "s": "img/savage/s/fit-10-1.webp"
     },
     {
       "g": "img/savage/fit-34-1.webp",

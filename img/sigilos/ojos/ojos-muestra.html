@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra de ojos cybersigilism — Savage Bolivia (V00)</title>
+<!--
+  Guía de integración para W/V06 (preloader de apertura):
+  - Contenedor de cada ojo (.ojo): aspect-ratio 568.5 / 243 (tamaño sugerido: 120px a 200px de ancho).
+  - Ojo derecho: mismo SVG reflejado horizontalmente con transform: scaleX(-1).
+  - Iris (.ojo__iris-caja): centrado en left: 57%; top: 56%; width: 24.8%, recortado dentro
+    de la apertura en almendra (.ojo__recorte) para moverlo libremente con translate(x, y).
+    En el ojo derecho se contrarrefleja el iris para mantener sincronizada la mirada y el brillo.
+  - Ojo cerrado (.ojo__cerrado): alineado al subpíxel sobre el contorno en
+    left: 1.76%; top: 38.07%; width: 98.24%; height: 57.41%.
+  - Eje de cierre del párpado: transform-origin: 57% 66%.
+  - Movimiento: toda animación se detiene con prefers-reduced-motion: reduce y con html.pausa.
+-->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --fondo: #080808;
+    --tinta: #f4f2ef;
+    --borde: rgba(244, 242, 239, 0.14);
+    --texto-suave: rgba(244, 242, 239, 0.62);
+    --foco: #f4f2ef;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  /* Vistas opcionales por ?vista=parpadeo para capturas de validación */
+  html[data-vista="parpadeo"] .solo-muestra { display: none; }
+  html[data-vista="parpadeo"] .pagina {
+    padding: 36px 44px 44px;
+  }
+  html[data-vista="parpadeo"] .bloque-parpadeo .seccion-titulo {
+    margin-top: 0;
+    margin-bottom: 18px;
+  }
+  html[data-vista="parpadeo"] .cuadro__lienzo {
+    min-height: 280px;
+  }
+
+  .pagina {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px 44px 48px;
+  }
+
+  /* Cabecera técnica */
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    border-bottom: 1px solid var(--borde);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+  }
+  .cabecera h1 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cabecera p {
+    margin: 0;
+    color: var(--texto-suave);
+  }
+  .cabecera__der {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .ref-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ref-logo span {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+  .ref-logo img {
+    height: 40px;
+    width: auto;
+    display: block;
+  }
+
+  .btn-pausa {
+    appearance: none;
+    background: transparent;
+    color: var(--tinta);
+    border: 1px solid rgba(244, 242, 239, 0.34);
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .btn-pausa:hover {
+    border-color: var(--tinta);
+    background: rgba(244, 242, 239, 0.08);
+  }
+  .btn-pausa[aria-pressed="true"] {
+    background: var(--tinta);
+    color: var(--fondo);
+    border-color: var(--tinta);
+  }
+  .btn-pausa:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 3px;
+  }
+
+  /* =========================================================================
+     COMPONENTE REUTILIZABLE DE OJOS CYBERSIGILISM
+     ========================================================================= */
+  .par-ojos {
+    --ojo-ancho: 188px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--ojo-ancho) * 0.22);
+  }
+
+  .ojo {
+    position: relative;
+    width: var(--ojo-ancho);
+    aspect-ratio: 568.5 / 243;
+    flex: 0 0 auto;
+  }
+  .ojo--der {
+    transform: scaleX(-1);
+  }
+
+  /* Capa de ojo abierto (contorno + iris recortado) */
+  .ojo__abierto {
+    position: absolute;
+    inset: 0;
+    transform-origin: 57% 66%;
+  }
+
+  .ojo__contorno {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Recorte de la apertura en almendra para que el iris nunca sobresalga del borde */
+  .ojo__recorte {
+    position: absolute;
+    left: 33.5%;
+    top: 34%;
+    width: 48%;
+    height: 51%;
+    overflow: hidden;
+    clip-path: ellipse(48% 48% at 50% 51%);
+    pointer-events: none;
+  }
+
+  .ojo__iris-pista {
+    position: absolute;
+    left: 49%;
+    top: 44%;
+    width: 51.5%;
+    aspect-ratio: 182.5 / 186.5;
+    transform: translate(-50%, -50%);
+  }
+
+  /* En el ojo derecho contrarreflejamos el iris para conservar el brillo a la izquierda
+     y que el desplazamiento horizontal de la mirada vaya sincronizado */
+  .ojo__iris-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .ojo--der .ojo__iris-img {
+    transform: scaleX(-1);
+  }
+
+  /* Capa de ojo cerrado alineada exactamente sobre las comisuras del contorno */
+  .ojo__cerrado {
+    position: absolute;
+    left: 1.76%;
+    top: 38.07%;
+    width: 98.24%;
+    height: 57.41%;
+    display: block;
+    opacity: 0;
+    transform-origin: 50% 48%;
+    pointer-events: none;
+  }
+
+  /* =========================================================================
+     ANIMACIÓN CSS DE DEMOSTRACIÓN: PARPADEO + MOVIMIENTO DE PUPILA
+     Ciclo total: 5.2s (abre, mira a los lados, parpadea, vuelve al centro, cierra)
+     ========================================================================= */
+  .par-ojos--animado .ojo__abierto {
+    animation: parpadeo-abierto 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .par-ojos--animado .ojo__cerrado {
+    animation: parpadeo-cerrado 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .par-ojos--animado .ojo--izq .ojo__iris-pista {
+    animation: mirada-izq 5.2s ease-in-out infinite;
+  }
+  .par-ojos--animado .ojo--der .ojo__iris-pista {
+    animation: mirada-der 5.2s ease-in-out infinite;
+  }
+
+  @keyframes parpadeo-abierto {
+    0%, 24%    { transform: scaleY(1);    opacity: 1; }
+    27%        { transform: scaleY(0.42); opacity: 1; }
+    30%, 33%   { transform: scaleY(0.14); opacity: 0; }
+    36%        { transform: scaleY(0.48); opacity: 1; }
+    39%, 74%   { transform: scaleY(1);    opacity: 1; }
+    78%        { transform: scaleY(0.42); opacity: 1; }
+    82%, 91%   { transform: scaleY(0.14); opacity: 0; }
+    95%        { transform: scaleY(0.55); opacity: 1; }
+    100%       { transform: scaleY(1);    opacity: 1; }
+  }
+
+  @keyframes parpadeo-cerrado {
+    0%, 27%    { opacity: 0; transform: scaleY(0.92); }
+    30%, 33%   { opacity: 1; transform: scaleY(1); }
+    36%, 78%   { opacity: 0; transform: scaleY(0.92); }
+    82%, 91%   { opacity: 1; transform: scaleY(1); }
+    95%, 100%  { opacity: 0; transform: scaleY(0.92); }
+  }
+
+  /* Mirada sincronizada: ambos ojos miran primero a la izquierda (-X),
+     luego a la derecha (+X) y regresan al centro. Como .ojo--der tiene scaleX(-1),
+     su desplazamiento local en X es opuesto para moverse hacia el mismo lado en pantalla. */
+  @keyframes mirada-izq {
+    0%, 10%    { transform: translate(-50%, -50%) translate(0%, 0%); }
+    16%, 24%   { transform: translate(-50%, -50%) translate(-18%, -2%); }
+    36%, 44%   { transform: translate(-50%, -50%) translate(0%, 0%); }
+    52%, 64%   { transform: translate(-50%, -50%) translate(18%, -1%); }
+    72%, 100%  { transform: translate(-50%, -50%) translate(0%, 0%); }
+  }
+  @keyframes mirada-der {
+    0%, 10%    { transform: translate(-50%, -50%) translate(0%, 0%); }
+    16%, 24%   { transform: translate(-50%, -50%) translate(18%, -2%); }
+    36%, 44%   { transform: translate(-50%, -50%) translate(0%, 0%); }
+    52%, 64%   { transform: translate(-50%, -50%) translate(-18%, -1%); }
+    72%, 100%  { transform: translate(-50%, -50%) translate(0%, 0%); }
+  }
+
+  /* Estados estáticos explícitos para la tira de 3 cuadros (abiertos / medio cerrados / cerrados) */
+  .estado-abierto .ojo__abierto { transform: scaleY(1); opacity: 1; }
+  .estado-abierto .ojo__cerrado { opacity: 0; }
+
+  .estado-medio .ojo__abierto { transform: scaleY(0.46); opacity: 1; }
+  .estado-medio .ojo__recorte {
+    clip-path: ellipse(48% 44% at 50% 51%);
+  }
+  /* Compensa parte del scaleY del párpado para que el iris conserve proporción redonda al entrecerrarse */
+  .estado-medio .ojo--izq .ojo__iris-img { transform: scaleY(1.72); }
+  .estado-medio .ojo--der .ojo__iris-img { transform: scaleX(-1) scaleY(1.72); }
+  .estado-medio .ojo__cerrado { opacity: 0; }
+
+  .estado-cerrado .ojo__abierto { transform: scaleY(0.14); opacity: 0; }
+  .estado-cerrado .ojo__cerrado { opacity: 1; transform: scaleY(1); }
+
+  /* Regla 6: apagar movimiento con prefers-reduced-motion y con html.pausa */
+  @media (prefers-reduced-motion: reduce) {
+    .par-ojos--animado .ojo__abierto,
+    .par-ojos--animado .ojo__cerrado,
+    .par-ojos--animado .ojo__iris-pista {
+      animation: none !important;
+    }
+    .par-ojos--animado .ojo__abierto { transform: scaleY(1); opacity: 1; }
+    .par-ojos--animado .ojo__cerrado { opacity: 0; }
+    .par-ojos--animado .ojo__iris-pista { transform: translate(-50%, -50%); }
+  }
+
+  html.pausa .par-ojos--animado .ojo__abierto,
+  html.pausa .par-ojos--animado .ojo__cerrado,
+  html.pausa .par-ojos--animado .ojo__iris-pista {
+    animation: none !important;
+  }
+  html.pausa .par-ojos--animado .ojo__abierto { transform: scaleY(1); opacity: 1; }
+  html.pausa .par-ojos--animado .ojo__cerrado { opacity: 0; }
+  html.pausa .par-ojos--animado .ojo__iris-pista { transform: translate(-50%, -50%); }
+
+  /* =========================================================================
+     MAQUETACIÓN DE LA MUESTRA
+     ========================================================================= */
+  .escenario {
+    border: 1px solid var(--borde);
+    background: var(--fondo);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 32px 44px;
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .escenario__etiqueta {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+  .escenario__pie {
+    margin-top: 42px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  .seccion-titulo {
+    margin: 28px 0 12px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  /* Tira de 3 cuadros del parpadeo */
+  .tira-parpadeo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .cuadro {
+    margin: 0;
+    border: 1px solid var(--borde);
+    background: var(--fondo);
+    display: flex;
+    flex-direction: column;
+  }
+  .cuadro__lienzo {
+    flex: 1;
+    min-height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 24px;
+  }
+  .cuadro figcaption {
+    border-top: 1px solid var(--borde);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .cuadro figcaption span { color: var(--texto-suave); }
+
+  /* Verificación de escala 120–200 px y desglose de archivos */
+  .escalas {
+    display: grid;
+    grid-template-columns: 0.82fr 0.98fr 1.2fr;
+    gap: 20px;
+  }
+  .escala-caja {
+    border: 1px solid var(--borde);
+    padding: 28px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 158px;
+  }
+  .escala-caja__pie {
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--texto-suave);
+  }
+
+  .piezas {
+    display: grid;
+    grid-template-columns: 1fr 320px 1fr;
+    gap: 20px;
+  }
+  .pieza {
+    margin: 0;
+    border: 1px solid var(--borde);
+    display: flex;
+    flex-direction: column;
+  }
+  .pieza__lienzo {
+    flex: 1;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .pieza__lienzo img {
+    max-width: 100%;
+    max-height: 116px;
+    width: auto;
+    height: auto;
+    display: block;
+  }
+  .pieza figcaption {
+    border-top: 1px solid var(--borde);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .pieza figcaption strong { white-space: nowrap; }
+  .pieza figcaption span { color: var(--texto-suave); white-space: nowrap; }
+
+  @media (max-width: 960px) {
+    .pagina { padding: 24px 20px 36px; }
+    .tira-parpadeo, .escalas, .piezas { grid-template-columns: 1fr; }
+    .par-ojos { --ojo-ancho: 140px; }
+  }
+</style>
+<script>
+  const vista = new URLSearchParams(location.search).get("vista");
+  if (vista) document.documentElement.dataset.vista = vista;
+</script>
+</head>
+<body>
+<main class="pagina">
+
+  <header class="cabecera solo-muestra">
+    <div>
+      <h1>V00 · Ojos cybersigilism para la apertura</h1>
+      <p>Siluetas rellenas #f4f2ef sobre #080808 · 3 SVG separados listos para animar en CSS o GSAP</p>
+    </div>
+    <div class="cabecera__der">
+      <div class="ref-logo">
+        <span>Lenguaje base</span>
+        <img src="../../logo-savage-blanco.svg" alt="" aria-hidden="true">
+      </div>
+      <button type="button" class="btn-pausa" id="btnPausa" aria-pressed="false">Pausar movimiento</button>
+    </div>
+  </header>
+
+  <!-- Escena principal: los dos ojos sobre #080808 con parpadeo y movimiento de pupila en CSS -->
+  <section class="escenario solo-muestra" aria-label="Demostración animada de los dos ojos cybersigilism">
+    <span class="escenario__etiqueta">Apertura · 196 px por ojo · CSS keyframes</span>
+
+    <div class="par-ojos par-ojos--animado" style="--ojo-ancho: 196px;" role="img" aria-label="Dos ojos cybersigilism blancos sobre negro que parpadean y miran a los lados">
+      <div class="ojo ojo--izq">
+        <div class="ojo__abierto">
+          <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+          <div class="ojo__recorte">
+            <div class="ojo__iris-pista">
+              <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+        </div>
+        <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+      </div>
+
+      <div class="ojo ojo--der">
+        <div class="ojo__abierto">
+          <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+          <div class="ojo__recorte">
+            <div class="ojo__iris-pista">
+              <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+        </div>
+        <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+      </div>
+    </div>
+
+    <div class="escenario__pie">ojo-contorno.svg + ojo-iris.svg + ojo-cerrado.svg · ojo derecho reflejado con scaleX(-1)</div>
+  </section>
+
+  <!-- Tira de 3 cuadros del parpadeo (también usada en ?vista=parpadeo para V00-parpadeo.png) -->
+  <section class="bloque-parpadeo" aria-label="Secuencia de parpadeo en tres cuadros">
+    <h2 class="seccion-titulo">Secuencia de parpadeo · 3 cuadros (abiertos · medio cerrados · cerrados)</h2>
+    <div class="tira-parpadeo">
+
+      <!-- Cuadro 1: Abiertos -->
+      <figure class="cuadro">
+        <div class="cuadro__lienzo">
+          <div class="par-ojos estado-abierto" style="--ojo-ancho: 158px;">
+            <div class="ojo ojo--izq">
+              <div class="ojo__abierto">
+                <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+                <div class="ojo__recorte">
+                  <div class="ojo__iris-pista">
+                    <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+                  </div>
+                </div>
+              </div>
+              <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+            </div>
+            <div class="ojo ojo--der">
+              <div class="ojo__abierto">
+                <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+                <div class="ojo__recorte">
+                  <div class="ojo__iris-pista">
+                    <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+                  </div>
+                </div>
+              </div>
+              <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>01 · Abiertos</strong><span>Contorno + iris centrado</span></figcaption>
+      </figure>
+
+      <!-- Cuadro 2: Medio cerrados -->
+      <figure class="cuadro">
+        <div class="cuadro__lienzo">
+          <div class="par-ojos estado-medio" style="--ojo-ancho: 158px;">
+            <div class="ojo ojo--izq">
+              <div class="ojo__abierto">
+                <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+                <div class="ojo__recorte">
+                  <div class="ojo__iris-pista">
+                    <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+                  </div>
+                </div>
+              </div>
+              <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+            </div>
+            <div class="ojo ojo--der">
+              <div class="ojo__abierto">
+                <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+                <div class="ojo__recorte">
+                  <div class="ojo__iris-pista">
+                    <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+                  </div>
+                </div>
+              </div>
+              <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>02 · Medio cerrados</strong><span>scaleY(0.46) + recorte del iris</span></figcaption>
+      </figure>
+
+      <!-- Cuadro 3: Cerrados -->
+      <figure class="cuadro">
+        <div class="cuadro__lienzo">
+          <div class="par-ojos estado-cerrado" style="--ojo-ancho: 158px;">
+            <div class="ojo ojo--izq">
+              <div class="ojo__abierto">
+                <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+                <div class="ojo__recorte">
+                  <div class="ojo__iris-pista">
+                    <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+                  </div>
+                </div>
+              </div>
+              <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+            </div>
+            <div class="ojo ojo--der">
+              <div class="ojo__abierto">
+                <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+                <div class="ojo__recorte">
+                  <div class="ojo__iris-pista">
+                    <img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true">
+                  </div>
+                </div>
+              </div>
+              <img class="ojo__cerrado" src="ojo-cerrado.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>03 · Cerrados</strong><span>ojo-cerrado.svg en línea curva</span></figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- Verificación de lectura en el rango 120–200 px -->
+  <section class="solo-muestra" aria-label="Verificación de legibilidad entre 120 y 200 píxeles">
+    <h2 class="seccion-titulo">Lectura en rango objetivo (120 px · 160 px · 200 px por ojo)</h2>
+    <div class="escalas">
+      <div class="escala-caja">
+        <div class="par-ojos estado-abierto" style="--ojo-ancho: 120px;">
+          <div class="ojo ojo--izq">
+            <div class="ojo__abierto">
+              <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+              <div class="ojo__recorte"><div class="ojo__iris-pista"><img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true"></div></div>
+            </div>
+          </div>
+          <div class="ojo ojo--der">
+            <div class="ojo__abierto">
+              <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+              <div class="ojo__recorte"><div class="ojo__iris-pista"><img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="escala-caja__pie"><strong>120 px</strong><span>Ancho mínimo móvil</span></div>
+      </div>
+
+      <div class="escala-caja">
+        <div class="par-ojos estado-abierto" style="--ojo-ancho: 160px;">
+          <div class="ojo ojo--izq">
+            <div class="ojo__abierto">
+              <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+              <div class="ojo__recorte"><div class="ojo__iris-pista"><img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true"></div></div>
+            </div>
+          </div>
+          <div class="ojo ojo--der">
+            <div class="ojo__abierto">
+              <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+              <div class="ojo__recorte"><div class="ojo__iris-pista"><img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="escala-caja__pie"><strong>160 px</strong><span>Escala media</span></div>
+      </div>
+
+      <div class="escala-caja">
+        <div class="par-ojos estado-abierto" style="--ojo-ancho: 200px;">
+          <div class="ojo ojo--izq">
+            <div class="ojo__abierto">
+              <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+              <div class="ojo__recorte"><div class="ojo__iris-pista"><img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true"></div></div>
+            </div>
+          </div>
+          <div class="ojo ojo--der">
+            <div class="ojo__abierto">
+              <img class="ojo__contorno" src="ojo-contorno.svg" alt="" aria-hidden="true">
+              <div class="ojo__recorte"><div class="ojo__iris-pista"><img class="ojo__iris-img" src="ojo-iris.svg" alt="" aria-hidden="true"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="escala-caja__pie"><strong>200 px</strong><span>Ancho escritorio</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desglose de los 3 archivos SVG -->
+  <section class="solo-muestra" aria-label="Piezas SVG individuales">
+    <h2 class="seccion-titulo">Archivos SVG independientes (silueta rellena #f4f2ef · viewBox ajustado · &lt; 20 KB)</h2>
+    <div class="piezas">
+      <figure class="pieza">
+        <div class="pieza__lienzo"><img src="ojo-contorno.svg" alt="Contorno de un ojo cybersigilism con espinas tribales"></div>
+        <figcaption><strong>ojo-contorno.svg</strong><span>568.5 × 243 · 2,9 KB</span></figcaption>
+      </figure>
+      <figure class="pieza">
+        <div class="pieza__lienzo"><img src="ojo-iris.svg" alt="Iris y pupila cybersigilism con brillo especular"></div>
+        <figcaption><strong>ojo-iris.svg</strong><span>182.5 × 186.5 · 1,7 KB</span></figcaption>
+      </figure>
+      <figure class="pieza">
+        <div class="pieza__lienzo"><img src="ojo-cerrado.svg" alt="Ojo cerrado en línea curva con espinas tribales"></div>
+        <figcaption><strong>ojo-cerrado.svg</strong><span>558.5 × 139.5 · 2,0 KB</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Control interactivo de pausa de movimiento (Regla 6: clase .pausa en <html>)
+  const btnPausa = document.getElementById("btnPausa");
+  if (btnPausa) {
+    btnPausa.addEventListener("click", () => {
+      const pausado = document.documentElement.classList.toggle("pausa");
+      btnPausa.setAttribute("aria-pressed", String(pausado));
+      btnPausa.textContent = pausado ? "Reanudar movimiento" : "Pausar movimiento";
+    });
+  }
+</script>
+</body>
+</html>
