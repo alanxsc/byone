@@ -406,7 +406,7 @@ body[data-pagina="catalogo"] .hoja__in {
    tramos [data-acto] y no puede calcular el contraste de la cabecera. */
 body[data-pagina="catalogo"] .cab {
   color: var(--tinta);
-  background: var(--papel) var(--papel-tex) 0 0 / 900px;
+  background: var(--papel) url(../../img/sigilos/fondo/textura-tinta.svg) 0 0 / 900px;
   border-bottom: 1px solid rgba(0,0,0,.08);
 }
 
@@ -427,13 +427,15 @@ body[data-pagina="catalogo"] .cab .cab__bolsa {
   color: var(--papel);
 }
 
-/* En el catálogo no hay índice animado: la pausa queda fija abajo, con fondo
-   propio, en vez de heredar la posición de la portada sobre los filtros. */
+/* En el catálogo no hay índice animado. V10 r2: el control de pausa va
+   ESTÁTICO dentro de la barra de filtros (.filtros-fijos), en vez de fijo
+   abajo sobre la grilla, para no tapar las fotos de las prendas. En móvil
+   (.pausa-fija) sigue oculto y el control vive en el pie y el menú. */
 body[data-pagina="catalogo"] #pausaFija {
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 20;
-  padding: 8px 10px;
-  background: var(--papel) var(--papel-tex) 0 0 / 900px;
+  position: static;
+  align-self: flex-end;
+  padding: 6px 10px;
+  background: var(--papel) url(../../img/sigilos/fondo/textura-tinta.svg) 0 0 / 900px;
   color: var(--tinta);
   border: 1px solid var(--linea);
   text-shadow: none;
@@ -505,7 +507,7 @@ body[data-pagina="catalogo"] #pausaFija::before {
   flex-direction: column;
   row-gap: 10px;
   padding-block: 12px 14px;
-  background: var(--papel) var(--papel-tex) 0 0 / 900px;
+  background: var(--papel) url(../../img/sigilos/fondo/textura-tinta.svg) 0 0 / 900px;
   border-bottom: 1px solid var(--linea);
 }
 

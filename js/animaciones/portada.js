@@ -37,7 +37,11 @@
           scrollTrigger: {
             trigger: portal,
             start: 'top top',
-            end: 'bottom bottom',
+            // V10 r2: el recorrido llega hasta que el portal sale por completo
+            // ('bottom top'), así no queda un viewport entero de negro muerto
+            // entre el velo y #drop: el velo termina cuando '01 DROP' ya está
+            // arriba, con el padding de la hoja como único negro sobre él.
+            end: 'bottom top',
             scrub: 0.5,
             invalidateOnRefresh: true,
           },
@@ -46,8 +50,8 @@
           onUpdate: () => window.Escena?.pedir(),
         })
           .fromTo(caps, { scale: 1 }, { scale: cobertura, ease: 'power2.in', duration: 1 }, 0)
-          .fromTo(texto, { opacity: 1 }, { opacity: 0, ease: 'none', duration: .25 }, .55)
-          .fromTo(velo, { opacity: 0 }, { opacity: 1, ease: 'none', duration: .2 }, .8);
+          .fromTo(texto, { opacity: 1 }, { opacity: 0, ease: 'none', duration: .2 }, .3)
+          .fromTo(velo, { opacity: 0 }, { opacity: 1, ease: 'none', duration: .25 }, .75);
       },
       desmontar() {
         gsap.set(['.portal__capsula', '.portal__drop', '.portal__velo'], { clearProps: 'all' });

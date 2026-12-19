@@ -232,6 +232,15 @@ html.pausa .muro__panel img.tramado {
   }
 }
 
+/* En escritorio el panel reserva 260 px a cada lado: el índice y «Pausar
+   movimiento» van a la derecha en #drop (html.en-drop) y no pisen la tarjeta.
+   Sigue casi a pantalla completa en monitores anchos (920 px a 1440 px). */
+@media (min-width: 861px) {
+  .muro__panel {
+    width: min(86vw, calc(100vw - 520px));
+  }
+}
+
 @media (max-width: 640px) {
   #drop .folio {
     padding-left: var(--margen);

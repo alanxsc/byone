@@ -172,6 +172,8 @@ html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
   }
   #inicio .portada__marco {
     position: relative;
+    left: auto;
+    top: auto;
     transform: none;
     order: 1;
     height: 44vh;

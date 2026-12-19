@@ -57,7 +57,12 @@
             scrollTrigger: {
               trigger: bloque,
               start: SavageMov.esMovil() ? 'top 78%' : 'top 64%',
-              end: SavageMov.esMovil() ? 'bottom 52%' : 'bottom 62%',
+              // V10 r2: en escritorio el revelado termina antes ('bottom 70%'
+              // en vez de 'bottom 62%') para que la última línea («A TODA
+              // BOLIVIA») llegue a tinta plena cuando la sección 03 asoma por
+              // abajo. Medido a 1440x900: con 65% quedaba al 40 % de tinta en
+              // la costura; con 70% llega a 100 %. En móvil ya llega completo.
+              end: SavageMov.esMovil() ? 'bottom 52%' : 'bottom 70%',
               scrub: 0.4,
             },
           });

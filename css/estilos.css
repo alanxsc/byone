@@ -802,7 +802,10 @@ textarea.input { min-height: 88px; resize: vertical; }
 /* ==========================================================================
    Avisos
    ========================================================================== */
-.toasts { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; display: grid; gap: 8px; width: min(420px, calc(100% - 2 * var(--margen))); pointer-events: none; }
+/* V10 r2: el toast va por debajo de las capas (bolsa, menú, modal, z-index 50)
+   y se oculta del todo mientras una capa está abierta, para no tapar la bolsa. */
+.toasts { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 45; display: grid; gap: 8px; width: min(420px, calc(100% - 2 * var(--margen))); pointer-events: none; }
+html:has(.capa.open) .toasts { display: none; }
 .toast { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--tinta); color: var(--papel); font-size: 14px; pointer-events: auto; animation: toast-in .25s var(--salida); }
 .toast.out { opacity: 0; transition: opacity .2s ease; }
 .toast__foto { width: 32px; flex: none; aspect-ratio: 3 / 4; overflow: hidden; }

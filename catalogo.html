@@ -77,8 +77,6 @@
   </div>
 </header>
 
-<button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
-
 <main id="main" tabindex="-1">
   <section class="hoja catalogo" id="catalogo" data-zona="catalogo" aria-labelledby="catalogoTitulo">
     <div class="sf" aria-hidden="true">
@@ -97,6 +95,9 @@
           <div class="filtros" id="chips" role="group" aria-labelledby="catTitulo"></div>
           <p class="filtros__titulo" id="tallaTitulo">Talla</p>
           <div class="filtros filtros--talla" id="tallas" role="group" aria-labelledby="tallaTitulo"></div>
+          <!-- V10 r2: el control de pausa va estático dentro de la barra de
+               filtros, no flotando sobre la grilla. -->
+          <button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
         </div>
         <div class="grilla" id="grid" aria-live="polite"></div>
       </div>

@@ -135,28 +135,33 @@
       cab.classList.toggle('cab--papel', modoCab === 'papel');
       cab.classList.toggle('cab--foto', modoCab === 'foto');
     }
+    // V10 r2: un SOLO detector de tema para el índice y «Pausar movimiento»:
+    // el fondo en el centro del viewport (la sección activa). Antes cada
+    // control muestreaba su propio punto Y y en las costuras quedaban
+    // desincronizados (caja clara sobre sección oscura y pausa oscura).
+    const modoControles = fondoEn(innerWidth / 2, innerHeight / 2);
     if (indice) {
-      const modoIndice = fondoElemento(indice);
-      indice.classList.toggle('papel', modoIndice === 'papel');
-      indice.classList.toggle('foto', modoIndice === 'foto');
+      indice.classList.toggle('papel', modoControles === 'papel');
+      indice.classList.toggle('foto', modoControles === 'foto');
       $$('li', indice).forEach(li => {
-        li.classList.toggle('papel', modoIndice === 'papel');
-        li.classList.toggle('foto', modoIndice === 'foto');
+        li.classList.toggle('papel', modoControles === 'papel');
+        li.classList.toggle('foto', modoControles === 'foto');
       });
     }
     if (pausaFija) {
-      const modoPausa = fondoElemento(pausaFija);
-      pausaFija.classList.toggle('pausa-fija--papel', modoPausa === 'papel');
-      pausaFija.classList.toggle('pausa-fija--foto', modoPausa === 'foto');
+      pausaFija.classList.toggle('pausa-fija--papel', modoControles === 'papel');
+      pausaFija.classList.toggle('pausa-fija--foto', modoControles === 'foto');
     }
   }
 
   function actualizarZona(vh) {
-    const centro = vh / 2;
+    // V10 r2: la sección activa es la última cuyo tope ya entró al viewport
+    // (r.top < vh), no la que contiene el centro: así el índice marca «Drop»
+    // en cuanto #drop entra, y no cuando ya tapa la mitad de la pantalla.
     let activa = '';
     $$('[data-zona]').forEach(el => {
       const r = el.getBoundingClientRect();
-      if (r.top <= centro && r.bottom >= centro) activa = el.dataset.zona;
+      if (r.top < vh) activa = el.dataset.zona;
     });
     $$('[data-sec]').forEach(a => a.setAttribute('aria-current', String(a.dataset.sec === activa)));
   }
