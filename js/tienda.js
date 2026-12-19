@@ -404,6 +404,67 @@ function tic() {
   if (llego) { const e = estadoDrop(); refresh(); if (e.tipo !== 'proximo') toast('El drop ya está en la tienda'); }
 }
 
+function muroBase(f) {
+  return String(pic(f, true) || pic(f) || '').split('/').pop().replace(/\.[^.]+$/, '');
+}
+
+function muroFitNombre(f) {
+  const m = muroBase(f).match(/^fit-(\d+)/);
+  return m ? `Fit ${m[1]}` : 'Fit';
+}
+
+function muroPanelHTML(item) {
+  if (item.f) {
+    const f = item.f;
+    const src = pic(f, true);
+    if (!src || /fit-(01|02|03|04|10)(?:-|\.)/.test(src)) return '';
+    const nombre = muroFitNombre(f);
+    return `<article class="muro__panel" data-panel="fit">
+      <a class="muro__enlace" href="catalogo.html" aria-label="Ver ${esc(nombre)} en el catálogo">
+        <img class="muro__foto" src="${esc(src)}" alt="${esc(nombre)}" loading="lazy" decoding="async">
+        <span class="muro__velo" aria-hidden="true"></span>
+        <span class="muro__texto"><span class="muro__nombre">${esc(nombre)}</span><span class="muro__ver">Ver en el catálogo <span aria-hidden="true">→</span></span></span>
+      </a>
+    </article>`;
+  }
+  const p = item.p;
+  const src = p.fotos?.[0] && pic(p.fotos[0], true);
+  if (!src || /fit-(01|02|03|04|10)(?:-|\.)/.test(src)) return '';
+  const href = `catalogo.html#p=${encodeURIComponent(p.id)}`;
+  return `<article class="muro__panel" data-panel="prenda" data-id="${esc(p.id)}">
+    <a class="muro__enlace" href="${esc(href)}" aria-label="Ver ${esc(p.name)} en el catálogo">
+      <img class="muro__foto" src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+      <span class="muro__velo" aria-hidden="true"></span>
+      <span class="muro__texto"><span class="muro__nombre">${esc(p.name)}</span><span class="muro__precio">${esc(money(p.price))}</span><span class="muro__ver">Ver en el catálogo <span aria-hidden="true">→</span></span></span>
+    </a>
+  </article>`;
+}
+
+function renderMuro(e) {
+  const proximas = e.tipo === 'proximo'
+    ? Object.values(ALL).filter(p => p.drop === e.drop.id && p.visible && p.fotos.length)
+    : [];
+  const lista = proximas.length ? proximas : (Array.isArray(e.lista) && e.lista.length
+    ? e.lista
+    : PRODUCTS.filter(p => !vendida(p)).sort((a, b) => b.creado - a.creado));
+  const prendas = lista.slice(0, 6);
+  const fits = FITS.filter(f => /^fit-(05|34|48)(?:-|$)/.test(muroBase(f))).slice(0, 3);
+  const items = [];
+  const total = Math.max(prendas.length, fits.length);
+  for (let i = 0; i < total && items.length < 9; i++) {
+    if (i < prendas.length) items.push({ p: prendas[i] });
+    if (i < fits.length) items.push({ f: fits[i] });
+  }
+  // Con pocos drops o fits se completa con prendas reales, nunca con datos inventados.
+  for (const p of PRODUCTS) {
+    if (items.length >= 6) break;
+    if (!items.some(item => item.p?.id === p.id)) items.push({ p });
+  }
+  const paneles = items.map(muroPanelHTML).filter(Boolean).join('');
+  const titulo = e.tipo === 'ultimo' ? 'Lo último' : e.drop.nombre;
+  return `<div class="muro"><h2 class="oculto" id="dropTitulo">${esc(titulo)}</h2><div class="muro__paneles">${paneles || '<div class="vacio"><p>Lo nuevo llega primero al grupo de WhatsApp.</p></div>'}</div></div>`;
+}
+
 function renderDrop() {
   clearInterval(reloj);
   const linea = $('#tarjetaDrop');
@@ -423,24 +484,10 @@ function renderDrop() {
     linea.closest('.tarjeta')?.classList.toggle('tarjeta--sin-drop', linea.hidden);
   }
 
-  const grupo = CONFIG.whatsappGroup ? `<a class="boton boton--linea" href="${esc(CONFIG.whatsappGroup)}" target="_blank" rel="noopener">Unirme al grupo<span aria-hidden="true">→</span></a>` : '';
-  let html;
-  if (e.tipo === 'proximo') {
-    const f = fmtCorto(e.drop.fecha);
-    html = `<div class="hoja__cab" data-aparece>
-        <div><h2 class="hoja__titulo" id="dropTitulo">${esc(e.drop.nombre)}</h2><p class="hoja__frase">Sale el ${fmtDia(e.drop.fecha)}.</p></div>
-        <p class="cuenta" role="timer" aria-label="Falta para ${esc(e.drop.nombre)}" data-cuenta="${e.drop.fecha}"></p>
-      </div>
-      <div class="grilla" role="list" aria-label="${prendas(e.n)} tapadas hasta el ${esc(f)}">${Array.from({ length: e.n }, (_, i) => `<div class="prenda" role="listitem" data-aparece><div class="prenda__foto prenda__foto--tapada">${esc(f)}</div><p class="prenda__nombre">Pieza ${dos(i + 1)}</p><p class="prenda__meta">Sale el ${esc(f)}</p></div>`).join('')}</div>
-      ${grupo ? `<div style="margin-top:40px;display:flex" data-aparece>${grupo}</div>` : ''}`;
-  } else {
-    const titulo = e.tipo === 'reciente' ? esc(e.drop.nombre) : 'Lo último';
-    const frase = e.tipo === 'reciente' ? '<p class="hoja__frase">Ya está en la tienda.</p>' : '';
-    html = `<div class="hoja__cab" data-aparece><div><h2 class="hoja__titulo" id="dropTitulo">${titulo}</h2>${frase}</div></div>
-      <div class="grilla">${e.lista.length ? e.lista.map(cardHTML).join('') : '<div class="vacio"><p>Lo nuevo llega primero al grupo de WhatsApp.</p></div>'}</div>`;
-  }
   if (cuerpo) {
-    cuerpo.innerHTML = html;
+    cuerpo.innerHTML = renderMuro(e);
+    window.SavageMuro?.actualizar();
+    window.SavagePortada?.actualizar();
     if ($('[data-cuenta]')) { tic(); reloj = setInterval(tic, 1000); }
   }
 }
@@ -561,9 +608,7 @@ function renderShop() {
    Fits y su visor
    ========================================================================== */
 function renderFits() {
-  const grid = $('#fitsGrid');
-  if (!grid) return; // solo en el inicio; V06 cambia el muro
-  grid.innerHTML = FITS.map((f, i) => `<button data-action="visor" data-i="${i}" aria-label="Ver outfit ${i + 1} de ${FITS.length}" data-aparece>${img(pic(f), '')}</button>`).join('');
+  // Los fits ya son paneles del muro, renderizados desde renderDrop.
 }
 const visor = $('#visor');
 let visorI = 0;

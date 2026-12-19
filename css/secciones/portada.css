@@ -1,19 +1,23 @@
 /* Portada E2: papel claro, foto enmarcada al centro y el logo SAVAGE gigante
-   cortado por el borde de abajo, detrás de la foto. Sin animaciones (E1 y E3
-   son de W08). Todo con prefijo #inicio o .portada… para no tocar otras
-   secciones, salvo la regla de «Pausar movimiento» (.pausa-fija--papel solo
-   se activa sobre papel) y la del pie de foto del tramo. */
+   cortado por el borde de abajo, detrás de la foto. E1 y E3 viven aquí; el
+   resto de las secciones conserva sus reglas. */
+
+.cab {
+  --papel-tex: url(../../img/sigilos/fondo/textura-tinta.svg);
+}
+
+.indice li:not(.papel) a {
+  opacity: .88;
+  text-shadow: 0 1px 12px rgba(8, 8, 8, .85);
+}
+.indice li:not(.papel) a[aria-current="true"] {
+  opacity: 1;
+}
 
 #inicio {
   min-height: 100svh;
   overflow-x: clip;
-  /* W16/W17b: --papel-tex se define en estilos.css con una ruta relativa a esa
-     hoja; desde css/secciones/ resuelve mal (404). Aquí se redefine con la ruta
-     correcta relativa a esta hoja; los usos en estilos.css conservan su valor. */
   --papel-tex: url(../../img/sigilos/fondo/textura-tinta.svg);
-  /* Papel opaco sobre el fondo fijo oscuro de escena.js. W17b-retry: la
-     textura va con el mismo velo que .hoja (css/estilos.css), para que los
-     trazos se vean tan suaves como en #tienda y #pedidos */
   background-color: var(--papel);
   background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), var(--papel-tex);
   background-size: auto, 900px;
@@ -26,7 +30,8 @@
   padding-bottom: 32px;
 }
 
-/* Foto enmarcada, centrada */
+/* Foto enmarcada, centrada. La segunda capa permite un fundido rápido al
+   cambiar de frame sin dejar la portada vacía durante el scroll. */
 #inicio .portada__marco {
   position: absolute;
   left: 50%;
@@ -45,15 +50,27 @@
   height: 100%;
   object-fit: cover;
 }
+#inicio .portada__foto--actual {
+  position: relative;
+}
+#inicio .portada__foto--siguiente {
+  position: absolute;
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  opacity: 0;
+  pointer-events: none;
+}
 
-/* Logo gigante, cortado ≈ 30 % por el borde de abajo y detrás del marco */
+/* Logo gigante, cortado abajo y con una perspectiva leve como el ECHO. */
 #inicio .portada__marca {
   position: absolute;
   left: 50%;
   bottom: -11vw;
-  transform: translateX(-50%);
+  transform: translateX(-50%) perspective(1200px) rotateX(11deg);
+  transform-origin: 50% 100%;
   width: min(118vw, 1700px);
-  max-width: none; /* el max-width global de img la capearía al ancho del panel */
+  max-width: none;
   height: auto;
   z-index: 1;
   pointer-events: none;
@@ -72,7 +89,7 @@
   min-height: 0;
   padding: 0;
   border: 0;
-  background: transparent; /* sin parche: el logo se ve de lado a lado */
+  background: transparent;
   color: var(--tinta);
   text-shadow: none;
 }
@@ -81,7 +98,7 @@
   font-weight: 300;
   text-transform: uppercase;
   font-size: clamp(28px, 3.2vw, 46px);
-  line-height: 1.14; /* aire para la tilde de ÚNICAS */
+  line-height: 1.14;
   letter-spacing: -.01em;
   color: var(--tinta);
 }
@@ -94,7 +111,6 @@
 #inicio .tarjeta__drop {
   margin: 0;
 }
-/* El botón de papel desaparecería sobre el papel: va en tinta */
 #inicio .portada__boton {
   min-height: 48px;
   margin-top: 16px;
@@ -102,8 +118,7 @@
   color: var(--papel);
 }
 
-/* Pie de foto: chip de papel bajo el marco, legible sobre las letras del logo.
-   La visibilidad va por CSS: escena.js nunca le da .visible sobre la portada. */
+/* Pie de foto: chip de papel bajo el marco, legible sobre las letras del logo. */
 #inicio .pie-foto {
   position: absolute;
   left: 50%;
@@ -140,9 +155,7 @@
   color: var(--texto);
 }
 
-/* «Pausar movimiento» sobre la portada: en tinta y fuera de la franja del
-   logo. Sin .con-indice (que solo aparece al pasar la portada) la regla no
-   cambia nada sobre las hojas; en .en-cierre el botón ya está oculto. */
+/* «Pausar movimiento» sobre la portada: en tinta y fuera de la franja del logo. */
 html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
   bottom: 42vh;
   color: var(--tinta);
@@ -158,7 +171,7 @@ html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
     padding-bottom: 24px;
   }
   #inicio .portada__marco {
-    position: static;
+    position: relative;
     transform: none;
     order: 1;
     height: 44vh;
@@ -183,6 +196,7 @@ html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
   }
   #inicio .portada__marca {
     bottom: -14vw;
+    transform: translateX(-50%) perspective(1200px) rotateX(8deg);
   }
 }
 
@@ -208,78 +222,145 @@ html:not(.con-indice):not(.en-cierre) .pausa-fija--papel {
 }
 
 /* ==========================================================================
-   W08 — E1 apertura (logo Savage sobre negro) y E3 portal en «V»
+   V06 · E1 apertura con ojos cybersigilism
    ========================================================================== */
 
-/* E1: fondo #080808 en lugar del papel claro; extendido 6vh abajo para que
-   al subir -4% en la salida no aparezca ninguna franja clara en el borde. */
 html.abriendo .apertura__papel {
-  inset: 0 0 -6vh 0;
+  inset: 0;
   background: #080808;
 }
 html.abriendo .apertura .rasgado {
   display: none;
 }
-
-/* Logo de Savage: ancho de la ficha min(72vw, 760px), sin límites heredados */
 html.abriendo #aperturaLogo {
-  width: min(72vw, 760px);
+  width: min(88vw, 760px);
   max-width: 760px;
   height: auto;
 }
-html.abriendo #aperturaLogo .apertura__marca {
+.apertura__ojos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(26px, 3vw, 44px);
+  width: 100%;
+}
+.apertura__ojos .ojo {
   position: relative;
-  display: block;
-  width: 100%;
+  width: clamp(120px, 12vw, 200px);
+  aspect-ratio: 568.5 / 243;
+  flex: 0 0 auto;
 }
-html.abriendo #aperturaLogo .es-savage {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  opacity: 0.72;
+.apertura__ojos .ojo--der {
+  transform: scaleX(-1);
 }
-
-/* Con movimiento: trazo de izquierda a derecha y brillo de cromo enmascarado
-   con la forma del logo; arranca al agregar .apertura--viva tras decodificar */
-html.abriendo:not(.pausa) #aperturaLogo .es-savage {
-  clip-path: inset(0 100% 0 0);
-}
-html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .es-savage {
-  animation: w08-trazo 0.9s ease-in-out both;
-}
-.apertura__brillo {
+.apertura__ojos .ojo__abierto {
   position: absolute;
   inset: 0;
+  transform-origin: 57% 66%;
+}
+.apertura__ojos .ojo__contorno {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
-  background-image: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.95) 50%, transparent 65%);
-  background-size: 200% 100%;
-  background-position: 150% 0;
-  background-repeat: no-repeat;
-  -webkit-mask-image: url("../../img/logo-savage-blanco.svg");
-  -webkit-mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-image: url("../../img/logo-savage-blanco.svg");
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.6));
 }
-html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .apertura__brillo {
-  animation: w08-brillo 0.3s ease-in-out 0.9s both;
+.apertura__ojos .ojo__recorte {
+  position: absolute;
+  left: 33.5%;
+  top: 34%;
+  width: 48%;
+  height: 51%;
+  overflow: hidden;
+  clip-path: ellipse(48% 48% at 50% 51%);
+  pointer-events: none;
 }
-@keyframes w08-trazo {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+.apertura__ojos .ojo__iris-pista {
+  position: absolute;
+  left: 49%;
+  top: 44%;
+  width: 51.5%;
+  aspect-ratio: 182.5 / 186.5;
+  transform: translate(-50%, -50%);
 }
-@keyframes w08-brillo {
-  from { background-position: 150% 0; }
-  to { background-position: -50% 0; }
+.apertura__ojos .ojo__iris-img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-html.pausa .apertura__brillo {
-  display: none;
+.apertura__ojos .ojo--der .ojo__iris-img {
+  transform: scaleX(-1);
+}
+.apertura__ojos .ojo__cerrado {
+  position: absolute;
+  left: 1.76%;
+  top: 38.07%;
+  width: 98.24%;
+  height: 57.41%;
+  display: block;
+  opacity: 0;
+  transform-origin: 50% 48%;
+  pointer-events: none;
 }
 
-/* Salida sobre negro: toda .apertura (fondo y logo juntos) con opacity + translateY en 450 ms */
+/* Dos parpadeos y mirada a los lados en 1,8 s; la salida tarda 450 ms más. */
+@media (prefers-reduced-motion: no-preference) {
+  html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .ojo__abierto {
+    animation: v06-parpadeo 1.8s cubic-bezier(.4, 0, .2, 1) both;
+  }
+  html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .ojo__cerrado {
+    animation: v06-cerrado 1.8s cubic-bezier(.4, 0, .2, 1) both;
+  }
+  html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .ojo--izq .ojo__iris-pista {
+    animation: v06-mirada-izq 1.8s ease-in-out both;
+  }
+  html.abriendo:not(.pausa) #aperturaLogo.apertura--viva .ojo--der .ojo__iris-pista {
+    animation: v06-mirada-der 1.8s ease-in-out both;
+  }
+}
+@keyframes v06-parpadeo {
+  0%, 20% { transform: scaleY(1); opacity: 1; }
+  26.6667% { transform: scaleY(.12); opacity: 0; }
+  35.5556%, 50% { transform: scaleY(1); opacity: 1; }
+  56.6667% { transform: scaleY(.12); opacity: 0; }
+  65.5556%, 80% { transform: scaleY(1); opacity: 1; }
+  86.6667%, 100% { transform: scaleY(.12); opacity: 0; }
+}
+@keyframes v06-cerrado {
+  0%, 20% { opacity: 0; transform: scaleY(.92); }
+  26.6667%, 30% { opacity: 1; transform: scaleY(1); }
+  35.5556%, 50% { opacity: 0; transform: scaleY(.92); }
+  56.6667%, 60% { opacity: 1; transform: scaleY(1); }
+  65.5556%, 80% { opacity: 0; transform: scaleY(.92); }
+  86.6667%, 100% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes v06-mirada-izq {
+  0%, 5% { transform: translate(-50%, -50%) translate(0%, 0%); }
+  10%, 16% { transform: translate(-50%, -50%) translate(-18%, -2%); }
+  22%, 30% { transform: translate(-50%, -50%) translate(0%, 0%); }
+  36%, 50% { transform: translate(-50%, -50%) translate(18%, -1%); }
+  56%, 100% { transform: translate(-50%, -50%) translate(0%, 0%); }
+}
+@keyframes v06-mirada-der {
+  0%, 5% { transform: translate(-50%, -50%) translate(0%, 0%); }
+  10%, 16% { transform: translate(-50%, -50%) translate(18%, -2%); }
+  22%, 30% { transform: translate(-50%, -50%) translate(0%, 0%); }
+  36%, 50% { transform: translate(-50%, -50%) translate(-18%, -1%); }
+  56%, 100% { transform: translate(-50%, -50%) translate(0%, 0%); }
+}
+
+/* Sin movimiento los ojos aparecen abiertos y se van, sin parpadeo. */
+@media (prefers-reduced-motion: reduce) {
+  .apertura__ojos .ojo__abierto { transform: none; opacity: 1; }
+  .apertura__ojos .ojo__cerrado { opacity: 0; }
+  .apertura__ojos .ojo__iris-pista { transform: translate(-50%, -50%); }
+}
+html.pausa .apertura__ojos .ojo__abierto { transform: none; opacity: 1; }
+html.pausa .apertura__ojos .ojo__cerrado { opacity: 0; }
+html.pausa .apertura__ojos .ojo__iris-pista { transform: translate(-50%, -50%); }
+
+/* Salida sobre negro: toda .apertura (fondo y ojos juntos) con opacity + translateY. */
 html.abriendo .apertura {
   will-change: opacity, transform;
 }
@@ -289,49 +370,56 @@ html.saliendo .apertura {
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.abriendo #aperturaLogo .es-savage,
-  html.abriendo #aperturaLogo .apertura__brillo {
-    animation: none;
-    clip-path: none;
-  }
-  .apertura__brillo {
-    display: none;
-  }
-}
+/* ==========================================================================
+   V06 · E3 portal en cápsula vertical DROP
+   ========================================================================== */
 
-/* E3 portal. Por defecto (móvil o sin movimiento): franja de 30svh con
-   degradado de papel a negro y la V estática en la mitad clara. */
+/* Sin movimiento: franja de papel con la cápsula estática y degradado a negro. */
 #portal {
   position: relative;
   height: auto;
-  min-height: calc(30svh + var(--cab));
+  min-height: calc(70svh + var(--cab));
   overflow: hidden;
   padding-top: var(--cab);
-  background: linear-gradient(to bottom, #f3f1ef 0%, #f3f1ef calc(var(--cab) + 14.4svh), #080808 100%);
+  background: linear-gradient(to bottom, #f3f1ef 0%, #f3f1ef 46%, #080808 100%);
 }
 .portal__escena {
   position: relative;
   width: 100%;
   height: auto;
-  min-height: 30svh;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 12px;
+  min-height: 60svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 0;
 }
-.portal__v {
-  width: 18vmin;
-  height: auto;
+.portal__capsula {
+  position: relative;
+  z-index: 2;
+  width: 14vw;
+  height: 60vh;
+  border-radius: 999px;
+  background: #080808;
+  color: var(--papel);
+  display: grid;
+  place-items: center;
   transform-origin: 50% 50%;
+  will-change: transform;
+}
+.portal__drop {
+  writing-mode: vertical-rl;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(24px, 3vw, 48px);
+  line-height: 1;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 .portal__velo {
   display: none;
 }
 
-/* Escritorio con movimiento: tramo de 160vh sobre papel #f3f1ef, escena
-   sticky de 100vh con la V de 24vmin centrada y velo #080808 entre 65 % y 90 % */
-@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+/* Con movimiento: la cápsula crece hasta tapar la pantalla; no usa pin. */
+@media (prefers-reduced-motion: no-preference) {
   html:not(.pausa) #portal {
     height: 160vh;
     min-height: 0;
@@ -342,24 +430,24 @@ html.saliendo .apertura {
   html:not(.pausa) #portal .portal__escena {
     position: sticky;
     top: 0;
-    height: 100vh;
+    height: 100svh;
     min-height: 0;
     overflow: hidden;
-    display: grid;
-    place-items: center;
     padding-top: 0;
-  }
-  html:not(.pausa) #portal .portal__v {
-    width: 24vmin;
-    transform-origin: 50% 82%;
-    will-change: transform;
   }
   html:not(.pausa) #portal .portal__velo {
     display: block;
     position: absolute;
     inset: 0;
+    z-index: 3;
     background: #080808;
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .portal__drop {
+    font-size: 24px;
   }
 }

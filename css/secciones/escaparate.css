@@ -1,8 +1,7 @@
 /* ==========================================================================
-   Tramo escaparate: E4 Drop (carrusel curvo sobre negro) y Fits tramados
+   V06 · E4 Drop: muro curvo vertical sobre negro
    ========================================================================== */
 
-/* Fondo negro para Drop y Fits, con la textura de luz de W17b en mosaico */
 .hoja[data-fondo="negro"] {
   background-color: var(--noche);
   background-image: url(../../img/sigilos/fondo/textura-luz.svg);
@@ -66,241 +65,197 @@
   color: var(--blanco);
 }
 
-/* ==========================================================================
-   Drop: tarjetas y modo nativo (móvil o sin movimiento)
-   ========================================================================== */
 #drop {
   overflow: clip;
-  padding-top: 76px;
+  padding: 0;
   scroll-margin-top: 64px;
 }
 
-#drop .hoja__cab {
-  margin-bottom: 24px;
-  align-items: flex-end;
+#drop .hoja__in {
+  max-width: none;
+  padding-left: 0;
 }
 
-.drop-contador {
-  font: 500 13px/1 var(--f-mono);
-  letter-spacing: .08em;
-  color: var(--sobre-negro-2);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 16px;
+#drop .folio {
+  margin: 0;
+  padding: 24px var(--margen) 0 calc(var(--margen) + var(--lado));
 }
 
-.drop-contador b {
-  color: var(--blanco);
-  font-weight: 500;
+#dropCuerpo {
+  position: relative;
 }
 
-/* Fila horizontal nativa por defecto (móvil, pausa o reduced-motion) */
-#drop #dropCuerpo .grilla {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 20px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  padding: 8px 40px 16px 0;
-  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
-  mask-image: linear-gradient(to right, #000 88%, transparent);
-}
-
-#drop #dropCuerpo .grilla::-webkit-scrollbar {
-  display: none;
-}
-
-#drop #dropCuerpo .grilla:focus-visible {
-  outline: 2px solid var(--blanco);
-  outline-offset: 4px;
-}
-
-#drop #dropCuerpo .prenda {
-  flex: 0 0 30vw;
-  min-width: 240px;
-  max-width: 380px;
-  scroll-snap-align: center;
-}
-
-@media (max-width: 640px) {
-  #drop #dropCuerpo .prenda {
-    flex: 0 0 78vw;
-    min-width: 0;
-    max-width: none;
-  }
-}
-
-#drop .prenda__foto {
-  aspect-ratio: 3 / 4;
-  background: var(--negro-elevado);
-}
-
-#drop .prenda .sello {
-  z-index: 3;
-  background: var(--blanco);
-  color: var(--negro);
-}
-
-#drop .prenda__nombre {
-  margin-top: 14px;
-  font-family: var(--f-display);
-  font-weight: 300;
-  text-transform: uppercase;
-  font-size: clamp(22px, 2vw, 32px);
-  line-height: 1.04;
-  letter-spacing: -.01em;
-  color: var(--blanco);
-}
-
-#drop .prenda__precio {
-  margin-top: auto;
-  padding-top: 6px;
-  font-family: var(--f-mono);
-  font-weight: 400;
-  font-size: 13px;
-  letter-spacing: .04em;
-  color: var(--blanco);
-}
-
-/* ==========================================================================
-   Drop: modo carrusel curvo en escritorio (> 640 px y con movimiento)
-   ========================================================================== */
-#drop.drop--curvo {
-  min-height: 100svh;
-  padding-top: 76px;
-  padding-bottom: 24px;
+.muro__paneles {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-}
-
-#drop.drop--curvo .hoja__in {
-  width: 100%;
-}
-
-#drop.drop--curvo .folio {
-  margin-bottom: 16px;
-}
-
-#drop.drop--curvo .hoja__cab {
-  margin-bottom: 12px;
-}
-
-#drop.drop--curvo #dropCuerpo {
-  position: relative;
-}
-
-#drop.drop--curvo .drop-escenario {
-  position: relative;
-  overflow: hidden;
-  perspective: 1400px;
-  perspective-origin: 50% 50%;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 64px, #000 calc(100% - 48px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 64px, #000 calc(100% - 48px), transparent 100%);
-}
-
-#drop.drop--curvo #dropCuerpo .grilla {
-  position: relative;
-  overflow: visible;
-  scroll-snap-type: none;
-  padding: 8px 0 8px;
-  gap: clamp(64px, 6vw, 96px);
-  -webkit-mask-image: none;
-  mask-image: none;
-  perspective: none;
+  align-items: center;
+  gap: clamp(20px, 3vh, 36px);
+  padding: 10vh 0 18vh;
+  perspective: 1200px;
   transform-style: preserve-3d;
+}
+
+.muro__panel {
+  position: relative;
+  flex: 0 0 auto;
+  width: 86vw;
+  height: 66vh;
+  margin: 0;
+  background: #101010;
+  overflow: hidden;
+  border: 1px solid rgba(244, 243, 239, .14);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
   will-change: transform;
 }
 
-#drop.drop--curvo #dropCuerpo .prenda {
+.muro__enlace {
   position: relative;
-  flex: 0 0 clamp(260px, 20vw, 320px);
-  width: clamp(260px, 20vw, 320px);
-  min-width: 260px;
-  max-width: 320px;
-  scroll-snap-align: none;
-  transform-origin: center center;
-  backface-visibility: hidden;
-  will-change: transform, opacity;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101010;
+  color: var(--blanco);
+  filter: brightness(var(--brillo, 1));
 }
 
-/* ==========================================================================
-   Tramado (Drop y Fits)
-   ========================================================================== */
-#drop .prenda__foto img.tramado,
-#fits .fits button img.tramado {
+.muro__foto {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.muro__velo {
+  position: absolute;
+  inset: 0;
   z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 8, 8, .92) 0%, rgba(8, 8, 8, .62) 45%, rgba(8, 8, 8, .14) 75%, transparent 100%);
+}
+
+.muro__texto {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 36px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  opacity: var(--texto-op, 1);
+}
+
+.muro__nombre {
+  max-width: 100%;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(42px, 6vw, 104px);
+  line-height: .86;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .45);
+}
+
+.muro__precio {
+  font: 400 14px/1.3 var(--f-mono);
+  letter-spacing: .04em;
+  color: var(--blanco);
+  font-variant-numeric: tabular-nums;
+}
+
+.muro__ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--linea-foto);
+  font: 500 12px/1.2 var(--f-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.muro__panel img.tramado {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
   opacity: 1;
   transition: opacity 350ms var(--curva);
 }
 
-#drop .prenda:hover .prenda__foto img.tramado,
-#drop .prenda:focus-visible .prenda__foto img.tramado,
-#drop .prenda:focus-within .prenda__foto img.tramado,
-#drop .prenda.en-centro .prenda__foto img.tramado,
-#fits .fits button:hover img.tramado,
-#fits .fits button:focus-visible img.tramado,
-#fits .fits button:focus-within img.tramado,
-#fits .fits button.en-centro img.tramado {
+.muro__panel.en-centro img.tramado,
+.muro__panel:hover img.tramado,
+.muro__panel:focus-within img.tramado {
   opacity: 0;
 }
 
-html.pausa #drop .prenda__foto img.tramado,
-html.pausa #fits .fits button img.tramado {
+.muro__enlace:focus-visible {
+  outline: 2px solid var(--blanco);
+  outline-offset: -5px;
+}
+
+.muro .vacio {
+  padding: 16vh var(--margen);
+  color: var(--blanco);
+}
+
+/* En pausa y con movimiento reducido los paneles quedan planos y en color. */
+html.pausa .muro__panel {
+  transform: none !important;
+  transform-origin: center !important;
+  opacity: 1 !important;
+}
+html.pausa .muro__panel img.tramado {
+  opacity: 0;
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #drop .prenda__foto img.tramado,
-  #fits .fits button img.tramado {
+  .muro__panel {
+    transform: none !important;
+    transform-origin: center !important;
+    opacity: 1 !important;
+  }
+  .muro__panel img.tramado {
+    opacity: 0;
     transition: none;
   }
 }
 
-/* ==========================================================================
-   Fits sobre fondo negro
-   ========================================================================== */
-#fits {
-  position: relative;
-}
-
-#fits::before {
-  content: "";
-  display: block;
-  position: sticky;
-  top: 0;
-  height: 88px;
-  margin-bottom: -88px;
-  z-index: 5;
-  background: linear-gradient(to bottom, rgba(8, 8, 8, 0.92) 0%, rgba(8, 8, 8, 0) 100%);
-  pointer-events: none;
-}
-
-#fits .fits {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-@media (min-width: 641px) {
-  #fits .fits {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+@media (max-width: 640px) {
+  #drop .folio {
+    padding-left: var(--margen);
+  }
+  .muro__paneles {
+    gap: clamp(16px, 2.5vh, 28px);
+    padding: 8vh 0 14vh;
+  }
+  .muro__panel {
+    width: 92vw;
+    height: 60vh;
+  }
+  .muro__texto {
+    left: 20px;
+    right: 20px;
+    bottom: 24px;
+  }
+  .muro__nombre {
+    font-size: clamp(34px, 11vw, 64px);
   }
 }
 
-#fits .fits button {
-  background: var(--negro-elevado);
-  aspect-ratio: 3 / 4;
-}
-
-#fits .fits button img {
-  object-fit: cover;
+/* Mientras se recorre #drop, el índice fijo no pisa el muro. */
+html.en-drop .indice {
+  opacity: 0;
+  pointer-events: none;
 }

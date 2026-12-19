@@ -12,49 +12,45 @@
   const pausado = () => raiz.classList.contains('pausa') || sistema.matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  /* ---------- Apertura (W08) ---------- */
-  // El logo de Savage sobre negro: aparece de izquierda a derecha, lo cruza
-  // un brillo de cromo y sale hacia arriba. Se salta con tecla, clic o toque.
+  /* ---------- Apertura (V06) ---------- */
+  // Dos ojos cybersigilism: decodifican antes de arrancar, parpadean dos veces
+  // y salen en línea. Se salta con tecla, clic o toque; dura 2,25 s como máximo.
   function apertura() {
     if (!raiz.classList.contains('abriendo')) return;
     const caja = $('#aperturaLogo');
+    if (!caja) return;
     let fin = false, timer = 0;
     const terminar = () => {
       if (fin) return;
       fin = true;
       clearTimeout(timer);
       try { sessionStorage.setItem('byone:apertura', '1'); } catch { /* sin almacenamiento */ }
-      // Salida en 450 ms con opacity + translateY: el rasgado es de papel y sobre negro no funciona
       raiz.classList.add('saliendo');
-      setTimeout(() => raiz.classList.remove('abriendo', 'rasgando', 'apagando', 'saliendo'), 500);
+      setTimeout(() => {
+        raiz.classList.remove('abriendo', 'rasgando', 'apagando', 'saliendo');
+        caja.classList.remove('apertura--viva');
+      }, 500);
     };
-    const logo = '<img class="es-savage" src="img/logo-savage-blanco.svg" alt="">';
-    if (pausado()) {
-      // Sin movimiento: logo estático 600 ms y cierre
-      caja.innerHTML = `<span class="apertura__marca">${logo}</span>`;
-      timer = setTimeout(terminar, 600);
-    } else {
-      // Con movimiento: trazo 900 ms + brillo 300 ms + salida 450 ms ≈ 1,7 s en total.
-      // Arranca cuando el SVG ya decodificó para que la animación no corra antes de pintar.
-      caja.innerHTML = `<span class="apertura__marca">${logo}<i class="apertura__brillo"></i></span>`;
-      const img = $('.es-savage', caja);
-      const arrancar = () => {
-        if (fin || caja.classList.contains('apertura--viva')) return;
-        requestAnimationFrame(() => {
-          if (fin) return;
-          caja.classList.add('apertura--viva');
-          timer = setTimeout(terminar, 1250);
-        });
-      };
-      if (img && typeof img.decode === 'function') {
-        img.decode().then(arrancar, arrancar);
-      } else if (img && !img.complete) {
-        img.addEventListener('load', arrancar, { once: true });
-        img.addEventListener('error', arrancar, { once: true });
-      } else {
-        arrancar();
-      }
-    }
+    const ojo = lado => `<div class="ojo ojo--${lado}">
+      <div class="ojo__abierto">
+        <img class="ojo__contorno" src="img/sigilos/ojos/ojo-contorno.svg" alt="">
+        <span class="ojo__recorte"><span class="ojo__iris-pista"><img class="ojo__iris-img" src="img/sigilos/ojos/ojo-iris.svg" alt=""></span></span>
+      </div>
+      <img class="ojo__cerrado" src="img/sigilos/ojos/ojo-cerrado.svg" alt="">
+    </div>`;
+    caja.innerHTML = `<div class="apertura__ojos">${ojo('izq')}${ojo('der')}</div>`;
+    const imgs = $$('img', caja);
+    const arrancar = () => {
+      if (fin || caja.classList.contains('apertura--viva')) return;
+      requestAnimationFrame(() => {
+        if (fin) return;
+        caja.classList.add('apertura--viva');
+        timer = setTimeout(terminar, pausado() ? 600 : 1800);
+      });
+    };
+    // La animación no corre antes de que los SVG estén listos para pintar.
+    Promise.all(imgs.map(img => typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()))
+      .then(arrancar, arrancar);
     addEventListener('pointerdown', terminar, { once: true });
     addEventListener('keydown', terminar, { once: true });
   }
@@ -95,13 +91,18 @@
     const portal = $('#portal');
     if (portal && contiene(portal.getBoundingClientRect(), x, y)) {
       const escena = $('.portal__escena', portal);
-      if (pausado() || innerWidth <= 640) {
+      const velo = $('.portal__velo', portal);
+      const caps = $('.portal__capsula', portal);
+      const animado = !pausado() && window.SavageMov?.activo() && window.gsap && window.ScrollTrigger;
+      if (velo && parseFloat(getComputedStyle(velo).opacity) >= .5) return 'negro';
+      // La cápsula negra también manda el contraste cuando ya tapa el punto.
+      if (caps && contiene(caps.getBoundingClientRect(), x, y)) return 'negro';
+      if (!animado) {
         if (!escena) return 'papel';
         const r = escena.getBoundingClientRect();
         return y <= r.top + r.height * .48 ? 'papel' : 'negro';
       }
-      const velo = $('.portal__velo', portal);
-      return velo && parseFloat(getComputedStyle(velo).opacity) >= .5 ? 'negro' : 'papel';
+      return 'papel';
     }
 
     const grupo = $('#grupo');
