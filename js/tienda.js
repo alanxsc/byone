@@ -81,6 +81,8 @@ let bag = store.get('bag2', []).filter(i => i && i.id && i.size);   // [{ id, si
 let cat = '';
 let talla = '', busca = '';
 let pv = null;
+/* Qué página es: V01 lo pone en <body data-pagina>; si falta, hay tienda donde existe #grid */
+const PAGINA = document.body.dataset.pagina || ($('#grid') ? 'catalogo' : 'inicio');
 
 const pic = (f, big = false) => (big ? f?.g || f?.s : f?.s || f?.g) || '';
 const IMG_EVENTS = `onload="this.classList.add('in')" onerror="this.classList.add('in','is-broken')"`;
@@ -194,7 +196,8 @@ async function catalogoDemo() {
   if (!DEMO) {
     DEMO = true;
     REAL = DEMO_DATA.ajustes?.modo === 'catalogo';
-    if (!REAL) $('#avisoDemo').hidden = false;
+    const av = $('#avisoDemo');
+    if (!REAL && av) av.hidden = false;
   }
   return structuredClone(DEMO_DATA);
 }
@@ -314,12 +317,14 @@ function refresh() {
   renderLinks(); pintarGrupo(); pintarAviso(); renderActos(); renderDrop(); renderShop(); renderFits();
   renderCount();
   if (pv && byId[pv.id]) updatePv();
-  if (!bagDrawer.hidden) renderBag();
+  if (bagDrawer && !bagDrawer.hidden) renderBag();
   observarApariciones();
 }
 function showState(kind) {
   const g = $('#grid');
-  $('#chips').innerHTML = '';
+  if (!g) return; // la grilla solo existe donde hay tienda (catálogo)
+  const chips = $('#chips');
+  if (chips) chips.innerHTML = '';
   const tallasEl = $('#tallas');
   if (tallasEl) tallasEl.innerHTML = '';
   if (kind === 'loading') {
@@ -347,7 +352,8 @@ function renderActos() {
     if (!f) return;
     ACTOS[k] = { g: pic(f, true), s: pic(f), fx: num(x.foco?.x, 50), fy: num(x.foco?.y, 45), prenda: p ? p.id : '' };
   });
-  window.Escena?.actos(ACTOS);
+  // Solo en el inicio la portada tiene actos y pies de foto
+  if ($('[data-acto]')) window.Escena?.actos(ACTOS);
   $$('[data-pie]').forEach(el => {
     const p = ALL[ACTOS[el.dataset.pie]?.prenda];
     if (!p || !isLive(p)) { el.hidden = true; el.innerHTML = ''; return; }
@@ -391,18 +397,22 @@ function tic() {
 
 function renderDrop() {
   clearInterval(reloj);
-  const e = estadoDrop();
   const linea = $('#tarjetaDrop');
-  if (e.tipo === 'proximo') {
-    linea.innerHTML = `<span>Próximo drop en</span><span data-cuenta="${e.drop.fecha}"></span>`;
-    linea.className = 'tarjeta__drop';
-  } else if (e.tipo === 'reciente') {
-    linea.innerHTML = `<span>${esc(e.drop.nombre)} · ya en la tienda</span>`;
-    linea.className = 'tarjeta__drop';
-  } else { linea.innerHTML = ''; }
-  linea.hidden = e.tipo === 'ultimo';
-  if (linea.hidden) linea.className = 'tarjeta__linea';
-  $('#tarjetaDrop').closest('.tarjeta').classList.toggle('tarjeta--sin-drop', linea.hidden);
+  const cuerpo = $('#dropCuerpo');
+  if (!linea && !cuerpo) return; // solo en el inicio; V06 cambia el muro
+  const e = estadoDrop();
+  if (linea) {
+    if (e.tipo === 'proximo') {
+      linea.innerHTML = `<span>Próximo drop en</span><span data-cuenta="${e.drop.fecha}"></span>`;
+      linea.className = 'tarjeta__drop';
+    } else if (e.tipo === 'reciente') {
+      linea.innerHTML = `<span>${esc(e.drop.nombre)} · ya en la tienda</span>`;
+      linea.className = 'tarjeta__drop';
+    } else { linea.innerHTML = ''; }
+    linea.hidden = e.tipo === 'ultimo';
+    if (linea.hidden) linea.className = 'tarjeta__linea';
+    linea.closest('.tarjeta')?.classList.toggle('tarjeta--sin-drop', linea.hidden);
+  }
 
   const grupo = CONFIG.whatsappGroup ? `<a class="boton boton--linea" href="${esc(CONFIG.whatsappGroup)}" target="_blank" rel="noopener">Unirme al grupo<span aria-hidden="true">→</span></a>` : '';
   let html;
@@ -420,8 +430,10 @@ function renderDrop() {
     html = `<div class="hoja__cab" data-aparece><div><h2 class="hoja__titulo" id="dropTitulo">${titulo}</h2>${frase}</div></div>
       <div class="grilla">${e.lista.length ? e.lista.map(cardHTML).join('') : '<div class="vacio"><p>Lo nuevo llega primero al grupo de WhatsApp.</p></div>'}</div>`;
   }
-  $('#dropCuerpo').innerHTML = html;
-  if ($('[data-cuenta]')) { tic(); reloj = setInterval(tic, 1000); }
+  if (cuerpo) {
+    cuerpo.innerHTML = html;
+    if ($('[data-cuenta]')) { tic(); reloj = setInterval(tic, 1000); }
+  }
 }
 
 /* ==========================================================================
@@ -441,20 +453,22 @@ function pintarGrupo() {
 function pintarAviso() {
   const texto = CONFIG.aviso;
   const html = texto ? `<p class="aviso-precios" role="note">${esc(texto)}</p>` : '';
-  const tienda = $('#tienda');
-  if (tienda) {
-    const prev = $('.aviso-precios', tienda);
-    if (prev) prev.remove();
+  // En el catálogo el aviso va dentro de #catalogo, antes de la tienda
+  const cont = PAGINA === 'catalogo' ? ($('#catalogo') || $('#tienda')) : $('#tienda');
+  if (cont) {
+    $$('.aviso-precios', cont).forEach(el => el.remove());
     if (html) {
-      const buscador = $('.buscador', tienda);
-      if (buscador) buscador.insertAdjacentHTML('beforebegin', html);
-      else tienda.insertAdjacentHTML('afterbegin', html);
+      // En el inicio se inserta antes del buscador; en el catálogo, antes de la tienda
+      const ancla = cont.id === 'tienda'
+        ? ($('.buscador', cont) || cont)
+        : ($('#tienda', cont) || $('.buscador', cont) || $('#catalogoTienda', cont) || cont);
+      if (ancla !== cont) ancla.insertAdjacentHTML('beforebegin', html);
+      else cont.insertAdjacentHTML('afterbegin', html);
     }
   }
   const pie = $('#pie');
   if (pie) {
-    const prev = $('.aviso-precios', pie);
-    if (prev) prev.remove();
+    $$('.aviso-precios', pie).forEach(el => el.remove());
     if (html) pie.insertAdjacentHTML('beforeend', html);
   }
 }
@@ -499,9 +513,11 @@ function cardHTML(p) {
 
 function renderShop() {
   const g = $('#grid');
+  if (!g) return; // la grilla solo existe donde hay tienda (catálogo)
   g.removeAttribute('aria-busy');
   const cats = chipCats();
-  $('#chips').innerHTML = `<button class="chip" data-action="cat" data-val="" aria-pressed="${!cat}">Todo</button>`
+  const chips = $('#chips');
+  if (chips) chips.innerHTML = `<button class="chip" data-action="cat" data-val="" aria-pressed="${!cat}">Todo</button>`
     + cats.map(c => `<button class="chip" data-action="cat" data-val="${esc(c)}" aria-pressed="${cat === c}">${esc(c)}</button>`).join('');
   const tallasEl = $('#tallas');
   if (tallasEl) tallasEl.innerHTML = tallasConStock().map(t => `<button class="chip" data-action="talla" data-val="${esc(t)}" aria-pressed="${talla === t}">${esc(t)}</button>`).join('');
@@ -516,20 +532,23 @@ function renderShop() {
    Fits y su visor
    ========================================================================== */
 function renderFits() {
-  $('#fitsGrid').innerHTML = FITS.map((f, i) => `<button data-action="visor" data-i="${i}" aria-label="Ver outfit ${i + 1} de ${FITS.length}" data-aparece>${img(pic(f), '')}</button>`).join('');
+  const grid = $('#fitsGrid');
+  if (!grid) return; // solo en el inicio; V06 cambia el muro
+  grid.innerHTML = FITS.map((f, i) => `<button data-action="visor" data-i="${i}" aria-label="Ver outfit ${i + 1} de ${FITS.length}" data-aparece>${img(pic(f), '')}</button>`).join('');
 }
 const visor = $('#visor');
 let visorI = 0;
 function visorMostrar(i) {
+  if (!visor || !FITS.length) return; // el visor solo existe en el inicio
   visorI = (i + FITS.length) % FITS.length;
   const f = FITS[visorI];
-  $('#visorImg').src = pic(f, true);
-  $('#visorImg').alt = `Outfit ${visorI + 1} de ${FITS.length}, armado con prendas de la tienda`;
-  $('#visorN').textContent = `${dos(visorI + 1)} / ${dos(FITS.length)}`;
+  const foto = $('#visorImg'), n = $('#visorN');
+  if (foto) { foto.src = pic(f, true); foto.alt = `Outfit ${visorI + 1} de ${FITS.length}, armado con prendas de la tienda`; }
+  if (n) n.textContent = `${dos(visorI + 1)} / ${dos(FITS.length)}`;
 }
 let toqueX = null;
-visor.addEventListener('pointerdown', e => { toqueX = e.clientX; });
-visor.addEventListener('pointerup', e => {
+visor?.addEventListener('pointerdown', e => { toqueX = e.clientX; });
+visor?.addEventListener('pointerup', e => {
   if (toqueX == null) return;
   const dx = e.clientX - toqueX; toqueX = null;
   if (Math.abs(dx) > 50) visorMostrar(visorI + (dx < 0 ? 1 : -1));
@@ -541,12 +560,14 @@ visor.addEventListener('pointerup', e => {
 const pvEl = $('#pv');
 function renderPv(id) {
   const p = byId[id];
+  const body = $('#pvBody');
+  if (!p || !body || !pvEl) return;
   pv = { id, size: p.sizes.length === 1 && avail(p, p.sizes[0].t) ? p.sizes[0].t : null };
   const n = p.fotos.length;
   const { largo, ancho } = p.medidas;
   const medidas = [largo && `Largo ${largo}`, ancho && `Ancho ${ancho}`].filter(Boolean).join(' · ');
   const conjunto = p.set && PRODUCTS.filter(x => x.set === p.set).length >= 2;
-  $('#pvBody').innerHTML = `<div class="ficha__cuerpo">
+  body.innerHTML = `<div class="ficha__cuerpo">
     <div>
       <div class="ficha__fotos" id="pvPhotos">${p.fotos.map((f, i) => img(pic(f, true), `${p.name}, foto ${i + 1} de ${n}`, '', i > 0)).join('')}</div>
       ${n > 1 ? `<div class="ficha__puntos" aria-hidden="true">${p.fotos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
@@ -564,7 +585,8 @@ function renderPv(id) {
     </div>
   </div>`;
   updatePv();
-  $('.ficha__panel', pvEl).scrollTop = 0;
+  const panel = $('.ficha__panel', pvEl);
+  if (panel) panel.scrollTop = 0;
   document.title = `${p.name} | ${CONFIG.brand}`;
 }
 function updatePv() {
@@ -582,11 +604,14 @@ function updatePv() {
   const sinPrecio = !(p.price > 0);
   const inBag = pv.size && bag.some(i => i.id === p.id && i.size === pv.size);
   const add = $('#pvAdd');
+  if (!add) return;
   add.disabled = !left || sinPrecio || !!inBag;
   add.textContent = !left ? 'Vendida' : sinPrecio ? 'Precio por confirmar' : inBag ? 'Ya está en tu bolsa' : `Agregar a la bolsa · ${money(p.price)}`;
-  $('#sizeLabel').textContent = left ? 'Talla' : 'Sin stock';
+  const lbl = $('#sizeLabel');
+  if (lbl) lbl.textContent = left ? 'Talla' : 'Sin stock';
   const enTalla = pv.size ? ` en talla ${pv.size}` : '';
-  $('#pvWa').href = waLink(!left
+  const wa = $('#pvWa');
+  if (wa) wa.href = waLink(!left
     ? `Hola ${CONFIG.brand}, ¿va a volver "${p.name}"?`
     : sinPrecio
       ? `Hola ${CONFIG.brand}, ¿qué precio tiene "${p.name}"${enTalla}?`
@@ -602,17 +627,18 @@ function updatePv() {
 }
 
 function showPv(id) {
+  if (!pvEl) return;
   renderPv(id);
   if (!pvEl.classList.contains('open')) {
     lastFocus.set(pvEl, document.activeElement);
     pvEl.classList.add('open');
     pvEl.setAttribute('aria-hidden', 'false');
     syncLock();
-    setTimeout(() => $('[data-action="pv-close"]', pvEl).focus({ preventScroll: true }), 60);
+    setTimeout(() => $('[data-action="pv-close"]', pvEl)?.focus({ preventScroll: true }), 60);
   }
 }
 function hidePv() {
-  if (!pvEl.classList.contains('open')) return;
+  if (!pvEl || !pvEl.classList.contains('open')) return;
   pvEl.classList.remove('open');
   pvEl.setAttribute('aria-hidden', 'true');
   pv = null;
@@ -624,7 +650,7 @@ function openProduct(id) {
   closeAll();
   const hash = '#p=' + id;
   if (location.hash === hash) return;
-  history[pvEl.classList.contains('open') ? 'replaceState' : 'pushState']({ pv: true }, '', location.pathname + location.search + hash);
+  history[pvEl?.classList.contains('open') ? 'replaceState' : 'pushState']({ pv: true }, '', location.pathname + location.search + hash);
   route();
 }
 function closeProduct() {
@@ -650,30 +676,39 @@ function route() {
 const bagOk = i => !!byId[i.id] && avail(byId[i.id], i.size) > 0 && byId[i.id].price > 0;
 const okItems = () => bag.filter(bagOk);
 const total = () => okItems().reduce((a, i) => a + byId[i.id].price, 0);
-function saveBag() { store.set('bag2', bag); renderCount(); if (!bagDrawer.hidden) renderBag(); }
+function saveBag() { store.set('bag2', bag); renderCount(); if (bagDrawer && !bagDrawer.hidden) renderBag(); }
 function addToBag(id, size, quiet = false) {
   if (!(byId[id]?.price > 0)) { if (!quiet) toast('Esa prenda todavía no tiene precio; pregúntanos por WhatsApp.'); return false; }
   if (bag.some(i => i.id === id && i.size === size)) { if (!quiet) toast('Ya está en tu bolsa.'); return false; }
   bag.push({ id, size });
   saveBag();
-  const b = $('#bagBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  const b = $('#bagBtn');
+  if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   if (!quiet) toast('Agregado a tu bolsa', { thumb: byId[id], action: { label: 'Ver bolsa', run: openBag } });
   return true;
 }
 function renderCount() {
   const c = $('[data-count]');
-  c.hidden = !bag.length; c.textContent = bag.length;
-  $('#bagBtn').setAttribute('aria-label', bag.length ? `Abrir bolsa, ${prendas(bag.length)}` : 'Abrir bolsa');
+  if (c) { c.hidden = !bag.length; c.textContent = bag.length; }
+  $('#bagBtn')?.setAttribute('aria-label', bag.length ? `Abrir bolsa, ${prendas(bag.length)}` : 'Abrir bolsa');
 }
 function renderBag() {
-  $('#bagCount').textContent = bag.length ? `(${bag.length})` : '';
+  if (!bagDrawer) return;
+  const cuenta = $('#bagCount'), cuerpo = $('#bagBody'), pieB = $('#bagFoot');
+  if (cuenta) cuenta.textContent = bag.length ? `(${bag.length})` : '';
+  if (!cuerpo || !pieB) return;
   if (!bag.length) {
-    $('#bagBody').innerHTML = `<div class="bolsa-vacia"><h3>Tu bolsa está vacía</h3><p>Lo que agregues aparece aquí y se pide en un solo mensaje.</p><a class="boton boton--tinta" href="#tienda" data-ir="tienda">Ver la tienda<span aria-hidden="true">→</span></a></div>`;
-    $('#bagFoot').hidden = true;
+    // Donde no hay sección de tienda (el catálogo), el enlace lleva al catálogo
+    const ir = document.getElementById('tienda') ? 'tienda' : (document.getElementById('catalogo') ? 'catalogo' : '');
+    const enlace = ir
+      ? `<a class="boton boton--tinta" href="#${ir}" data-ir="${ir}">Ver la tienda<span aria-hidden="true">→</span></a>`
+      : `<a class="boton boton--tinta" href="catalogo.html">Ver el catálogo<span aria-hidden="true">→</span></a>`;
+    cuerpo.innerHTML = `<div class="bolsa-vacia"><h3>Tu bolsa está vacía</h3><p>Lo que agregues aparece aquí y se pide en un solo mensaje.</p>${enlace}</div>`;
+    pieB.hidden = true;
     return;
   }
-  $('#bagFoot').hidden = false;
-  $('#bagBody').innerHTML = `<ul>${bag.map((i, k) => {
+  pieB.hidden = false;
+  cuerpo.innerHTML = `<ul>${bag.map((i, k) => {
     const p = byId[i.id] || ALL[i.id];
     const ok = bagOk(i);
     const name = p ? p.name : 'Prenda que ya no está';
@@ -683,7 +718,7 @@ function renderBag() {
     </li>`;
   }).join('')}</ul>`;
   const n = okItems().length;
-  $('#bagFoot').innerHTML = `<div class="totales"><span>Total</span><span>${money(total())}</span></div><p class="apagado">${n < bag.length ? 'Lo vendido no entra en el pedido. ' : ''}El envío se coordina por WhatsApp.</p><button class="boton boton--tinta boton--bloque" data-action="checkout" ${n ? '' : 'disabled'}>Pedir por WhatsApp<span aria-hidden="true">→</span></button>`;
+  pieB.innerHTML = `<div class="totales"><span>Total</span><span>${money(total())}</span></div><p class="apagado">${n < bag.length ? 'Lo vendido no entra en el pedido. ' : ''}El envío se coordina por WhatsApp.</p><button class="boton boton--tinta boton--bloque" data-action="checkout" ${n ? '' : 'disabled'}>Pedir por WhatsApp<span aria-hidden="true">→</span></button>`;
 }
 function openBag() { closeAll(bagDrawer); renderBag(); openLayer(bagDrawer); }
 
@@ -745,6 +780,7 @@ function openCheckout() {
   placing = false;
   checkoutAbierto = Date.now();
   const form = $('#coForm');
+  if (!form) return;
   form.addEventListener('change', e => { if (e.target.name === 'method') syncCheckout(); });
   form.addEventListener('input', e => { const f = e.target.closest('.campo'); if (f?.classList.contains('invalido')) { f.classList.remove('invalido'); $('.err', f).textContent = ''; e.target.removeAttribute('aria-invalid'); } });
   form.addEventListener('submit', e => { e.preventDefault(); placeOrder(); });
@@ -866,7 +902,7 @@ async function placeOrder() {
     <p class="apagado">${prendas(items.length)} · ${money(sum)}</p>
   </div>`;
   $('.modal__panel', modal).scrollTop = 0;
-  $('.listo a.boton', modal).focus({ preventScroll: true });
+  $('.listo a.boton', modal)?.focus({ preventScroll: true });
   placing = false;
 }
 
@@ -883,18 +919,18 @@ function openPrivacy() {
    Capas
    ========================================================================== */
 const modal = $('#modal'), bagDrawer = $('#bagDrawer'), menuDrawer = $('#menuDrawer');
-const LAYERS = [modal, bagDrawer, menuDrawer, visor];
-const BACKDROP = [$('#cab'), $('#main'), $('#indice'), $('#pausaFija')];
+const LAYERS = [modal, bagDrawer, menuDrawer, visor].filter(Boolean);
+const BACKDROP = [$('#cab'), $('#main'), $('#indice'), $('#pausaFija')].filter(Boolean);
 const lastFocus = new Map();
 function syncLock() {
   const layer = LAYERS.some(l => l.classList.contains('open'));
-  const pvOpen = pvEl.classList.contains('open');
+  const pvOpen = !!pvEl?.classList.contains('open');
   document.documentElement.classList.toggle('bloqueado', layer || pvOpen);
   BACKDROP.forEach(el => { el.inert = layer || pvOpen; });
-  pvEl.inert = layer;
+  if (pvEl) pvEl.inert = layer;
 }
 function openLayer(el) {
-  if (!el.hidden && el.classList.contains('open')) return;
+  if (!el || (!el.hidden && el.classList.contains('open'))) return;
   lastFocus.set(el, document.activeElement);
   el.hidden = false; void el.offsetWidth; el.classList.add('open');
   syncLock();
@@ -909,22 +945,24 @@ function closeLayer(el) {
 }
 const closeAll = except => LAYERS.forEach(l => { if (l !== except) closeLayer(l); });
 function openModal(kind, html, label) {
+  if (!modal) return;
   closeAll(modal);
   modal.dataset.kind = kind;
   modal.setAttribute('aria-label', label);
   $('#modalBody').innerHTML = html;
-  $('.modal__panel', modal).scrollTop = 0;
+  const panel = $('.modal__panel', modal);
+  if (panel) panel.scrollTop = 0;
   openLayer(modal);
 }
 
 function goTo(id) {
-  const ficha = pvEl.classList.contains('open');
+  const ficha = !!pvEl?.classList.contains('open');
   closeAll();
   if (ficha) closeProduct();
   setTimeout(() => {
     if (id === 'inicio') { scrollTo({ top: 0, behavior: smooth() }); return; }
     const el = document.getElementById(id);
-    if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - $('#cab').offsetHeight + 1, behavior: smooth() });
+    if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - ($('#cab')?.offsetHeight || 0) + 1, behavior: smooth() });
   }, ficha ? 80 : 0);
 }
 
@@ -935,6 +973,7 @@ function toast(msg, opts = {}) {
   t.className = 'toast';
   t.innerHTML = `${opts.thumb?.fotos?.[0] ? `<span class="toast__foto">${img(pic(opts.thumb.fotos[0]), '', '', false)}</span>` : ''}<span class="toast__msg">${esc(msg)}</span>${opts.action ? `<button>${esc(opts.action.label)}</button>` : ''}`;
   const box = $('#toasts');
+  if (!box) return;
   while (box.children.length > 1) box.firstChild.remove();
   box.appendChild(t);
   let remaining = opts.action ? 4200 : 2600, started = 0, timer = null, gone = false;
@@ -999,7 +1038,7 @@ const ACTIONS = {
     closeLayer(modal);
     toast('Conjunto agregado a tu bolsa', { thumb: items[0], action: { label: 'Ver bolsa', run: openBag } });
   },
-  'bag-remove': el => { bag.splice(Number(el.dataset.i), 1); saveBag(); updatePv(); $('#bagDrawer [data-action="close"]').focus({ preventScroll: true }); },
+  'bag-remove': el => { bag.splice(Number(el.dataset.i), 1); saveBag(); updatePv(); $('#bagDrawer [data-action="close"]')?.focus({ preventScroll: true }); },
   checkout: () => openCheckout(),
   privacy: () => openPrivacy(),
   forget: el => {
@@ -1020,15 +1059,23 @@ document.addEventListener('click', e => {
   ACTIONS[el.dataset.action](el, e);
 });
 LAYERS.forEach(l => l.addEventListener('click', e => { if (e.target === l) closeLayer(l); }));
-pvEl.addEventListener('click', e => { if (e.target === pvEl) closeProduct(); });
+pvEl?.addEventListener('click', e => { if (e.target === pvEl) closeProduct(); });
 $('#buscar')?.addEventListener('input', e => { busca = e.target.value; renderShop(); observarApariciones(); });
 document.addEventListener('keydown', e => {
-  if (!visor.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { visorMostrar(visorI + (e.key === 'ArrowRight' ? 1 : -1)); return; }
+  if (visor && !visor.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { visorMostrar(visorI + (e.key === 'ArrowRight' ? 1 : -1)); return; }
   if (e.key !== 'Escape') return;
   const top = LAYERS.find(l => l.classList.contains('open'));
-  if (top) closeLayer(top); else if (pvEl.classList.contains('open')) closeProduct();
+  if (top) closeLayer(top); else if (pvEl?.classList.contains('open')) closeProduct();
 });
 window.addEventListener('popstate', route);
+/* Otra pestaña cambió la bolsa: las dos páginas comparten la clave byone:bag2 */
+window.addEventListener('storage', e => {
+  if (e.key !== 'byone:bag2') return;
+  try { bag = JSON.parse(e.newValue || '[]').filter(i => i && i.id && i.size); } catch { return; }
+  renderCount();
+  if (bagDrawer && !bagDrawer.hidden) renderBag();
+  if (pv) updatePv();
+});
 let dotRaf = 0;
 document.addEventListener('scroll', e => {
   if (e.target.id !== 'pvPhotos') return;
@@ -1042,7 +1089,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* Inicio */
-$('#year').textContent = new Date().getFullYear();
+const anio = $('#year');
+if (anio) anio.textContent = new Date().getFullYear();
 $$('[data-icon]').forEach(el => { el.outerHTML = ic(el.dataset.icon); });
 renderLinks();
 renderCount();
