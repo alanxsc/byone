@@ -256,42 +256,68 @@ html.pausa .fondo__capa { transition: opacity .3s ease; }
    ========================================================================== */
 .indice {
   position: fixed; z-index: 15;
-  left: var(--margen); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  left: var(--margen); bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   width: 188px;
+  padding: 10px 14px;
+  background: rgba(10, 10, 10, .82);
+  border: 1px solid rgba(243, 242, 238, .14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   color: var(--sobre-foto);
   opacity: 0; pointer-events: none;
-  transition: opacity .3s ease, color .25s ease;
+  transition: opacity .3s ease, color .25s ease, background-color .25s ease, border-color .25s ease;
 }
 html.con-indice .indice { opacity: 1; pointer-events: auto; }
-.indice li.papel, .pausa-fija.pausa-fija--papel { color: var(--tinta); }
-.indice li.foto, .pausa-fija.pausa-fija--foto { color: var(--sobre-foto); }
-.indice li.foto a, .pausa-fija--foto { text-shadow: 0 1px 12px rgba(8, 8, 8, .85); }
-/* El degradado queda abajo a la izquierda, detrás del índice y la pausa. */
-.pausa-fija--foto::before {
-  content: ''; position: fixed; left: 0; bottom: 0; z-index: -1;
-  width: min(320px, 70vw); height: 220px; pointer-events: none;
-  background: linear-gradient(35deg, rgba(8, 8, 8, .72) 0%, rgba(8, 8, 8, .38) 48%, rgba(8, 8, 8, 0) 100%);
+.indice.papel {
+  background: rgba(243, 242, 238, .90);
+  border-color: rgba(10, 10, 10, .12);
+  color: var(--tinta);
 }
+.indice.foto {
+  background: rgba(10, 10, 10, .82);
+  border-color: rgba(243, 242, 238, .14);
+  color: var(--sobre-foto);
+}
+.indice li.papel { color: var(--tinta); }
+.indice li.foto { color: var(--sobre-foto); }
 .indice li { transition: color .25s ease; }
 .indice a {
   display: flex; align-items: baseline; gap: 8px;
   font-size: 15px; font-weight: 500; line-height: 1.7;
-  opacity: .62;
+  opacity: .76;
   transition: opacity .2s ease;
 }
 .indice a i { flex: 1; border-bottom: 1px dotted currentColor; opacity: 0; transform: translateY(-4px); }
 .indice a b { font: 400 11px var(--f-mono); }
 .indice a[aria-current="true"] { opacity: 1; font-weight: 700; }
-.indice a[aria-current="true"] i { opacity: .55; }
+.indice a[aria-current="true"] i { opacity: .65; }
 .en-cierre .pausa-fija { opacity: 0; pointer-events: none; }
 .pausa-fija {
   position: fixed; z-index: 15;
   left: var(--margen); bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 10px;
+  background: rgba(10, 10, 10, .86);
+  border: 1px solid rgba(243, 242, 238, .16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   font: 400 11px var(--f-mono); letter-spacing: .04em;
   color: var(--sobre-foto);
   text-decoration: underline; text-underline-offset: 3px;
-  padding: 6px 0;
-  transition: color .25s ease, opacity .3s ease;
+  transition: color .25s ease, background-color .25s ease, border-color .25s ease, opacity .3s ease;
+}
+.pausa-fija.pausa-fija--papel {
+  background: rgba(243, 242, 238, .92);
+  border-color: rgba(10, 10, 10, .14);
+  color: var(--tinta);
+}
+.pausa-fija.pausa-fija--foto {
+  background: rgba(10, 10, 10, .86);
+  border-color: rgba(243, 242, 238, .16);
+  color: var(--sobre-foto);
+}
+html.en-drop .pausa-fija {
+  left: auto;
+  right: var(--margen);
 }
 @media (max-width: 860px) {
   .indice { display: none; }

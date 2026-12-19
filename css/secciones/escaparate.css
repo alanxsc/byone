@@ -254,8 +254,8 @@ html.pausa .muro__panel img.tramado {
   }
 }
 
-/* Mientras se recorre #drop, el índice fijo no pisa el muro. */
+/* En #drop el índice sigue visible con su placa a la derecha para no tapar los títulos del muro. */
 html.en-drop .indice {
-  opacity: 0;
-  pointer-events: none;
+  left: auto;
+  right: var(--margen);
 }

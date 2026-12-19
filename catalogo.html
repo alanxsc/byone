@@ -70,26 +70,17 @@
     <img class="logo-oscuro" src="img/logo-savage-negro.svg" alt="" width="470" height="139">
   </a>
   <div class="cab__der">
-    <a class="cab__enlace" href="catalogo.html">Catálogo</a>
-    <a class="cab__enlace" href="catalogo.html#pedidos">Pedidos</a>
+    <a class="cab__enlace" href="catalogo.html" aria-current="page">Catálogo</a>
+    <a class="cab__enlace" href="#pedidos" data-ir="pedidos">Pedidos</a>
     <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Menú</button>
     <button class="cab__bolsa" id="bagBtn" data-action="bag">Bolsa<span class="cab__n" data-count hidden>0</span></button>
   </div>
 </header>
 
-<!-- Índice lateral (escritorio, después de la portada) -->
-<nav class="indice" id="indice" aria-label="Índice">
-  <ol>
-    <li><a href="index.html#inicio"><span>Inicio</span><i></i><b>01</b></a></li>
-    <li><a href="index.html#drop"><span>Drop</span><i></i><b>02</b></a></li>
-    <li><a href="catalogo.html"><span>Catálogo</span><i></i><b>03</b></a></li>
-    <li><a href="catalogo.html#pedidos"><span>Pedidos</span><i></i><b>04</b></a></li>
-  </ol>
-</nav>
 <button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
 
 <main id="main" tabindex="-1">
-  <section class="hoja catalogo" id="catalogo" aria-labelledby="catalogoTitulo">
+  <section class="hoja catalogo" id="catalogo" data-zona="catalogo" aria-labelledby="catalogoTitulo">
     <div class="sf" aria-hidden="true">
       <i class="sf__s sf__s--3" data-prof=".25"></i>
       <i class="sf__s sf__s--4" data-prof="-.35"></i>
@@ -117,7 +108,7 @@
       <i class="sf__s sf__s--2" data-prof="-.35"></i>
     </div>
     <div class="hoja__in">
-      <p class="folio"><b>04</b>Pedidos</p>
+      <p class="folio"><b>02</b>Pedidos</p>
       <h2 class="hoja__titulo" id="pedidosTitulo">Así se pide</h2>
       <ol class="pasos">
         <li><b>01</b>Elige tus prendas y tu talla.</li>
@@ -152,17 +143,17 @@
   </div>
   <div class="pie__arriba">
     <p class="pie__frase">Streetwear y piezas únicas · Santa Cruz</p>
-    <a class="boton boton--tinta" href="catalogo.html">Ver el catálogo<span aria-hidden="true">→</span></a>
+    <a class="boton boton--tinta" href="#catalogo" data-ir="catalogo">Ver el catálogo<span aria-hidden="true">→</span></a>
   </div>
   <div class="pie__cols">
     <nav aria-label="Secciones">
       <a href="index.html#inicio">Inicio</a>
       <a href="index.html#drop">Drop</a>
-      <a href="catalogo.html">Catálogo</a>
-      <a href="catalogo.html#pedidos">Pedidos</a>
+      <a href="catalogo.html" aria-current="page">Catálogo</a>
+      <a href="#pedidos" data-ir="pedidos">Pedidos</a>
     </nav>
     <div class="pie__col">
-      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-ig href="https://www.instagram.com/savagebolivia/" target="_blank" rel="noopener" hidden>Instagram</a>
       <a data-wa href="https://wa.me/59175057728" target="_blank" rel="noopener">WhatsApp</a>
     </div>
     <div class="pie__col">
@@ -198,12 +189,12 @@
     <ol class="menu">
       <li><a href="index.html#inicio">Inicio<b>01</b></a></li>
       <li><a href="index.html#drop">Drop<b>02</b></a></li>
-      <li><a href="catalogo.html">Catálogo<b>03</b></a></li>
-      <li><a href="catalogo.html#pedidos">Pedidos<b>04</b></a></li>
+      <li><a href="#catalogo" data-sec="catalogo" data-ir="catalogo">Catálogo<b>03</b></a></li>
+      <li><a href="#pedidos" data-sec="pedidos" data-ir="pedidos">Pedidos<b>04</b></a></li>
     </ol>
     <div class="menu__pie">
-      <a data-group href="#" target="_blank" rel="noopener">Grupo de WhatsApp</a>
-      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-group href="https://wa.me/" target="_blank" rel="noopener">Grupo de WhatsApp</a>
+      <a data-ig href="https://www.instagram.com/savagebolivia/" target="_blank" rel="noopener" hidden>Instagram</a>
       <button data-pausa>Pausar movimiento</button>
     </div>
   </div>

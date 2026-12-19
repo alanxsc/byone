@@ -117,6 +117,10 @@
       return 'papel'; // V07: #grupo pasó a fondo papel
     }
 
+    if (document.body.dataset.pagina === 'catalogo') {
+      return $$('[data-fondo="negro"]').some(h => contiene(h.getBoundingClientRect(), x, y)) ? 'negro' : 'papel';
+    }
+
     return $$('#inicio, .hoja:not([data-fondo="negro"]), #pie')
       .some(h => contiene(h.getBoundingClientRect(), x, y)) ? 'papel' : 'negro';
   };
@@ -126,17 +130,35 @@
   };
 
   function pintarContraste() {
-    const modoCab = fondoElemento(cab);
-    cab.classList.toggle('cab--papel', modoCab === 'papel');
-    cab.classList.toggle('cab--foto', modoCab === 'foto');
-    $$('li', indice).forEach(li => {
-      const modo = fondoElemento(li);
-      li.classList.toggle('papel', modo === 'papel');
-      li.classList.toggle('foto', modo === 'foto');
+    if (cab) {
+      const modoCab = fondoElemento(cab);
+      cab.classList.toggle('cab--papel', modoCab === 'papel');
+      cab.classList.toggle('cab--foto', modoCab === 'foto');
+    }
+    if (indice) {
+      const modoIndice = fondoElemento(indice);
+      indice.classList.toggle('papel', modoIndice === 'papel');
+      indice.classList.toggle('foto', modoIndice === 'foto');
+      $$('li', indice).forEach(li => {
+        li.classList.toggle('papel', modoIndice === 'papel');
+        li.classList.toggle('foto', modoIndice === 'foto');
+      });
+    }
+    if (pausaFija) {
+      const modoPausa = fondoElemento(pausaFija);
+      pausaFija.classList.toggle('pausa-fija--papel', modoPausa === 'papel');
+      pausaFija.classList.toggle('pausa-fija--foto', modoPausa === 'foto');
+    }
+  }
+
+  function actualizarZona(vh) {
+    const centro = vh / 2;
+    let activa = '';
+    $$('[data-zona]').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top <= centro && r.bottom >= centro) activa = el.dataset.zona;
     });
-    const modoPausa = fondoElemento(pausaFija);
-    pausaFija.classList.toggle('pausa-fija--papel', modoPausa === 'papel');
-    pausaFija.classList.toggle('pausa-fija--foto', modoPausa === 'foto');
+    $$('[data-sec]').forEach(a => a.setAttribute('aria-current', String(a.dataset.sec === activa)));
   }
 
   function cuadro() {
@@ -144,7 +166,11 @@
     const vh = innerHeight;
     const quieto = pausado();
     const lista = $$('[data-acto]').map(el => ({ el, key: el.dataset.acto, r: el.getBoundingClientRect(), cierre: el.classList.contains('tramo--cierre') }));
-    if (!lista.length) return;
+    if (!lista.length) {
+      pintarContraste();
+      actualizarZona(vh);
+      return;
+    }
 
     // Foto actual: el último tramo cuyo borde de arriba ya pasó el 90 % de la pantalla
     let i = 0;
@@ -184,10 +210,7 @@
     $$('.pie-foto').forEach(el => { el.classList.toggle('visible', !sobreHoja && !el.hidden && el.closest('[data-acto]') === (t >= .5 ? cur.el : prev?.el)); });
 
     // Sección activa en el índice
-    const centro = vh / 2;
-    let activa = '';
-    $$('[data-zona]').forEach(el => { const r = el.getBoundingClientRect(); if (r.top <= centro && r.bottom >= centro) activa = el.dataset.zona; });
-    $$('[data-sec]').forEach(a => a.setAttribute('aria-current', String(a.dataset.sec === activa)));
+    actualizarZona(vh);
   }
 
   /* ---------- Pausar movimiento ---------- */

@@ -60,18 +60,18 @@
   <div class="fondo__sombra"></div>
 </div>
 
-<header class="cab" id="cab">
+<header class="cab cab--papel" id="cab">
   <nav class="cab__izq" aria-label="Secciones">
-    <a href="index.html#inicio">Inicio</a>
-    <a href="#drop">Drop</a>
+    <a href="#inicio" data-ir="inicio">Inicio</a>
+    <a href="#drop" data-ir="drop">Drop</a>
   </nav>
-  <a class="cab__logo" href="index.html#inicio" aria-label="Savage Bolivia, ir al inicio">
+  <a class="cab__logo" href="#inicio" data-ir="inicio" aria-label="Savage Bolivia, ir al inicio">
     <img class="logo-claro" src="img/logo-savage-blanco.svg" alt="" width="470" height="139">
     <img class="logo-oscuro" src="img/logo-savage-negro.svg" alt="" width="470" height="139">
   </a>
   <div class="cab__der">
     <a class="cab__enlace" href="catalogo.html">Catálogo</a>
-    <a class="cab__enlace" href="#pedidos">Pedidos</a>
+    <a class="cab__enlace" href="#pedidos" data-ir="pedidos">Pedidos</a>
     <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Menú</button>
     <button class="cab__bolsa" id="bagBtn" data-action="bag">Bolsa<span class="cab__n" data-count hidden>0</span></button>
   </div>
@@ -80,10 +80,11 @@
 <!-- Índice lateral (escritorio, después de la portada) -->
 <nav class="indice" id="indice" aria-label="Índice">
   <ol>
-    <li><a href="index.html#inicio"><span>Inicio</span><i></i><b>01</b></a></li>
-    <li><a href="#drop" data-sec="drop"><span>Drop</span><i></i><b>02</b></a></li>
-    <li><a href="catalogo.html"><span>Catálogo</span><i></i><b>03</b></a></li>
-    <li><a href="#pedidos" data-sec="pedidos"><span>Pedidos</span><i></i><b>04</b></a></li>
+    <li><a href="#drop" data-sec="drop" data-ir="drop"><span>Drop</span><i></i><b>01</b></a></li>
+    <li><a href="#manifiesto" data-sec="manifiesto" data-ir="manifiesto"><span>Manifiesto</span><i></i><b>02</b></a></li>
+    <li><a href="#categorias" data-sec="catalogo" data-ir="categorias"><span>Catálogo</span><i></i><b>03</b></a></li>
+    <li><a href="#grupo" data-sec="grupo" data-ir="grupo"><span>Grupo</span><i></i><b>04</b></a></li>
+    <li><a href="#pedidos" data-sec="pedidos" data-ir="pedidos"><span>Pedidos</span><i></i><b>05</b></a></li>
   </ol>
 </nav>
 <button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
@@ -129,7 +130,7 @@
     <i class="rasgado rasgado--abajo"></i>
   </section>
 
-  <section class="hoja manifiesto" id="manifiesto" data-tramo="E5" aria-label="Savage">
+  <section class="hoja manifiesto" id="manifiesto" data-zona="manifiesto" data-tramo="E5" aria-label="Savage">
     <div class="sf" aria-hidden="true">
       <i class="sf__s sf__s--3" data-prof="-.35"></i>
       <i class="sf__s sf__s--4" data-prof=".25"></i>
@@ -170,7 +171,7 @@
     </div>
   </section>
 
-  <section class="tramo" data-acto="tienda" data-zona="tienda" aria-label="Catálogo">
+  <section class="tramo" data-acto="tienda" data-zona="catalogo" aria-label="Catálogo">
     <div class="tramo__fijo">
       <div class="tramo__titulo"><span class="sello">03</span><p class="palabra display--grueso">Catálogo</p></div>
       <p class="pie-foto" data-pie="tienda" hidden></p>
@@ -178,7 +179,7 @@
   </section>
 
   <!-- E6 · Categorías: 4 tarjetas que llevan al catálogo filtrado (V04) -->
-  <section class="categorias" id="categorias" data-tramo="E6" aria-labelledby="categoriasTitulo">
+  <section class="categorias" id="categorias" data-zona="catalogo" data-tramo="E6" aria-labelledby="categoriasTitulo">
     <div class="sf" aria-hidden="true">
       <i class="sf__s sf__s--1" data-prof=".3"></i>
       <i class="sf__s sf__s--2" data-prof="-.4"></i>
@@ -209,7 +210,7 @@
     <a class="boton boton--papel categorias__boton" href="catalogo.html">Ver todo el catálogo<span aria-hidden="true">→</span></a>
   </section>
 
-  <section class="grupo-cta" id="grupo" data-tramo="E7" aria-label="Grupo de WhatsApp">
+  <section class="grupo-cta" id="grupo" data-zona="grupo" data-tramo="E7" aria-label="Grupo de WhatsApp">
     <div class="sf" aria-hidden="true">
       <i class="sf__s sf__s--4" data-prof=".4"></i>
       <i class="sf__s sf__s--3" data-prof="-.3"></i>
@@ -236,7 +237,7 @@
       <i class="sf__s sf__s--2" data-prof="-.35"></i>
     </div>
     <div class="hoja__in">
-      <p class="folio"><b>04</b>Pedidos</p>
+      <p class="folio"><b>05</b>Pedidos</p>
       <h2 class="hoja__titulo display--grueso" id="pedidosTitulo">Pide por WhatsApp</h2>
       <ol class="pasos">
         <li><b>01</b>Elige tus prendas y tu talla.</li>
@@ -250,7 +251,7 @@
   <section class="tramo tramo--cierre" id="cierre" data-acto="portada" aria-label="Grupo de WhatsApp">
     <div class="cierre">
       <p class="cierre__linea display--grueso">Lo nuevo llega primero al grupo.</p>
-      <a class="boton boton--papel" data-group href="#" target="_blank" rel="noopener">Unirme al grupo<span aria-hidden="true">→</span></a>
+      <a class="boton boton--papel" data-group href="https://wa.me/" target="_blank" rel="noopener">Unirme al grupo<span aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
@@ -266,13 +267,13 @@
   </div>
   <div class="pie__cols">
     <nav aria-label="Secciones">
-      <a href="index.html#inicio">Inicio</a>
-      <a href="#drop">Drop</a>
+      <a href="#inicio" data-ir="inicio">Inicio</a>
+      <a href="#drop" data-ir="drop">Drop</a>
       <a href="catalogo.html">Catálogo</a>
-      <a href="#pedidos">Pedidos</a>
+      <a href="#pedidos" data-ir="pedidos">Pedidos</a>
     </nav>
     <div class="pie__col">
-      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-ig href="https://www.instagram.com/savagebolivia/" target="_blank" rel="noopener" hidden>Instagram</a>
       <a data-wa href="https://wa.me/59175057728" target="_blank" rel="noopener">WhatsApp</a>
     </div>
     <div class="pie__col">
@@ -306,14 +307,14 @@
   <div class="capa__panel">
     <div class="capa__cab"><img src="img/logo-savage-negro.svg" alt="Savage" width="470" height="139" loading="lazy" decoding="async"><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
     <ol class="menu">
-      <li><a href="index.html#inicio">Inicio<b>01</b></a></li>
-      <li><a href="#drop" data-sec="drop">Drop<b>02</b></a></li>
+      <li><a href="#inicio" data-ir="inicio">Inicio<b>01</b></a></li>
+      <li><a href="#drop" data-sec="drop" data-ir="drop">Drop<b>02</b></a></li>
       <li><a href="catalogo.html">Catálogo<b>03</b></a></li>
-      <li><a href="#pedidos" data-sec="pedidos">Pedidos<b>04</b></a></li>
+      <li><a href="#pedidos" data-sec="pedidos" data-ir="pedidos">Pedidos<b>04</b></a></li>
     </ol>
     <div class="menu__pie">
-      <a data-group href="#" target="_blank" rel="noopener">Grupo de WhatsApp</a>
-      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-group href="https://wa.me/" target="_blank" rel="noopener">Grupo de WhatsApp</a>
+      <a data-ig href="https://www.instagram.com/savagebolivia/" target="_blank" rel="noopener" hidden>Instagram</a>
       <button data-pausa>Pausar movimiento</button>
     </div>
   </div>
