@@ -99,10 +99,50 @@
         <h1 id="catalogoTitulo" class="catalogo__titulo">Catálogo</h1>
       </div>
       <p class="catalogo__sub"></p>
-      <div id="catalogoTienda"></div>
+      <div id="catalogoTienda">
+        <div class="buscador"><label class="oculto" for="buscar">Buscar prendas</label><input class="input buscador__input" id="buscar" type="search" placeholder="Buscar: chaqueta, Nike, negro…" autocomplete="off" enterkeyhint="search"></div>
+        <div class="filtros-fijos">
+          <p class="filtros__titulo" id="catTitulo">Categoría</p>
+          <div class="filtros" id="chips" role="group" aria-labelledby="catTitulo"></div>
+          <p class="filtros__titulo" id="tallaTitulo">Talla</p>
+          <div class="filtros filtros--talla" id="tallas" role="group" aria-labelledby="tallaTitulo"></div>
+        </div>
+        <div class="grilla" id="grid" aria-live="polite"></div>
+      </div>
     </div>
   </section>
-  <section class="hoja" id="pedidos" aria-label="Pedidos"></section>
+  <section class="hoja hoja--sigue" id="pedidos" data-zona="pedidos" data-tramo="E8" aria-labelledby="pedidosTitulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--5" data-prof=".3"></i>
+      <i class="sf__s sf__s--2" data-prof="-.35"></i>
+    </div>
+    <div class="hoja__in">
+      <p class="folio"><b>04</b>Pedidos</p>
+      <h2 class="hoja__titulo" id="pedidosTitulo">Así se pide</h2>
+      <ol class="pasos">
+        <li><b>01</b>Elige tus prendas y tu talla.</li>
+        <li><b>02</b>Manda tu bolsa por WhatsApp.</li>
+        <li><b>03</b>Coordinamos el pago y la entrega.</li>
+      </ol>
+      <div class="listas">
+        <div class="lista">
+          <h3>Entrega</h3>
+          <ul><li>Delivery en Santa Cruz</li><li>Envío a otro departamento, por encomienda</li></ul>
+        </div>
+        <div class="lista">
+          <h3>Pago</h3>
+          <ul><li>QR o transferencia</li><li>Efectivo al recibir, en Santa Cruz</li></ul>
+        </div>
+      </div>
+      <div class="preguntas">
+        <details><summary>¿Cómo sé si me queda?</summary><p>Cada prenda tiene sus medidas en la ficha. Si tienes dudas, pregúntanos por WhatsApp.</p></details>
+        <details><summary>¿Hacen cambios?</summary><p>Escríbenos por WhatsApp antes de comprar y te contamos.</p></details>
+        <details><summary>¿Cuánto cuesta el envío?</summary><p>Depende de tu zona o ciudad. Lo coordinamos por WhatsApp.</p></details>
+        <details><summary>¿Las prendas se repiten?</summary><p>Casi nunca. La mayoría son piezas únicas.</p></details>
+      </div>
+    </div>
+    <i class="rasgado rasgado--abajo"></i>
+  </section>
 </main>
 
 <footer class="pie" id="pie" data-tramo="E9">

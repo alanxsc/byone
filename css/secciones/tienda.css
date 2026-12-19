@@ -384,6 +384,47 @@ body[data-pagina="catalogo"] .hoja__in {
   container-type: inline-size;
 }
 
+/* V04: el catálogo es una hoja clara incluso cuando escena.js no encuentra
+   tramos [data-acto] y no puede calcular el contraste de la cabecera. */
+body[data-pagina="catalogo"] .cab {
+  color: var(--tinta);
+  background: var(--papel) var(--papel-tex) 0 0 / 900px;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+}
+
+body[data-pagina="catalogo"] .cab::after {
+  opacity: 0;
+}
+
+body[data-pagina="catalogo"] .cab .logo-claro {
+  display: none;
+}
+
+body[data-pagina="catalogo"] .cab .logo-oscuro {
+  display: block;
+}
+
+body[data-pagina="catalogo"] .cab .cab__bolsa {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+/* En el catálogo no hay índice animado: la pausa queda fija abajo, con fondo
+   propio, en vez de heredar la posición de la portada sobre los filtros. */
+body[data-pagina="catalogo"] #pausaFija {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  padding: 8px 10px;
+  background: var(--papel) var(--papel-tex) 0 0 / 900px;
+  color: var(--tinta);
+  border: 1px solid var(--linea);
+  text-shadow: none;
+}
+
+body[data-pagina="catalogo"] #pausaFija::before {
+  display: none;
+}
+
 /* Contenedor del título: hace el corte por abajo con overflow: clip y deja
    la línea inferior que ancla el corte. El tamaño de la palabra va en el
    contenedor para que el padding superior (en em) escale con ella y proteja
@@ -472,6 +513,16 @@ section.tramo[data-acto="tienda"] {
   overflow-x: clip;
 }
 
+/* Velo sobre la foto del tramo CATÁLOGO: queda bajo las letras blancas. */
+section.tramo[data-acto="tienda"] .tramo__fijo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0,0,0,.48);
+  pointer-events: none;
+}
+
 /* La palabra del tramo, en el estilo display del rediseño: mayúsculas
    condensadas y gigante, en una sola línea para que crucen completa. */
 section.tramo[data-acto="tienda"] .palabra {
@@ -554,4 +605,137 @@ section.tramo[data-acto="tienda"] .sello {
   :is(#tienda, #catalogo) .prenda > :not(.prenda__foto) {
     padding-inline: 8px;
   }
+}
+
+/* ==========================================================================
+   V04 · E6 · Categorías (#categorias, en el inicio)
+   Sobre negro, como #grupo: 4 tarjetas en fila en escritorio y fila
+   deslizable con scroll-snap en móvil. Solo fotos; la cantidad la pinta
+   V05 en [data-cat-n].
+   ========================================================================== */
+
+#categorias {
+  position: relative;
+  z-index: 2;
+  background-color: var(--noche);
+  /* W17b: textura de luz en mosaico sobre el negro */
+  background-image: url('../../img/sigilos/fondo/textura-luz.svg');
+  background-size: 900px;
+  color: var(--blanco);
+  padding: clamp(56px, 8svh, 96px) var(--margen) clamp(64px, 10svh, 120px);
+}
+
+#categorias .categorias__fila {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cat__foto {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--negro-elevado);
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+.cat__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cat__nombre {
+  margin-top: 12px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(26px, 2.6vw, 44px);
+  line-height: .95;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: var(--blanco);
+}
+
+/* La cantidad la pone V05; vacía no deja hueco */
+.cat__n:empty {
+  display: none;
+}
+
+.cat__n {
+  margin-top: 4px;
+  font: 400 12px var(--f-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sobre-negro-2);
+}
+
+/* Hover: zoom leve de la foto */
+@media (hover: hover) and (pointer: fine) {
+  .cat__foto img {
+    transition: transform .5s var(--curva);
+  }
+
+  .cat:hover .cat__foto img {
+    transform: scale(1.04);
+  }
+}
+
+/* Móvil: la fila de tarjetas se desliza con scroll-snap, a sangre */
+@media (max-width: 860px) {
+  #categorias .categorias__fila {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--margen));
+    padding-block: 0 4px;
+    padding-inline: 20px;
+  }
+
+  #categorias .categorias__fila::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat {
+    flex: 0 0 70%;
+    scroll-snap-align: start;
+  }
+}
+
+/* Botón en cápsula hacia el catálogo completo */
+#categorias .categorias__boton {
+  width: min(340px, 100%);
+  margin: clamp(32px, 6svh, 56px) auto 0;
+  border-radius: 999px;
+  justify-content: center;
+}
+
+/* Movimiento reducido o pausado: sin zoom */
+@media (prefers-reduced-motion: reduce) {
+  .cat__foto img {
+    transition: none;
+  }
+
+  .cat:hover .cat__foto img {
+    transform: none;
+  }
+}
+
+html.pausa .cat__foto img {
+  transition: none;
+}
+
+html.pausa .cat:hover .cat__foto img {
+  transform: none;
 }
