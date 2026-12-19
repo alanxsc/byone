@@ -6,7 +6,7 @@
 #manifiesto {
   background: var(--papel);
   color: var(--tinta);
-  padding: 18vh 6vw;
+  padding: clamp(112px, 16vh, 180px) clamp(20px, 6vw, 96px);
   overflow-x: clip;
 }
 
@@ -15,21 +15,35 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.14em;
+  gap: 0.16em;
 }
 
 #manifiesto .m-linea {
   font-family: var(--f-display);
-  font-weight: 300;
-  font-size: clamp(34px, 7vw, 100px);
-  line-height: 1.1;
+  font-weight: 500;
+  font-size: clamp(32px, 6.2vw, 92px);
+  line-height: 1.08;
   text-transform: uppercase;
   letter-spacing: -.01em;
   color: var(--tinta);
 }
 
+#manifiesto .m-linea--sangria {
+  padding-left: clamp(24px, 12vw, 180px);
+}
+
+#manifiesto .m-linea--sangria-2 {
+  padding-left: clamp(16px, 13vw, 190px);
+}
+
 #manifiesto .m-linea--der {
   text-align: right;
+}
+
+#manifiesto .m-linea--cierre {
+  font-size: clamp(24px, 4.4vw, 66px);
+  letter-spacing: .01em;
+  margin-top: 0.12em;
 }
 
 #manifiesto .m-palabra {
@@ -65,26 +79,18 @@
   object-position: 50% 80%;
 }
 
-#manifiesto .m-mono {
-  display: inline-block;
-  font-family: var(--f-mono);
-  font-weight: 400;
-  font-size: clamp(12px, 1.1vw, 15px);
-  letter-spacing: .12em;
-  line-height: 1.4;
-  color: var(--apagado);
-  vertical-align: middle;
-  margin-left: .4em;
-}
-
-#manifiesto .m-mono .m-palabra {
-  color: inherit;
-}
-
 @media (prefers-reduced-motion: reduce) {
+  #manifiesto .m-palabra {
+    color: var(--tinta) !important;
+  }
+
   #manifiesto .m-foto img {
     transition: none;
   }
+}
+
+html.pausa #manifiesto .m-palabra {
+  color: var(--tinta) !important;
 }
 
 html.pausa #manifiesto .m-foto img {
@@ -92,23 +98,35 @@ html.pausa #manifiesto .m-foto img {
 }
 
 @media (max-width: 640px) {
+  #manifiesto {
+    padding: clamp(84px, 12vh, 120px) var(--margen);
+  }
+
   #manifiesto .m-bloque {
     gap: 0.22em;
   }
 
   #manifiesto .m-linea {
-    font-size: clamp(26px, 8.2vw, 44px);
+    font-size: clamp(28px, 8.4vw, 44px);
     text-align: left;
+    padding-left: 0;
   }
 
-  #manifiesto .m-mono {
-    display: block;
-    margin-left: 0;
-    margin-top: 0.6em;
+  #manifiesto .m-linea--sangria {
+    padding-left: 8vw;
   }
 
-  #manifiesto .m-mono .m-sep {
-    display: none;
+  #manifiesto .m-linea--sangria-2 {
+    padding-left: 4vw;
+  }
+
+  #manifiesto .m-linea--der {
+    text-align: right;
+  }
+
+  #manifiesto .m-linea--cierre {
+    font-size: clamp(20px, 6vw, 32px);
+    text-align: right;
   }
 }
 
@@ -519,21 +537,41 @@ section.tramo[data-acto="tienda"] .tramo__fijo::before {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(0,0,0,.48);
+  background: rgba(8, 8, 8, .54);
   pointer-events: none;
 }
 
-/* La palabra del tramo, en el estilo display del rediseño: mayúsculas
-   condensadas y gigante, en una sola línea para que crucen completa. */
+/* La palabra gigante cruza a ancho completo sin sangría lateral */
+section.tramo[data-acto="tienda"] .tramo__titulo {
+  padding-left: 0;
+  align-items: center;
+  width: 100%;
+}
+
+/* La palabra del tramo, en el estilo grueso v2 (.display--grueso): Oswald 700,
+   gigante y en una sola línea para cruzar horizontalmente con el scroll. */
 section.tramo[data-acto="tienda"] .palabra {
   font-family: var(--f-display);
-  font-weight: 300;
+  font-weight: 700;
   text-transform: uppercase;
-  font-size: clamp(140px, 24vw, 360px);
-  line-height: .88;
-  letter-spacing: -.02em;
+  font-size: clamp(160px, 26vw, 420px);
+  line-height: .86;
+  letter-spacing: -.015em;
+  color: var(--blanco);
   white-space: nowrap;
   will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section.tramo[data-acto="tienda"] .palabra {
+    font-size: min(clamp(160px, 26vw, 420px), 21vw);
+    transform: none !important;
+  }
+}
+
+html.pausa section.tramo[data-acto="tienda"] .palabra {
+  font-size: min(clamp(160px, 26vw, 420px), 21vw);
+  transform: none !important;
 }
 
 /* El rótulo 03 se ancla en la esquina superior del panel sticky (su ancestor
@@ -595,7 +633,7 @@ section.tramo[data-acto="tienda"] .sello {
 
 @media (max-width: 640px) {
   section.tramo[data-acto="tienda"] .palabra {
-    font-size: clamp(48px, 16vw, 76px);
+    font-size: clamp(88px, 24vw, 160px);
   }
 
   section.tramo[data-acto="tienda"] .tramo__titulo {

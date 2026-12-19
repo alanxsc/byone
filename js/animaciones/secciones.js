@@ -1,26 +1,22 @@
 'use strict';
 /* ==========================================================================
-   Tramo secciones (W15):
-   - E5 #manifiesto: cada línea sube y aparece al entrar; las fotos en línea
-     se revelan de ancho 0 con clip-path, con un pequeño retraso tras su línea.
-   - E6 tramo tienda: la palabra «Tienda» gigante cruza la pantalla en
-     horizontal con el scroll.
-   - E7 #grupo: la foto chica del centro crece hasta llenar la pantalla y
-     empuja las palabras «Únete» / «al grupo» hacia los lados; al final
-     aparecen la bajada y el botón. En móvil, sin pin: solo aparece la foto
-     y el cierre al entrar.
+   Tramo secciones (V07):
+   - E5 #manifiesto: revelado palabra por palabra con el scroll (scrub), de
+     tinta al 25 % a tinta completa, junto con las fotos chicas en línea.
+   - E6 tramo tienda: la palabra «CATÁLOGO» gigante en .display--grueso cruza
+     en horizontal con el scroll.
+   - E7 #grupo: sobre papel, la foto chica del centro crece hasta llenar la
+     pantalla y empuja las palabras «Únete» / «al grupo» hacia los lados; al
+     final se oscurece el velo de la foto y aparecen la bajada y el botón.
+     En móvil, sin pin: aparecen la foto y el cierre al entrar.
+   - E8 #pedidos (inicio): la foto de fondo pasa de nítida a desenfocada
+     (blur(14px), solo en este tramo) con el scroll.
 
    Todo cuelga del núcleo de W07 (SavageMov.registrar): el contexto de GSAP
-   del núcleo revierte los ScrollTrigger, los pin-spacer y los estilos
-   inline al pausar, con movimiento reducido o al cambiar de breakpoint.
-   Sin JS, sin GSAP o con movimiento reducido el contenido se ve completo
-   y en su lugar: los estados ocultos los pone GSAP al montar, nunca el CSS.
-
-   Orden de los triggers (W16): se crean en el orden de la página (E5, E6, E7)
-   y el carrusel del Drop (W09, arriba de todo esto) tiene refreshPriority:
-   100, así en cada refresh su pin-spacer se mide primero y E5–E7 miden
-   después con el layout ya definitivo, incluso cuando el catálogo vuelve a
-   registrar el Drop. No hace falta recalcular start/end a mano.
+   revierte los ScrollTrigger, los pin-spacer y los estilos inline al pausar,
+   con movimiento reducido o al cambiar de breakpoint. Sin JS, sin GSAP o con
+   movimiento reducido todo queda legible y en su lugar: palabras en tinta,
+   sin desenfoque y con la foto de fondo atenuada.
    ========================================================================== */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -29,13 +25,14 @@
   const manifiesto = $('#manifiesto');
   const tramoTienda = $('section.tramo[data-acto="tienda"]');
   const grupo = $('#grupo');
+  const pedidos = $('#pedidos');
+  const fotoPedidos = pedidos && $('.pedidos-wa__foto', pedidos);
 
-  if (!window.SavageMov || (!manifiesto && !tramoTienda && !grupo)) return;
+  if (!window.SavageMov || (!manifiesto && !tramoTienda && !grupo && !fotoPedidos)) return;
 
   /* Factor de escala E7: la foto debe cubrir el viewport completamente.
      Se mide en coordenadas relativas a #grupo (invariantes al scroll y al
-     pin) y el centro no se mueve porque el scale usa el origen central.
-     Con la foto centrada devuelve max(innerWidth/ancho, innerHeight/alto). */
+     pin) y el centro no se mueve porque el scale usa el origen central. */
   function factorCobertura(foto) {
     const fr = foto.getBoundingClientRect();
     const sr = grupo.getBoundingClientRect();
@@ -51,40 +48,49 @@
 
   const definicion = {
     montar() {
-      /* ---------- E5 · Manifiesto ---------- */
+      /* ---------- E5 · Manifiesto: revelado palabra por palabra ---------- */
       if (manifiesto) {
-        $$('.m-linea', manifiesto).forEach((linea) => {
-          gsap.fromTo(linea,
-            { y: 40, opacity: 0 },
-            {
-              y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
-              scrollTrigger: { trigger: linea, start: 'top 85%', once: true },
-            });
+        const bloque = $('.m-bloque', manifiesto) || manifiesto;
+        const piezas = $$('.m-palabra, .m-foto', manifiesto);
+        if (piezas.length) {
+          const tlManifiesto = gsap.timeline({
+            scrollTrigger: {
+              trigger: bloque,
+              start: SavageMov.esMovil() ? 'top 78%' : 'top 64%',
+              end: SavageMov.esMovil() ? 'bottom 52%' : 'bottom 62%',
+              scrub: 0.4,
+            },
+          });
 
-          const foto = $('.m-foto', linea);
-          if (foto) {
-            gsap.fromTo(foto,
-              { clipPath: 'inset(0 50% 0 50%)' },
-              {
-                clipPath: 'inset(0 0% 0 0%)', duration: 1, ease: 'power3.out', delay: 0.15,
-                scrollTrigger: { trigger: linea, start: 'top 85%', once: true },
-              });
-          }
-        });
+          piezas.forEach((el, i) => {
+            const t = i * 0.14;
+            if (el.classList.contains('m-foto')) {
+              tlManifiesto.fromTo(el,
+                { opacity: 0.35, clipPath: 'inset(0 28% 0 28%)' },
+                { opacity: 1, clipPath: 'inset(0 0% 0 0%)', duration: 0.4, ease: 'power2.out' },
+                t);
+            } else {
+              tlManifiesto.fromTo(el,
+                { color: 'rgba(20, 19, 18, 0.25)' },
+                { color: '#141312', duration: 0.35, ease: 'none' },
+                t);
+            }
+          });
+        }
       }
 
-      /* ---------- E6 · Tienda: la palabra cruza en horizontal ---------- */
+      /* ---------- E6 · Palabra «Catálogo» cruzando en horizontal ---------- */
       const palabraTienda = tramoTienda && $('p.palabra', tramoTienda);
       if (tramoTienda && palabraTienda) {
         gsap.fromTo(palabraTienda,
-          { xPercent: 20 },
+          { xPercent: 24 },
           {
-            xPercent: -60, ease: 'none',
+            xPercent: -34, ease: 'none',
             scrollTrigger: {
               trigger: tramoTienda,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1,
+              scrub: 0.6,
             },
           });
       }
@@ -92,65 +98,93 @@
       /* ---------- E7 · Grupo ---------- */
       if (grupo) {
         const foto = $('.grupo__foto', grupo);
+        const fotoVelo = $('.grupo__foto-velo', grupo);
         const pals = $$('.grupo__pal', grupo);
-        const cierre = $$('.grupo__bajada, .grupo__boton', grupo);
+        const bajada = $('.grupo__bajada', grupo);
+        const boton = $('.grupo__boton', grupo);
+        const cierre = [bajada, boton].filter(Boolean);
 
         if (SavageMov.esMovil()) {
           // Móvil: sin pin. La foto aparece creciendo y el cierre al entrar.
           if (foto) {
             gsap.fromTo(foto,
-              { scale: 0.8 },
+              { scale: 0.86 },
               {
-                scale: 1, duration: 0.9, ease: 'power2.out',
+                scale: 1, duration: 0.8, ease: 'power2.out',
                 scrollTrigger: { trigger: grupo, start: 'top 85%', once: true },
               });
           }
           if (cierre.length) {
             gsap.fromTo(cierre,
-              { y: 30, opacity: 0 },
+              { y: 24, opacity: 0 },
               {
                 y: 0, opacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.1,
                 scrollTrigger: { trigger: grupo, start: 'top 80%', once: true },
               });
           }
         } else if (foto && pals.length === 2 && cierre.length) {
-          // Escritorio: pin + scrub. La foto cubre la pantalla, las palabras
-          // se van a los lados y se apagan, y entonces suben bajada y botón
-          // (encima de la foto, con position/z-index desde tienda.css).
-          gsap.timeline({
+          // Escritorio: pin + scrub. Sobre papel, la foto crece hasta cubrir la
+          // pantalla y empuja las palabras grises; luego oscurece su velo y
+          // sube el cierre en alto contraste (blanco + cápsula clara).
+          if (bajada) {
+            gsap.set(bajada, { color: '#f4f2ef', textShadow: '0 1px 12px rgba(0, 0, 0, .75)' });
+          }
+          if (boton) {
+            gsap.set(boton, { backgroundColor: '#f4f2ef', color: '#141312' });
+          }
+
+          const tlGrupo = gsap.timeline({
             scrollTrigger: {
               trigger: grupo,
               start: 'top top',
               end: '+=120%',
               pin: true,
-              scrub: 1,
+              scrub: 0.8,
               invalidateOnRefresh: true,
             },
           })
-            .fromTo(foto, { scale: 1 }, { scale: () => factorCobertura(foto), ease: 'none', duration: 0.8 }, 0)
-            .fromTo(pals[0], { xPercent: 0 }, { xPercent: -120, ease: 'none', duration: 0.8 }, 0)
-            .fromTo(pals[1], { xPercent: 0 }, { xPercent: 120, ease: 'none', duration: 0.8 }, 0)
-            .to(pals, { opacity: 0, duration: 0.2, ease: 'none' }, 0.6)
-            // Al subir el cierre, la foto se atenúa a 0.4 sobre el fondo
-            // --noche de #grupo: la bajada en blanco con sombra (tienda.css)
-            // conserva contraste AA sobre las zonas claras de la foto.
-            .to(foto, { opacity: 0.4, duration: 0.3, ease: 'none' }, 0.75)
-            .fromTo(cierre,
-              { y: 40, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out', stagger: 0.05 }, 0.75);
+            .fromTo(foto, { scale: 1 }, { scale: () => factorCobertura(foto), ease: 'none', duration: 0.78 }, 0)
+            .fromTo(pals[0], { xPercent: 0 }, { xPercent: -120, ease: 'none', duration: 0.74 }, 0)
+            .fromTo(pals[1], { xPercent: 0 }, { xPercent: 120, ease: 'none', duration: 0.74 }, 0)
+            .to(pals, { opacity: 0, duration: 0.22, ease: 'none' }, 0.5);
+
+          if (fotoVelo) {
+            tlGrupo.fromTo(fotoVelo, { opacity: 0 }, { opacity: 1, duration: 0.26, ease: 'none' }, 0.68);
+          }
+
+          tlGrupo.fromTo(cierre,
+            { y: 36, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out', stagger: 0.05 }, 0.74);
         }
+      }
+
+      /* ---------- E8 · Pedidos (inicio): desenfoque de la foto de fondo ---------- */
+      if (pedidos && fotoPedidos) {
+        gsap.fromTo(fotoPedidos,
+          { filter: 'blur(0px)', opacity: 0.72 },
+          {
+            filter: 'blur(14px)',
+            opacity: 0.58,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: pedidos,
+              start: 'top 95%',
+              end: 'top 25%',
+              scrub: 0.5,
+            },
+          });
       }
     },
 
     desmontar() {
-      // El ctx.revert() del núcleo ya revierte todo; esto es una red de
-      // seguridad para que no queden estilos inline ni pin-spacer. Solo
-      // sobre los elementos de esta escena.
+      // El ctx.revert() del núcleo ya revierte todo; red de seguridad para no
+      // dejar estilos inline en los elementos de esta escena.
       const propios = [];
-      if (manifiesto) propios.push(...$$('.m-linea, .m-foto', manifiesto));
+      if (manifiesto) propios.push(...$$('.m-linea, .m-palabra, .m-foto', manifiesto));
       const palabraTienda = tramoTienda && $('p.palabra', tramoTienda);
       if (palabraTienda) propios.push(palabraTienda);
-      if (grupo) propios.push(...$$('.grupo__foto, .grupo__pal, .grupo__bajada, .grupo__boton', grupo));
+      if (grupo) propios.push(...$$('.grupo__foto, .grupo__foto-velo, .grupo__pal, .grupo__bajada, .grupo__boton', grupo));
+      if (fotoPedidos) propios.push(fotoPedidos);
       if (propios.length) gsap.set(propios, { clearProps: 'all' });
     },
   };
@@ -162,7 +196,7 @@
   /* Registrar en window load: la creación inicial ocurre con el layout ya
      asentado. Si el catálogo llega después y el Drop se vuelve a registrar,
      su trigger tiene refreshPriority: 100 (escaparate.js), así el refresh
-     deja E5–E7 medidos sobre el pin-spacer nuevo sin parches aquí. */
+     deja E5–E8 medidos sobre el pin-spacer nuevo sin parches aquí. */
   if (document.readyState === 'complete') {
     registrarEscena();
   } else {

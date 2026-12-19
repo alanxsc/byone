@@ -62,6 +62,14 @@
   letter-spacing: -.01em;
 }
 
+.display--grueso {
+  font-family: var(--f-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: .86;
+  letter-spacing: -.015em;
+}
+
 .cromo-texto {
   background: var(--cromo);
   -webkit-background-clip: text;
@@ -87,10 +95,8 @@
 .tramo :focus-visible,
 [data-tramo="E4"]:focus-visible,
 [data-tramo="E4"] :focus-visible,
-[data-tramo="E7"]:focus-visible,
-[data-tramo="E7"] :focus-visible,
-[data-tramo="E8"]:focus-visible,
-[data-tramo="E8"] :focus-visible {
+body[data-pagina="inicio"] [data-tramo="E8"]:focus-visible,
+body[data-pagina="inicio"] [data-tramo="E8"] :focus-visible {
   outline-color: var(--blanco);
 }
 

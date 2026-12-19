@@ -2,15 +2,17 @@
 
 /* ==========================================================================
    E7 · Grupo de WhatsApp (#grupo)
+   Sobre papel, con palabras en gris medio grueso (.display--grueso) y la foto
+   al centro que crece hasta cubrir la pantalla al bajar.
    ========================================================================== */
 #grupo {
   position: relative;
   z-index: 2;
-  background-color: var(--noche);
-  /* W17b: textura de luz en mosaico sobre el negro */
-  background-image: url(../../img/sigilos/fondo/textura-luz.svg);
-  background-size: 900px;
-  color: var(--blanco);
+  isolation: isolate;
+  background-color: var(--papel);
+  background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), var(--papel-tex);
+  background-size: auto, 900px;
+  color: var(--tinta);
   min-height: 100svh;
   display: flex;
   align-items: center;
@@ -19,10 +21,16 @@
   overflow: hidden;
 }
 
+/* Sobre papel los sigilos de #grupo van en tinta tenue (vence a sigilos.css) */
+body[data-pagina="inicio"] #grupo .sf__s {
+  background-color: var(--tinta);
+  opacity: .07;
+}
+
 #grupo .grupo {
   width: 100%;
   max-width: 1360px;
-  padding-inline: clamp(24px, 4vw, 64px);
+  padding-inline: clamp(20px, 4vw, 64px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -33,32 +41,39 @@
 }
 
 #grupo .grupo__linea {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: clamp(16px, 2.5vw, 36px);
   font-family: var(--f-display);
-  font-size: clamp(48px, 11vw, 190px);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -.01em;
+  font-size: clamp(52px, 12vw, 136px);
+  font-weight: 700;
+  line-height: .86;
+  letter-spacing: -.015em;
   text-transform: uppercase;
-  color: var(--blanco);
+  color: var(--apagado);
 }
 
 #grupo .grupo__pal {
+  position: relative;
+  z-index: 1;
   white-space: nowrap;
+  color: var(--apagado);
 }
 
 #grupo .grupo__foto {
+  position: relative;
+  z-index: 2;
   display: block;
   flex: 0 0 auto;
-  width: clamp(120px, 16vw, 260px);
+  width: clamp(140px, 17vw, 280px);
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 0;
   background: var(--negro-elevado);
-  outline: 1px solid rgba(255, 255, 255, .18);
+  outline: 1px solid rgba(20, 19, 18, .12);
 }
 
 #grupo .grupo__foto img {
@@ -68,17 +83,33 @@
   object-fit: cover;
 }
 
-#grupo .grupo__bajada {
+/* Velo oscuro dentro de la foto: solo aparece al final de la expansión en
+   escritorio (lo anima secciones.js) para garantizar contraste AA del cierre. */
+#grupo .grupo__foto-velo {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 8, .56);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#grupo .grupo .grupo__bajada {
+  position: relative;
+  z-index: 3;
   font-family: var(--f-mono);
   font-size: 13px;
   line-height: 1.5;
   letter-spacing: .04em;
-  color: var(--sobre-negro-2);
+  color: var(--texto);
+  text-shadow: none;
 }
 
 #grupo .grupo__boton {
+  position: relative;
+  z-index: 3;
   min-height: 48px;
-  padding: 0 24px;
+  padding: 0 26px;
+  border-radius: 999px;
 }
 
 @media (min-width: 861px) {
@@ -87,7 +118,7 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: clamp(16px, 2.5vw, 36px);
-    font-size: clamp(48px, 8.8vw, 148px);
+    font-size: clamp(48px, 8vw, 136px);
     width: 100%;
   }
 
@@ -109,25 +140,32 @@
   }
 }
 
-/* #cierre repite el llamado del grupo de E7: va en el mismo mundo visual
-   (fondo oscuro de la foto fija y Oswald display, como .grupo__linea). */
+/* #cierre repite el llamado del grupo sobre la foto fija: tipografía gruesa y cápsula */
 #cierre .cierre__linea {
   font-family: var(--f-display);
-  font-weight: 300;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: -.01em;
-  line-height: .95;
+  letter-spacing: -.015em;
+  line-height: .86;
+}
+
+#cierre .boton {
+  border-radius: 999px;
+  padding: 0 26px;
 }
 
 /* ==========================================================================
-   E8 · Así se pide (#pedidos)
+   E8 · Pedidos (#pedidos)
+   En catalogo.html conserva la hoja de papel con listas y preguntas.
+   En index.html (body[data-pagina="inicio"]) usa la foto desenfocada de E7
+   de fondo con velo oscuro, título blanco grueso, 3 pasos y botón cápsula.
    ========================================================================== */
 #pedidos .hoja__titulo {
   font-family: var(--f-display);
   font-size: clamp(44px, 8vw, 120px);
-  font-weight: 300;
-  line-height: .95;
-  letter-spacing: -.01em;
+  font-weight: 700;
+  line-height: .86;
+  letter-spacing: -.015em;
   text-transform: uppercase;
   color: var(--tinta);
 }
@@ -140,8 +178,8 @@
 #pedidos .pasos b {
   font-family: var(--f-display);
   font-size: clamp(48px, 4.5vw, 64px);
-  font-weight: 300;
-  line-height: 1;
+  font-weight: 700;
+  line-height: .9;
   color: var(--tinta);
   margin-bottom: 12px;
 }
@@ -156,6 +194,119 @@
 
 #pedidos .preguntas summary {
   font-size: clamp(18px, 1.5vw, 20px);
+}
+
+/* E8 en el inicio: foto desenfocada de fondo + velo de contraste AA */
+body[data-pagina="inicio"] #pedidos {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  background-color: var(--noche);
+  background-image: none;
+  color: var(--blanco);
+  padding: clamp(96px, 14svh, 148px) var(--margen);
+  overflow: hidden;
+}
+
+body[data-pagina="inicio"] #pedidos .sf__s {
+  background-color: var(--blanco);
+  opacity: .08;
+}
+
+body[data-pagina="inicio"] #pedidos .pedidos-wa__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--noche);
+}
+
+/* Sin JS o con movimiento reducido/pausado: foto atenuada sin desenfoque */
+body[data-pagina="inicio"] #pedidos .pedidos-wa__foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.08);
+  opacity: .35;
+  filter: none;
+  will-change: filter, opacity;
+}
+
+body[data-pagina="inicio"] #pedidos .pedidos-wa__velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 8, 8, .56) 0%, rgba(8, 8, 8, .66) 50%, rgba(8, 8, 8, .76) 100%);
+}
+
+body[data-pagina="inicio"] #pedidos .hoja__in {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+body[data-pagina="inicio"] #pedidos .folio {
+  color: rgba(244, 242, 239, .82);
+}
+
+body[data-pagina="inicio"] #pedidos .folio b {
+  color: var(--blanco);
+}
+
+body[data-pagina="inicio"] #pedidos .folio::after {
+  border-bottom-color: rgba(244, 242, 239, .32);
+}
+
+body[data-pagina="inicio"] #pedidos .hoja__titulo {
+  font-size: clamp(48px, 9.5vw, 144px);
+  color: var(--blanco);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .35);
+}
+
+body[data-pagina="inicio"] #pedidos .pasos {
+  margin: clamp(28px, 4.5svh, 48px) 0 clamp(32px, 5svh, 52px);
+}
+
+body[data-pagina="inicio"] #pedidos .pasos li {
+  border-top-color: rgba(244, 242, 239, .3);
+  color: var(--blanco);
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.45;
+}
+
+body[data-pagina="inicio"] #pedidos .pasos b {
+  font-size: clamp(40px, 4.2vw, 60px);
+  color: var(--blanco);
+}
+
+body[data-pagina="inicio"] #pedidos .pedidos-wa__boton {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-pagina="inicio"] #pedidos .pedidos-wa__foto {
+    filter: none !important;
+    transform: none !important;
+    opacity: .35 !important;
+  }
+}
+
+html.pausa body[data-pagina="inicio"] #pedidos .pedidos-wa__foto {
+  filter: none !important;
+  transform: none !important;
+  opacity: .35 !important;
 }
 
 /* ==========================================================================
@@ -215,19 +366,20 @@
 }
 
 #pie .pie__frase {
-  font-family: var(--f-display);
-  font-size: clamp(28px, 3.6vw, 52px);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -.01em;
-  text-transform: uppercase;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(20px, 1.5vw, 22px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--tinta);
   opacity: 1;
 }
 
 #pie .pie__arriba .boton {
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 26px;
+  border-radius: 999px;
 }
 
 #pie .pie__cols {

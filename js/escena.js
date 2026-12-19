@@ -113,7 +113,7 @@
         // como foto oscura y recibe los velos de contraste.
         if (r.width >= innerWidth * .4 && r.height >= innerHeight * .4) return 'foto';
       }
-      return 'negro';
+      return 'papel'; // V07: #grupo pasó a fondo papel
     }
 
     return $$('#inicio, .hoja:not([data-fondo="negro"]), #pie')
