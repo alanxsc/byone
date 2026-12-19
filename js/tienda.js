@@ -83,6 +83,9 @@ let talla = '', busca = '';
 let pv = null;
 /* Qué página es: V01 lo pone en <body data-pagina>; si falta, hay tienda donde existe #grid */
 const PAGINA = document.body.dataset.pagina || ($('#grid') ? 'catalogo' : 'inicio');
+// V05: el ?cat= de la URL se aplica al cargar el catálogo, antes del primer pintado
+const CAT_URL = PARAMS.get('cat');
+let catUrlPendiente = PAGINA === 'catalogo' && CAT_URL !== null;
 
 const pic = (f, big = false) => (big ? f?.g || f?.s : f?.s || f?.g) || '';
 const IMG_EVENTS = `onload="this.classList.add('in')" onerror="this.classList.add('in','is-broken')"`;
@@ -297,6 +300,12 @@ function applyCatalog(data) {
   if (typeof a.marca === 'string' && marca) CONFIG.brand = marca.slice(0, 40);
   CONFIG.aviso = typeof a.aviso === 'string' ? unaLinea(a.aviso).slice(0, 60) : '';
   CATEGORIES = Array.isArray(data.categorias) ? data.categorias : [];
+  // V05: si la URL trae ?cat=, se activa ese chip (sin mayúsculas ni tildes) antes del primer pintado
+  if (catUrlPendiente) {
+    catUrlPendiente = false;
+    const q = normal(CAT_URL);
+    cat = CATEGORIES.find(c => normal(c) === q) || '';
+  }
   DROPS = data.drops || {};
   SETS = Object.entries(data.conjuntos || {}).map(([id, s]) => ({ id, name: s?.nombre || '' }));
   FITS = (data.fits || []).map(f => f && ({ g: fotoUrl(f.g), s: fotoUrl(f.s) })).filter(f => f && (f.g || f.s));
@@ -314,7 +323,7 @@ function refresh() {
   PRODUCTS = Object.values(ALL).filter(isLive).sort((a, b) => a.orden - b.orden || b.creado - a.creado);
   byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   if (cat && !chipValues().includes(cat)) cat = '';
-  renderLinks(); pintarGrupo(); pintarAviso(); renderActos(); renderDrop(); renderShop(); renderFits();
+  renderLinks(); pintarGrupo(); pintarAviso(); renderActos(); renderDrop(); renderShop(); renderCats(); renderFits();
   renderCount();
   if (pv && byId[pv.id]) updatePv();
   if (bagDrawer && !bagDrawer.hidden) renderBag();
@@ -476,7 +485,7 @@ const chipCats = () => CATEGORIES.filter(c => PRODUCTS.some(p => p.cat === c));
 const chipValues = () => chipCats();
 const inChip = (p, v) => !v || p.cat === v;
 const normal = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const pasaFiltros = p => inChip(p, cat) && (!talla || avail(p, talla) > 0) && (!busca || normal([p.name, p.brand, p.color, p.cat].join(' ')).includes(normal(busca)));
+const pasaFiltros = (p, v = cat) => inChip(p, v) && (!talla || avail(p, talla) > 0) && (!busca || normal([p.name, p.brand, p.color, p.cat].join(' ')).includes(normal(busca)));
 const filtrosActivos = () => !!cat || !!talla || !!busca;
 const ORDEN_TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 function tallasConStock() {
@@ -511,6 +520,23 @@ function cardHTML(p) {
   </article>`;
 }
 
+/* V05: al cambiar de chip, la URL guarda la categoría sin recargar y conservando la ficha abierta */
+function syncCatUrl() {
+  if (PAGINA !== 'catalogo') return;
+  const u = new URL(location.href);
+  if (cat) u.searchParams.set('cat', cat);
+  else u.searchParams.delete('cat');
+  history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+}
+/* V05: conteos de las tarjetas de categoría del inicio, con el mismo filtro que la grilla */
+function renderCats() {
+  $$('#categorias [data-cat]').forEach(a => {
+    const n = PRODUCTS.filter(p => pasaFiltros(p, a.dataset.cat)).length;
+    const el = $('[data-cat-n]', a);
+    if (el) el.textContent = prendas(n);
+  });
+}
+
 function renderShop() {
   const g = $('#grid');
   if (!g) return; // la grilla solo existe donde hay tienda (catálogo)
@@ -521,7 +547,10 @@ function renderShop() {
     + cats.map(c => `<button class="chip" data-action="cat" data-val="${esc(c)}" aria-pressed="${cat === c}">${esc(c)}</button>`).join('');
   const tallasEl = $('#tallas');
   if (tallasEl) tallasEl.innerHTML = tallasConStock().map(t => `<button class="chip" data-action="talla" data-val="${esc(t)}" aria-pressed="${talla === t}">${esc(t)}</button>`).join('');
-  const list = ordenar(PRODUCTS.filter(pasaFiltros));
+  const list = ordenar(PRODUCTS.filter(p => pasaFiltros(p)));
+  // V05: el total de prendas visibles va en el subtítulo del catálogo
+  const sub = $('.catalogo__sub');
+  if (sub) sub.textContent = prendas(list.length);
   g.innerHTML = list.length ? list.map(cardHTML).join('')
     : filtrosActivos()
       ? `<div class="vacio"><h3>No hay prendas con ese filtro</h3><button class="boton boton--linea" data-action="limpiar">Limpiar filtros</button></div>`
@@ -1016,11 +1045,13 @@ const ACTIONS = {
   cat: el => {
     cat = el.dataset.val;
     if (talla && !tallasConStock().includes(talla)) talla = '';
+    syncCatUrl();
     renderShop(); observarApariciones(); enfocarChip('#chips', cat);
   },
   talla: el => { talla = el.dataset.val === talla ? '' : el.dataset.val; renderShop(); observarApariciones(); enfocarChip('#tallas', talla); },
   limpiar: () => {
     cat = ''; talla = ''; busca = '';
+    syncCatUrl();
     const b = $('#buscar');
     if (b) { b.value = ''; b.focus({ preventScroll: true }); }
     renderShop(); observarApariciones();
