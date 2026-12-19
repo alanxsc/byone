@@ -113,15 +113,15 @@ html.pausa #manifiesto .m-foto img {
 }
 
 /* ==========================================================================
-   E6 · Tienda
+   E6 · Tienda (V02: cada regla vale para #tienda y #catalogo con :is())
    ========================================================================== */
 
 /* Cabecera: divisor sigilo sobre el folio gigante */
-#tienda {
+:is(#tienda, #catalogo) {
   padding-top: 8px;
 }
 
-#tienda .folio {
+:is(#tienda, #catalogo) .folio {
   display: block;
   margin-bottom: 10px;
   font-family: var(--f-display);
@@ -133,7 +133,7 @@ html.pausa #manifiesto .m-foto img {
   color: var(--tinta);
 }
 
-#tienda .folio::before {
+:is(#tienda, #catalogo) .folio::before {
   content: '';
   display: block;
   width: 100%;
@@ -144,13 +144,13 @@ html.pausa #manifiesto .m-foto img {
 }
 
 /* La línea que hereda del folio pasa a sólida, a juego con los bordes afilados */
-#tienda .folio::after {
+:is(#tienda, #catalogo) .folio::after {
   display: block;
   margin-top: 8px;
   border-bottom: 1px solid var(--linea-fuerte);
 }
 
-#tienda .folio b {
+:is(#tienda, #catalogo) .folio b {
   margin-right: 14px;
   font: 400 13px var(--f-mono);
   letter-spacing: .08em;
@@ -158,11 +158,11 @@ html.pausa #manifiesto .m-foto img {
 }
 
 /* Buscador: solo un trazo inferior, sin caja */
-#tienda .buscador {
+:is(#tienda, #catalogo) .buscador {
   margin-bottom: 10px;
 }
 
-#tienda .buscador__input {
+:is(#tienda, #catalogo) .buscador__input {
   border: 0;
   border-bottom: 1px solid var(--tinta);
   border-radius: 0;
@@ -171,7 +171,7 @@ html.pausa #manifiesto .m-foto img {
   background-color: transparent;
 }
 
-#tienda .buscador__input::placeholder {
+:is(#tienda, #catalogo) .buscador__input::placeholder {
   font-family: var(--f-mono);
   font-size: 13px;
   letter-spacing: .04em;
@@ -179,11 +179,11 @@ html.pausa #manifiesto .m-foto img {
 }
 
 /* Filtros: espaciado compacto para que la primera fila entre completa en pantalla */
-#tienda .filtros__titulo {
+:is(#tienda, #catalogo) .filtros__titulo {
   margin-bottom: 4px;
 }
 
-#tienda .filtros {
+:is(#tienda, #catalogo) .filtros {
   margin-bottom: 10px;
   padding-bottom: 0;
 }
@@ -210,39 +210,39 @@ html.pausa #manifiesto .m-foto img {
 
 /* Grilla: 2 columnas en celular, 3 desde 861 px, 4 desde 1280 px;
    2 px entre fotos y 24 px entre filas */
-#tienda .grilla {
+:is(#tienda, #catalogo) .grilla {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px 2px;
 }
 
 @media (min-width: 861px) {
-  #tienda .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(#tienda, #catalogo) .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1280px) {
-  #tienda .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :is(#tienda, #catalogo) .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* Tarjeta: foto 4:5 sin bordes, tipografía afilada */
-#tienda .prenda__foto {
+:is(#tienda, #catalogo) .prenda__foto {
   aspect-ratio: 4 / 5;
   border-radius: 0;
 }
 
-#tienda .prenda__nombre {
+:is(#tienda, #catalogo) .prenda__nombre {
   margin-top: 8px;
   font-family: var(--f-grot);
   font-size: 15px;
 }
 
-#tienda .prenda__meta,
-#tienda .prenda__talla {
+:is(#tienda, #catalogo) .prenda__meta,
+:is(#tienda, #catalogo) .prenda__talla {
   margin-top: 2px;
   font: 400 11px var(--f-mono);
   letter-spacing: .04em;
 }
 
-#tienda .prenda__precio {
+:is(#tienda, #catalogo) .prenda__precio {
   padding-top: 2px;
   font: 500 14px var(--f-mono);
   letter-spacing: 0;
@@ -251,8 +251,8 @@ html.pausa #manifiesto .m-foto img {
 
 /* Al pasar el mouse: la foto escala y asoman las garras del sigilo esquina
    en dos esquinas opuestas de la tarjeta */
-#tienda .prenda::before,
-#tienda .prenda::after {
+:is(#tienda, #catalogo) .prenda::before,
+:is(#tienda, #catalogo) .prenda::after {
   content: '';
   position: absolute;
   z-index: 2;
@@ -264,37 +264,45 @@ html.pausa #manifiesto .m-foto img {
   transition: opacity .3s var(--curva);
 }
 
-#tienda .prenda::before { top: -6px; left: -6px; }
+:is(#tienda, #catalogo) .prenda::before { top: -6px; left: -6px; }
 
-#tienda .prenda::after {
+:is(#tienda, #catalogo) .prenda::after {
   bottom: -6px;
   right: -6px;
   transform: rotate(180deg);
 }
 
 @media (hover: hover) {
-  #tienda .prenda__foto img {
+  :is(#tienda, #catalogo) .prenda__foto img {
     transition: transform .5s var(--curva), opacity .3s ease;
   }
 
-  #tienda .prenda:hover .prenda__foto img {
+  :is(#tienda, #catalogo) .prenda:hover .prenda__foto img {
     transform: scale(1.03);
   }
 
-  #tienda .prenda:hover::before,
-  #tienda .prenda:hover::after {
+  :is(#tienda, #catalogo) .prenda:hover::before,
+  :is(#tienda, #catalogo) .prenda:hover::after {
     opacity: 1;
   }
 }
 
 /* Vendida: foto en gris, apagada */
-#tienda .prenda--vendida img {
+:is(#tienda, #catalogo) .prenda--vendida img {
   filter: grayscale(1);
   opacity: .55;
 }
 
-#tienda .prenda--vendida .fade.in {
+:is(#tienda, #catalogo) .prenda--vendida .fade.in {
   opacity: .55;
+}
+
+/* Vendida en el catálogo: la atenuación es solo de la foto; el texto queda
+   a contraste AA sobre el papel texturizado (--texto ≈ 9:1 sobre --papel),
+   sin opacidad ni color apagado en el nombre ni en el meta. */
+#catalogo .prenda--vendida .prenda__nombre,
+#catalogo .prenda--vendida .prenda__meta {
+  color: var(--texto);
 }
 
 /* Aviso de precios (tienda, ficha y pie): mono en mayúsculas con rombo */
@@ -340,29 +348,117 @@ html.pausa #manifiesto .m-foto img {
 
 /* Movimiento reducido o pausado: sin escala ni aparición de esquinas */
 @media (prefers-reduced-motion: reduce) {
-  #tienda .prenda__foto img,
-  #tienda .prenda:hover .prenda__foto img {
+  :is(#tienda, #catalogo) .prenda__foto img,
+  :is(#tienda, #catalogo) .prenda:hover .prenda__foto img {
     transform: none;
     transition: none;
   }
 
-  #tienda .prenda::before,
-  #tienda .prenda::after {
+  :is(#tienda, #catalogo) .prenda::before,
+  :is(#tienda, #catalogo) .prenda::after {
     opacity: 0;
     transition: none;
   }
 }
 
-html.pausa #tienda .prenda__foto img,
-html.pausa #tienda .prenda:hover .prenda__foto img {
+html.pausa :is(#tienda, #catalogo) .prenda__foto img,
+html.pausa :is(#tienda, #catalogo) .prenda:hover .prenda__foto img {
   transform: none;
   transition: none;
 }
 
-html.pausa #tienda .prenda::before,
-html.pausa #tienda .prenda::after {
+html.pausa :is(#tienda, #catalogo) .prenda::before,
+html.pausa :is(#tienda, #catalogo) .prenda::after {
   opacity: 0;
   transition: none;
+}
+
+/* ==========================================================================
+   V02 · Página del catálogo (#catalogo)
+   ========================================================================== */
+
+/* En el catálogo .hoja__in es el contenedor de consulta: la palabra
+   «CATÁLOGO» mide ~4.04em en Oswald 700, así que el tamaño se topa al ancho
+   real del contenedor (24.4cqw ≈ ancho / 4.1) y nunca se desborda en X. */
+body[data-pagina="catalogo"] .hoja__in {
+  container-type: inline-size;
+}
+
+/* Contenedor del título: hace el corte por abajo con overflow: clip y deja
+   la línea inferior que ancla el corte. El tamaño de la palabra va en el
+   contenedor para que el padding superior (en em) escale con ella y proteja
+   el acento de la Á, que en Oswald 700 sobresale ~0.2em sobre la caja de
+   línea y se cortaría si el padding no acompañara al título. */
+.catalogo__cab {
+  overflow: clip;
+  border-bottom: 1px solid var(--linea);
+  /* Tope de la ficha (88–300 px) con tope de ancho: en pantallas angostas
+     (390 px) los 88 px harían salirse la palabra del contenedor. */
+  font-size: min(clamp(88px, 19vw, 300px), 24.4cqw);
+  padding-top: .25em;
+}
+
+.catalogo__titulo {
+  font-family: var(--f-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 1em; /* hereda el tamaño del contenedor .catalogo__cab */
+  line-height: .85;
+  letter-spacing: -.02em;
+  color: var(--tinta);
+  /* Corte sutil por abajo: el margen negativo sube el borde inferior del
+     contenedor .catalogo__cab sobre las letras y el clip del contenedor
+     recorta lo que sobresale (~0.1em, 12 % de la altura de las mayúsculas
+     en Oswald 700), dejando legibles la base de la L y las curvas de C, O y G. */
+  margin-bottom: -.055em;
+}
+
+/* Subtítulo chico con la cantidad de prendas (lo pinta V03/V04 si existe;
+   la clase es .catalogo__sub). :empty no deja hueco hasta que lo pinten. */
+.catalogo__sub {
+  margin: 12px 0 20px;
+  font: 400 12px var(--f-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--apagado);
+}
+
+.catalogo__sub:empty {
+  display: none;
+}
+
+/* Filtros fijos arriba al hacer scroll: UN SOLO contenedor sticky para los
+   dos grupos (etiqueta + chips de categoría y etiqueta + chips de talla),
+   debajo de la cabecera, con fondo papel opaco con textura y borde inferior.
+   El marcado lo pone V04 así:
+     <div class="filtros-fijos">
+       <p class="filtros__titulo" id="catTitulo">Categoría</p>
+       <div class="filtros" id="chips" role="group" aria-labelledby="catTitulo"></div>
+       <p class="filtros__titulo" id="tallaTitulo">Talla</p>
+       <div class="filtros filtros--talla" id="tallas" role="group" aria-labelledby="tallaTitulo"></div>
+     </div>
+   z-index 10: sobre la grilla y por debajo de la cabecera (20). */
+#catalogo .filtros-fijos {
+  position: sticky;
+  top: calc(var(--cab) + env(safe-area-inset-top, 0px));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+  padding-block: 12px 14px;
+  background: var(--papel) var(--papel-tex) 0 0 / 900px;
+  border-bottom: 1px solid var(--linea);
+}
+
+/* Dentro del contenedor fijo las filas de chips no sangran ni acumulan
+   márgenes propios: el row-gap del contenedor las separa de forma pareja. */
+#catalogo .filtros-fijos .filtros {
+  margin: 0;
+  padding: 0;
+}
+
+#catalogo .filtros-fijos .filtros__titulo {
+  margin-bottom: 0;
 }
 
 /* ==========================================================================
@@ -455,7 +551,7 @@ section.tramo[data-acto="tienda"] .sello {
     padding-bottom: 52px;
   }
 
-  #tienda .prenda > :not(.prenda__foto) {
+  :is(#tienda, #catalogo) .prenda > :not(.prenda__foto) {
     padding-inline: 8px;
   }
 }
