@@ -39,7 +39,7 @@
 <script src="js/escena.js" defer></script>
 <script src="js/tienda.js" defer></script>
 </head>
-<body>
+<body data-pagina="inicio">
 <a class="saltar" href="#tienda" data-ir="tienda">Ir a la tienda</a>
 
 <!-- Apertura: logos sobre el papel gastado; al final el papel se rasga hacia arriba -->
@@ -62,16 +62,16 @@
 
 <header class="cab" id="cab">
   <nav class="cab__izq" aria-label="Secciones">
-    <a href="#drop" data-ir="drop">Drop</a>
-    <a class="cab__enlace" href="#fits" data-ir="fits">Fits</a>
+    <a href="index.html#inicio">Inicio</a>
+    <a href="#drop">Drop</a>
   </nav>
-  <a class="cab__logo" href="#inicio" data-ir="inicio" aria-label="Savage Bolivia, ir al inicio">
+  <a class="cab__logo" href="index.html#inicio" aria-label="Savage Bolivia, ir al inicio">
     <img class="logo-claro" src="img/logo-savage-blanco.svg" alt="" width="470" height="139">
     <img class="logo-oscuro" src="img/logo-savage-negro.svg" alt="" width="470" height="139">
   </a>
   <div class="cab__der">
-    <a class="cab__enlace" href="#tienda" data-ir="tienda">Tienda</a>
-    <a class="cab__enlace" href="#pedidos" data-ir="pedidos">Pedidos</a>
+    <a class="cab__enlace" href="catalogo.html">Catálogo</a>
+    <a class="cab__enlace" href="#pedidos">Pedidos</a>
     <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Menú</button>
     <button class="cab__bolsa" id="bagBtn" data-action="bag">Bolsa<span class="cab__n" data-count hidden>0</span></button>
   </div>
@@ -80,10 +80,10 @@
 <!-- Índice lateral (escritorio, después de la portada) -->
 <nav class="indice" id="indice" aria-label="Índice">
   <ol>
-    <li><a href="#drop" data-ir="drop" data-sec="drop"><span>Drop</span><i></i><b>01</b></a></li>
-    <li><a href="#fits" data-ir="fits" data-sec="fits"><span>Fits</span><i></i><b>02</b></a></li>
-    <li><a href="#tienda" data-ir="tienda" data-sec="tienda"><span>Tienda</span><i></i><b>03</b></a></li>
-    <li><a href="#pedidos" data-ir="pedidos" data-sec="pedidos"><span>Pedidos</span><i></i><b>04</b></a></li>
+    <li><a href="index.html#inicio"><span>Inicio</span><i></i><b>01</b></a></li>
+    <li><a href="#drop" data-sec="drop"><span>Drop</span><i></i><b>02</b></a></li>
+    <li><a href="catalogo.html"><span>Catálogo</span><i></i><b>03</b></a></li>
+    <li><a href="#pedidos" data-sec="pedidos"><span>Pedidos</span><i></i><b>04</b></a></li>
   </ol>
 </nav>
 <button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
@@ -278,14 +278,14 @@
   </div>
   <div class="pie__arriba">
     <p class="pie__frase">Streetwear y piezas únicas · Santa Cruz</p>
-    <a class="boton boton--tinta" href="#tienda" data-ir="tienda">Ver la tienda<span aria-hidden="true">→</span></a>
+    <a class="boton boton--tinta" href="catalogo.html">Ver el catálogo<span aria-hidden="true">→</span></a>
   </div>
   <div class="pie__cols">
     <nav aria-label="Secciones">
-      <a href="#drop" data-ir="drop">Drop</a>
-      <a href="#fits" data-ir="fits">Fits</a>
-      <a href="#tienda" data-ir="tienda">Tienda</a>
-      <a href="#pedidos" data-ir="pedidos">Pedidos</a>
+      <a href="index.html#inicio">Inicio</a>
+      <a href="#drop">Drop</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="#pedidos">Pedidos</a>
     </nav>
     <div class="pie__col">
       <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
@@ -322,10 +322,10 @@
   <div class="capa__panel">
     <div class="capa__cab"><img src="img/logo-savage-negro.svg" alt="Savage" width="470" height="139" loading="lazy" decoding="async"><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
     <ol class="menu">
-      <li><a href="#drop" data-ir="drop" data-sec="drop">Drop<b>01</b></a></li>
-      <li><a href="#fits" data-ir="fits" data-sec="fits">Fits<b>02</b></a></li>
-      <li><a href="#tienda" data-ir="tienda" data-sec="tienda">Tienda<b>03</b></a></li>
-      <li><a href="#pedidos" data-ir="pedidos" data-sec="pedidos">Pedidos<b>04</b></a></li>
+      <li><a href="index.html#inicio">Inicio<b>01</b></a></li>
+      <li><a href="#drop" data-sec="drop">Drop<b>02</b></a></li>
+      <li><a href="catalogo.html">Catálogo<b>03</b></a></li>
+      <li><a href="#pedidos" data-sec="pedidos">Pedidos<b>04</b></a></li>
     </ol>
     <div class="menu__pie">
       <a data-group href="#" target="_blank" rel="noopener">Grupo de WhatsApp</a>

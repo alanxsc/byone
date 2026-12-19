@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Catálogo | Savage Bolivia</title>
+<meta name="description" content="Catálogo de streetwear, gorpcore, vintage y piezas únicas de Savage Bolivia en Santa Cruz.">
+<meta name="theme-color" content="#0c0a09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141312'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-weight='800' font-size='24' text-anchor='middle' fill='%23f3f1ef'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/secciones/base.css">
+<link rel="stylesheet" href="css/secciones/portada.css">
+<link rel="stylesheet" href="css/secciones/escaparate.css">
+<link rel="stylesheet" href="css/secciones/tienda.css">
+<link rel="stylesheet" href="css/secciones/comunidad.css">
+<link rel="stylesheet" href="css/secciones/sigilos.css">
+<script>
+  // Antes de pintar: apertura (una vez por visita) y movimiento pausado.
+  // Las fuentes son locales (vendor/fonts); no se carga nada desde CDN.
+  (function () {
+    var r = document.documentElement;
+    try {
+      if (!sessionStorage.getItem('byone:apertura')) r.classList.add('abriendo');
+      if (localStorage.getItem('byone:pausa') === '1') r.classList.add('pausa');
+    } catch (e) { /* sin almacenamiento */ }
+    // Si algo falla, la apertura nunca tapa la página más de 6 s
+    setTimeout(function () { r.classList.remove('abriendo', 'rasgando'); }, 6000);
+  })();
+</script>
+<script src="vendor/gsap/gsap.min.js" defer></script>
+<script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="vendor/lenis/lenis.min.js" defer></script>
+<script src="js/animaciones/core.js" defer></script>
+<script src="js/animaciones/portada.js" defer></script>
+<script src="js/animaciones/escaparate.js" defer></script>
+<script src="js/animaciones/secciones.js" defer></script>
+<script src="js/animaciones/sigilos.js" defer></script>
+<script src="js/escena.js" defer></script>
+<script src="js/tienda.js" defer></script>
+</head>
+<body data-pagina="catalogo">
+<a class="saltar" href="#catalogo">Ir al catálogo</a>
+
+<!-- Apertura: logos sobre el papel gastado; al final el papel se rasga hacia arriba -->
+<div class="apertura" id="apertura" aria-hidden="true">
+  <div class="apertura__papel"><div class="apertura__logo" id="aperturaLogo"></div></div>
+  <i class="rasgado rasgado--abajo"></i>
+</div>
+
+<!-- Fondo fijo: la foto de la sección actual, con zoom y fundido con grano -->
+<div class="fondo" id="fondo" aria-hidden="true">
+  <figure class="fondo__capa"><img class="fondo__relleno" alt=""><img class="fondo__foto" alt=""></figure>
+  <figure class="fondo__capa"><img class="fondo__relleno" alt=""><img class="fondo__foto" alt=""></figure>
+  <div class="sf" aria-hidden="true">
+    <i class="sf__s sf__s--2" data-prof=".4"></i>
+    <i class="sf__s sf__s--1" data-prof="-.25"></i>
+  </div>
+  <div class="fondo__grano"></div>
+  <div class="fondo__sombra"></div>
+</div>
+
+<header class="cab cab--papel" id="cab">
+  <nav class="cab__izq" aria-label="Secciones">
+    <a href="index.html#inicio">Inicio</a>
+    <a href="index.html#drop">Drop</a>
+  </nav>
+  <a class="cab__logo" href="index.html#inicio" aria-label="Savage Bolivia, ir al inicio">
+    <img class="logo-claro" src="img/logo-savage-blanco.svg" alt="" width="470" height="139">
+    <img class="logo-oscuro" src="img/logo-savage-negro.svg" alt="" width="470" height="139">
+  </a>
+  <div class="cab__der">
+    <a class="cab__enlace" href="catalogo.html">Catálogo</a>
+    <a class="cab__enlace" href="catalogo.html#pedidos">Pedidos</a>
+    <button class="cab__indice" data-action="menu" aria-haspopup="dialog">Menú</button>
+    <button class="cab__bolsa" id="bagBtn" data-action="bag">Bolsa<span class="cab__n" data-count hidden>0</span></button>
+  </div>
+</header>
+
+<!-- Índice lateral (escritorio, después de la portada) -->
+<nav class="indice" id="indice" aria-label="Índice">
+  <ol>
+    <li><a href="index.html#inicio"><span>Inicio</span><i></i><b>01</b></a></li>
+    <li><a href="index.html#drop"><span>Drop</span><i></i><b>02</b></a></li>
+    <li><a href="catalogo.html"><span>Catálogo</span><i></i><b>03</b></a></li>
+    <li><a href="catalogo.html#pedidos"><span>Pedidos</span><i></i><b>04</b></a></li>
+  </ol>
+</nav>
+<button class="pausa-fija" id="pausaFija" data-pausa>Pausar movimiento</button>
+
+<main id="main" tabindex="-1">
+  <section class="hoja catalogo" id="catalogo" aria-labelledby="catalogoTitulo">
+    <div class="sf" aria-hidden="true">
+      <i class="sf__s sf__s--3" data-prof=".25"></i>
+      <i class="sf__s sf__s--4" data-prof="-.35"></i>
+    </div>
+    <div class="hoja__in">
+      <h1 id="catalogoTitulo" class="catalogo__titulo">Catálogo</h1>
+      <div id="catalogoTienda"></div>
+    </div>
+  </section>
+  <section class="hoja" id="pedidos" aria-label="Pedidos"></section>
+</main>
+
+<footer class="pie" id="pie" data-tramo="E9">
+  <div class="sf" aria-hidden="true">
+    <i class="sf__s sf__s--1" data-prof="-.4"></i>
+    <i class="sf__s sf__s--3" data-prof=".3"></i>
+  </div>
+  <div class="pie__arriba">
+    <p class="pie__frase">Streetwear y piezas únicas · Santa Cruz</p>
+    <a class="boton boton--tinta" href="catalogo.html">Ver el catálogo<span aria-hidden="true">→</span></a>
+  </div>
+  <div class="pie__cols">
+    <nav aria-label="Secciones">
+      <a href="index.html#inicio">Inicio</a>
+      <a href="index.html#drop">Drop</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="catalogo.html#pedidos">Pedidos</a>
+    </nav>
+    <div class="pie__col">
+      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-wa href="https://wa.me/59175057728" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <div class="pie__col">
+      <button data-action="privacy">Privacidad</button>
+      <button data-pausa>Pausar movimiento</button>
+    </div>
+  </div>
+  <p class="pie__legal">Fotos: Savage Bolivia. Santa Cruz de la Sierra, <span id="year">2026</span>.</p>
+  <img class="pie__marca" src="img/logo-savage-negro.svg" alt="" width="470" height="139" loading="lazy" decoding="async" aria-hidden="true">
+</footer>
+
+<!-- Ficha de prenda -->
+<div class="ficha" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvName" aria-hidden="true">
+  <div class="ficha__panel">
+    <button class="cerrar" data-action="pv-close" aria-label="Cerrar"><i data-icon="close"></i></button>
+    <div id="pvBody"></div>
+  </div>
+</div>
+
+<!-- Bolsa -->
+<div class="capa capa--lado layer" id="bagDrawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
+  <div class="capa__panel">
+    <div class="capa__cab"><h2 id="bagTitle">Tu bolsa <span id="bagCount"></span></h2><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
+    <div class="capa__cuerpo" id="bagBody"></div>
+    <div class="capa__pie" id="bagFoot" hidden></div>
+  </div>
+</div>
+
+<!-- Índice en celular -->
+<div class="capa capa--menu layer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="Índice" hidden>
+  <div class="capa__panel">
+    <div class="capa__cab"><img src="img/logo-savage-negro.svg" alt="Savage" width="470" height="139" loading="lazy" decoding="async"><button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
+    <ol class="menu">
+      <li><a href="index.html#inicio">Inicio<b>01</b></a></li>
+      <li><a href="index.html#drop">Drop<b>02</b></a></li>
+      <li><a href="catalogo.html">Catálogo<b>03</b></a></li>
+      <li><a href="catalogo.html#pedidos">Pedidos<b>04</b></a></li>
+    </ol>
+    <div class="menu__pie">
+      <a data-group href="#" target="_blank" rel="noopener">Grupo de WhatsApp</a>
+      <a data-ig href="#" target="_blank" rel="noopener">Instagram</a>
+      <button data-pausa>Pausar movimiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pedido, conjunto, privacidad -->
+<div class="capa capa--modal layer" id="modal" role="dialog" aria-modal="true" hidden>
+  <div class="capa__panel modal__panel">
+    <button class="cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Visor de fits -->
+<div class="visor layer" id="visor" role="dialog" aria-modal="true" aria-label="Fits" hidden>
+  <img id="visorImg" alt="">
+  <p class="visor__n" id="visorN"></p>
+  <button class="visor__btn visor__btn--ant" data-action="visor-mover" data-d="-1" aria-label="Foto anterior"><i data-icon="chevL"></i></button>
+  <button class="visor__btn visor__btn--sig" data-action="visor-mover" data-d="1" aria-label="Foto siguiente"><i data-icon="chevR"></i></button>
+  <button class="cerrar visor__cerrar" data-action="close" aria-label="Cerrar"><i data-icon="close"></i></button>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<p class="aviso-demo" id="avisoDemo" hidden>Datos de ejemplo</p>
+</body>
+</html>

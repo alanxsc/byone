@@ -112,3 +112,24 @@ html.pausa [data-anima] {
   filter: none !important;
   transition: none !important;
 }
+
+/* ==========================================================================
+   V01 · Estructura provisional del catálogo
+   ========================================================================== */
+body[data-pagina="catalogo"] {
+  --lado: 0px;
+}
+
+body[data-pagina="catalogo"] main {
+  margin-top: var(--cab);
+}
+
+.catalogo__titulo {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: .86;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}

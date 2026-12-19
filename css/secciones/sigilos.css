@@ -88,6 +88,7 @@
 /* Color según el fondo: tinta tenue sobre papel, blanco tenue sobre negro */
 #inicio .sf__s,
 #manifiesto .sf__s,
+#catalogo .sf__s,
 #tienda .sf__s,
 #pedidos .sf__s,
 #pie .sf__s {
@@ -196,15 +197,17 @@ del grano (3, posterior en el DOM) y la sombra (4) */
   height: 13vw;
 }
 
-/* E5 · Manifiesto (#manifiesto, papel) */
-#manifiesto .sf__s--3 {
+/* E5 · Manifiesto y catálogo (#manifiesto, #catalogo; papel) */
+#manifiesto .sf__s--3,
+#catalogo .sf__s--3 {
   bottom: -6vw;
   left: -14vw;
   width: 60vw;
   height: 20vw;
 }
 
-#manifiesto .sf__s--4 {
+#manifiesto .sf__s--4,
+#catalogo .sf__s--4 {
   top: -6vw;
   right: -8vw;
   width: 34vw;
@@ -311,7 +314,8 @@ del grano (3, posterior en el DOM) y la sombra (4) */
     height: 60vw;
   }
 
-  #manifiesto .sf__s--3 {
+  #manifiesto .sf__s--3,
+  #catalogo .sf__s--3 {
     width: 70vw;
     height: 22vw;
   }
