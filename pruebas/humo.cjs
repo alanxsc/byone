@@ -1,11 +1,13 @@
 // Prueba de humo de la tienda. Uso: node pruebas/humo.cjs [grupo ...]
-// Grupos: base, t1 (modo catálogo y seguridad), t2 (tarjetas y filtros), t3 (html), t4 (css). Sin grupos corre todos.
+// Grupos: base, t1 (modo catálogo y seguridad), t2 (tarjetas y filtros), t3 (html), t4 (css), w16, r1-r4 y v2 (catálogo multipágina, ?cat=, bolsa compartida, fotos fuera y errores). Sin grupos corre todos.
+// V09: la página principal p es catalogo.html (la tienda vive ahí desde V04) y pi es el inicio (index.html);
+// ambas corren en el mismo contexto, así comparten localStorage (la bolsa byone:bag2).
 // Requiere playwright-core; ruta configurable con PW_CORE.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW_CORE || 'C:/Users/juice/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
 const RAIZ = path.resolve(__dirname, '..');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
-const grupos = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 't1', 't2', 't3', 't4', 'w16'];
+const grupos = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 't1', 't2', 't3', 't4', 'w16', 'v2'];
 let fallos = 0;
 const ok = (g, nombre, cond, extra = '') => { try { cond = !!cond; } catch (e) { cond = false; } return _ok(g, nombre, cond, extra); };
 const _ok = (g, nombre, cond, extra = '') => { console.log(`${cond ? 'PASA' : 'FALLA'} [${g}] ${nombre}${cond ? '' : ' ' + extra}`); if (!cond) fallos++; };
@@ -20,14 +22,22 @@ const servidor = http.createServer((q, r) => {
 (async () => {
   await new Promise(s => servidor.listen(0, '127.0.0.1', s));
   // 127.0.0.1 cuenta como LOCAL en tienda.js; ?demo evita los emuladores de Firebase
-  const url = `http://127.0.0.1:${servidor.address().port}/?demo&catalogo=pruebas/catalogo-prueba.json`;
+  const base = `http://127.0.0.1:${servidor.address().port}`;
+  // V09/V04: p carga el catálogo (ahí vive la tienda) y pi carga el inicio.
+  const urlCat = `${base}/catalogo.html?demo&catalogo=pruebas/catalogo-prueba.json`;
+  const urlInicio = `${base}/?demo&catalogo=pruebas/catalogo-prueba.json`;
   const b = await chromium.launch({ executablePath: process.env.PW_CHROME || 'C:/Users/juice/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe' });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('byone:apertura', '1'); } catch (e) {} });
   const p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', e => errores.push(e.message));
-  await p.goto(url, { waitUntil: 'networkidle' });
+  // Segunda página (inicio) en el mismo contexto: comparte localStorage, o sea la bolsa byone:bag2
+  const pi = await ctx.newPage();
+  const erroresPi = [];
+  pi.on('pageerror', e => erroresPi.push(e.message));
+  await p.goto(urlCat, { waitUntil: 'networkidle' });
+  await pi.goto(urlInicio, { waitUntil: 'networkidle' });
   await p.waitForSelector('#grid .prenda:not([aria-hidden])', { timeout: 10000 }).catch(() => {});
 
   if (grupos.includes('base')) {
@@ -81,16 +91,19 @@ const servidor = http.createServer((q, r) => {
     ok('t3', 'el título nombra a Savage', /Savage/.test(await p.title()));
     ok('t3', 'existe el buscador #buscar con etiqueta', await p.$('label[for="buscar"]') !== null && await p.$('input#buscar[type="search"]') !== null);
     ok('t3', 'existe el grupo de tallas #tallas', await p.$('#tallas[role="group"]') !== null);
-    ok('t3', 'la portada no repite el índice', await p.$('.tarjeta__indice') === null);
-    ok('t3', 'la portada dice cómo se compra', /WhatsApp/.test(await p.$eval('.tarjeta', e => e.textContent)));
+    // V09: las comprobaciones de portada (.tarjeta) se hacen en pi (index.html); la tienda ya no está en el inicio
+    ok('t3', 'la portada no repite el índice', await pi.$('.tarjeta__indice') === null);
+    ok('t3', 'la portada dice cómo se compra', /WhatsApp/.test(await pi.$eval('.tarjeta', e => e.textContent)));
   }
 
   if (grupos.includes('t4')) {
     await p.evaluate(() => scrollTo(0, 0));
-    ok('t4', 'las prendas se ven sin esperar la animación (opacidad 1)', await p.$eval('#grid .prenda', e => getComputedStyle(e).opacity === '1'));
-    const alto = await p.$$eval('.tramo:not(.tramo--portada):not(.tramo--cierre)', es => es.map(e => e.getBoundingClientRect().height / innerHeight));
+    // V09: los $eval van con .catch(() => false) para que un selector ausente FALLE la prueba en vez de abortar toda la corrida
+    ok('t4', 'las prendas se ven sin esperar la animación (opacidad 1)', await p.$eval('#grid .prenda', e => getComputedStyle(e).opacity === '1').catch(() => false));
+    // V09: los separadores .tramo son de la portada; se miden en pi (index.html), no en el catálogo
+    const alto = await pi.$$eval('.tramo:not(.tramo--portada):not(.tramo--cierre)', es => es.map(e => e.getBoundingClientRect().height / innerHeight)).catch(() => []);
     ok('t4', 'los separadores negros miden como mucho 60% de la pantalla', alto.length > 0 && alto.every(h => h <= 0.6), JSON.stringify(alto));
-    ok('t4', 'los filtros de categoría avisan que se deslizan (máscara)', await p.$eval('#chips', e => { const s = getComputedStyle(e); return (s.maskImage || s.webkitMaskImage || 'none') !== 'none'; }));
+    ok('t4', 'los filtros de categoría avisan que se deslizan (máscara)', await p.$eval('#chips', e => { const s = getComputedStyle(e); return (s.maskImage || s.webkitMaskImage || 'none') !== 'none'; }).catch(() => false));
   }
 
   if (grupos.includes('r1')) {
@@ -109,12 +122,15 @@ const servidor = http.createServer((q, r) => {
     ok('r1', 'unaLinea quita saltos de línea', await p.evaluate(() => typeof unaLinea === 'function' && unaLinea(' a\nb\r\nc d ') === 'a b c d'));
     ok('r1', 'fotoUrl acepta rutas locales y rechaza externas o con ..', await p.evaluate(() => typeof fotoUrl === 'function' && fotoUrl('img/prendas/a.webp') === 'img/prendas/a.webp' && fotoUrl('https://evil.com/a.jpg') === '' && fotoUrl('../a.webp') === '' && fotoUrl('javascript:alert(1)') === ''));
     ok('r1', 'la marca del saludo sale de ajustes.marca', await p.evaluate(() => CONFIG.brand === 'Savage Bolivia'));
-    ok('r1', 'un ajuste ausente conserva el valor anterior', await p.evaluate(() => {
+    // V09: desde W13 el grupo provisional es https://wa.me/ (GRUPO_PROVISIONAL en tienda.js).
+    // Se conserva lo que verifica: un ajuste ausente guarda el valor anterior validado;
+    // uno inválido (javascript:) no se conserva y cae al provisional wa.me en vez de a ''.
+    ok('r1', 'un ajuste ausente conserva el valor anterior y uno inválido usa el provisional wa.me', await p.evaluate(() => {
       CONFIG.whatsappGroup = 'https://chat.whatsapp.com/ABC';
       const d = structuredClone(DEMO_DATA); delete d.ajustes.grupo; applyCatalog(d);
       const okA = CONFIG.whatsappGroup === 'https://chat.whatsapp.com/ABC';
       d.ajustes.grupo = 'javascript:alert(1)'; applyCatalog(d);
-      return okA && CONFIG.whatsappGroup === '';
+      return okA && CONFIG.whatsappGroup === 'https://wa.me/';
     }));
     const chip = await p.$('#tallas [data-action="talla"]');
     if (chip) {
@@ -130,6 +146,9 @@ const servidor = http.createServer((q, r) => {
     ok('r2', 'el botón del menú dice Menú', /^Men[uú]$/i.test((await p.$eval('.cab__indice', e => e.textContent)).trim()));
     ok('r2', 'los chips inactivos parecen botones (tienen borde)', await p.$eval('#tallas .chip:not([aria-pressed="true"])', e => parseFloat(getComputedStyle(e).borderTopWidth) >= 1).catch(() => false));
     ok('r2', 'el precio de la tarjeta queda abajo (tarjeta en columna)', await p.$eval('#grid .prenda:not(.prenda--vendida)', e => getComputedStyle(e).display === 'flex' && getComputedStyle(e).flexDirection === 'column'));
+    // V09: con dos páginas en el contexto, p queda en segundo plano y Chrome pausa sus transiciones CSS;
+    // sin bringToFront el fondo de la talla nunca se pinta aunque la selección sí ocurre (pv.size y aria-pressed cambian).
+    await p.bringToFront();
     await p.click('#grid .prenda:not(.prenda--vendida) a.prenda__foto'); await p.waitForTimeout(800);
     const t = await p.$('#pvBody .talla:not([disabled])');
     if (t) {
@@ -188,19 +207,117 @@ const servidor = http.createServer((q, r) => {
   }
 
   if (grupos.includes('w16')) {
-    // (a) el botón del grupo apunta a WhatsApp (wa.me o chat.whatsapp.com)
-    ok('w16', 'el botón #grupo [data-grupo] apunta a WhatsApp', await p.$eval('#grupo [data-grupo]', e => /^https:\/\/(wa\.me|chat\.whatsapp\.com)\//.test(e.href)));
-    // (b) el aviso de precios aparece en #tienda cuando hay texto de ajustes.aviso
+    // (a) el botón del grupo (#grupo, E7) está en el inicio: se comprueba en pi
+    ok('w16', 'el botón #grupo [data-grupo] apunta a WhatsApp', await pi.$eval('#grupo [data-grupo]', e => /^https:\/\/(wa\.me|chat\.whatsapp\.com)\//.test(e.href)));
+    // (b) el aviso de precios cuando hay texto de ajustes.aviso.
+    // V09: #tienda ya no existe; en el catálogo pintarAviso inserta el aviso en #catalogo
     // (el catálogo de prueba viene con aviso vacío, así que se pone uno temporal)
     const avisoPrev = await p.evaluate(() => CONFIG.aviso);
     await p.evaluate(() => { CONFIG.aviso = 'Precios de demostración'; pintarAviso(); });
-    ok('w16', 'el aviso .aviso-precios aparece en #tienda', await p.$eval('#tienda .aviso-precios', e => e.textContent.includes('Precios de demostración')).catch(() => false));
+    ok('w16', 'el aviso .aviso-precios aparece en #catalogo', await p.$eval('#catalogo .aviso-precios', e => e.textContent.includes('Precios de demostración')).catch(() => false));
     await p.evaluate(v => { CONFIG.aviso = v; pintarAviso(); }, avisoPrev);
-    // (c) no hay scroll horizontal en 390 px
-    const ancho = await p.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
-    ok('w16', 'no hay scroll horizontal en 390 px', ancho <= 390, 'scrollWidth=' + ancho);
-    // (d) no hay errores de página acumulado desde la carga
+    // (c) no hay scroll horizontal en 390 px en ninguna de las dos páginas
+    const anchoCat = await p.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+    const anchoIni = await pi.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+    ok('w16', 'no hay scroll horizontal en 390 px (catálogo)', anchoCat <= 390, 'scrollWidth=' + anchoCat);
+    ok('w16', 'no hay scroll horizontal en 390 px (inicio)', anchoIni <= 390, 'scrollWidth=' + anchoIni);
+    // (d) no hay errores de página acumulado en el catálogo desde la carga
     ok('w16', 'no hay errores de página', errores.length === 0, errores.join(' | '));
+  }
+
+  if (grupos.includes('v2')) {
+    // ---------- Catálogo con ?cat= (V05) ----------
+    const catValida = 'Poleras'; // categoría presente en pruebas/catalogo-prueba.json
+    await p.goto(`${base}/catalogo.html?demo&catalogo=pruebas/catalogo-prueba.json&cat=${encodeURIComponent(catValida)}`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#grid .prenda:not([aria-hidden])', { timeout: 10000 }).catch(() => {});
+    ok('v2', '?cat=Poleras activa el chip y la grilla tiene resultados',
+      await p.$eval(`#chips [data-action="cat"][data-val="${catValida}"]`, e => e.getAttribute('aria-pressed') === 'true').catch(() => false)
+      && await p.$$eval('#grid .prenda', es => es.length) > 0);
+    ok('v2', '?cat=Poleras: las prendas visibles son solo de esa categoría', await p.evaluate(() =>
+      cat === 'Poleras'
+      && PRODUCTS.filter(x => pasaFiltros(x)).every(x => x.cat === 'Poleras')
+      && document.querySelectorAll('#grid .prenda').length === PRODUCTS.filter(x => x.cat === 'Poleras').length));
+
+    // ---------- Categoría que no existe: vuelve a «Todas» sin error ----------
+    const antesCatMal = errores.length;
+    await p.goto(`${base}/catalogo.html?demo&catalogo=pruebas/catalogo-prueba.json&cat=NoExiste`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#grid .prenda:not([aria-hidden])', { timeout: 10000 }).catch(() => {});
+    const mal = await p.evaluate(() => ({
+      cat,
+      todo: document.querySelector('#chips [data-action="cat"][data-val=""]')?.getAttribute('aria-pressed'),
+      n: document.querySelectorAll('#grid .prenda').length,
+      total: PRODUCTS.length,
+    }));
+    ok('v2', 'categoría desconocida: el catálogo queda en «Todas» sin error',
+      mal.cat === '' && mal.todo === 'true' && mal.n === mal.total && errores.length === antesCatMal, JSON.stringify(mal));
+
+    // ---------- Bolsa compartida entre catálogo e inicio (mismo contexto: byone:bag2) ----------
+    await p.goto(urlCat, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#grid .prenda:not([aria-hidden])', { timeout: 10000 }).catch(() => {});
+    // camisa-parche existe en los datos de prueba con stock (M y L) y precio
+    await p.evaluate(() => openProduct('camisa-parche'));
+    await p.waitForSelector('#pvAdd', { state: 'visible', timeout: 5000 }).catch(() => {});
+    const tallaBtn = await p.$('#pvBody .talla:not([disabled])');
+    const tallaElegida = tallaBtn ? await tallaBtn.getAttribute('data-size') : '';
+    if (tallaBtn) await tallaBtn.click();
+    await p.click('#pvAdd', { timeout: 5000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const guardada = await p.evaluate(() => ({
+      ls: localStorage.getItem('byone:bag2'),
+      cuenta: document.querySelector('[data-count]')?.textContent,
+      oculta: document.querySelector('[data-count]')?.hidden,
+    }));
+    ok('v2', 'agregar en el catálogo guarda el artículo en byone:bag2 y actualiza el contador',
+      !!guardada.ls && JSON.parse(guardada.ls).some(i => i.id === 'camisa-parche' && i.size === tallaElegida)
+      && guardada.cuenta === '1' && guardada.oculta === false, JSON.stringify(guardada));
+
+    // El inicio recarga y lee la misma clave al iniciar
+    await pi.goto(urlInicio, { waitUntil: 'networkidle' });
+    const ini = await pi.evaluate(() => ({
+      cuenta: document.querySelector('[data-count]')?.textContent,
+      pv: !!document.querySelector('#pv'),
+      drawer: !!document.querySelector('#bagDrawer'),
+    }));
+    ok('v2', 'en el inicio el contador lee la misma bolsa y #pv/#bagDrawer existen',
+      ini.cuenta === '1' && ini.pv && ini.drawer, JSON.stringify(ini));
+    await pi.click('#bagBtn', { timeout: 5000 }).catch(() => {});
+    await pi.waitForTimeout(400);
+    const drawerTxt = await pi.$eval('#bagBody', e => e.textContent).catch(() => '');
+    ok('v2', 'el #bagDrawer del inicio muestra el artículo con su talla',
+      /Camisa de alamares con parche/.test(drawerTxt) && drawerTxt.includes(`Talla ${tallaElegida}`), drawerTxt.slice(0, 120));
+    await pi.evaluate(() => openProduct('camisa-parche'));
+    await pi.waitForTimeout(400);
+    ok('v2', '#pv y #bagDrawer abren en el inicio sin errores de página',
+      await pi.$eval('#pv', e => e.classList.contains('open')).catch(() => false) && erroresPi.length === 0, erroresPi.join(' | '));
+    await pi.evaluate(() => { history.replaceState(null, '', location.pathname + location.search); hidePv(); });
+
+    // Volver al catálogo: la bolsa conserva el artículo
+    const vuelve = await p.evaluate(() => ({ n: bag.length, ls: localStorage.getItem('byone:bag2') }));
+    ok('v2', 'al volver al catálogo la bolsa conserva el artículo',
+      vuelve.n === 1 && !!vuelve.ls && JSON.parse(vuelve.ls).length === 1, JSON.stringify(vuelve));
+
+    // Limpieza: no dejar la bolsa de prueba guardada para otros grupos
+    for (const pg of [p, pi]) await pg.evaluate(() => { try { bag = []; localStorage.removeItem('byone:bag2'); renderCount(); } catch (e) {} });
+
+    // ---------- Fotos fuera de uso: fit-01..04, fit-10 y <video> no aparecen (V06) ----------
+    // Revisa todo elemento con src (incluidos muro y fondo) y la foto resuelta del acto fits
+    const revisionFotos = '(() => {'
+      + ' const malo = /fit-(01|02|03|04|10)(?:-|\\.)/;'
+      + ' const srcs = [...document.querySelectorAll(\'[src]\')].map(e => e.getAttribute(\'src\') || \'\');'
+      + ' const actoFits = (typeof ACTOS !== \'undefined\' && ACTOS.fits && ACTOS.fits.g)'
+      + '   || (typeof PORTADA !== \'undefined\' && PORTADA.actos && PORTADA.actos.fits && PORTADA.actos.fits.foto && PORTADA.actos.fits.foto.g) || \'\';'
+      + ' return { fits: srcs.filter(s => malo.test(s)), videos: document.querySelectorAll(\'video\').length, actoFits };'
+      + ' })()';
+    const FIT_MALO = /fit-(01|02|03|04|10)(?:-|\.)/;
+    const prohIni = await pi.evaluate(revisionFotos);
+    ok('v2', 'el inicio no usa fit-01..04 ni fit-10 y no hay <video>',
+      prohIni.fits.length === 0 && prohIni.videos === 0 && !FIT_MALO.test(prohIni.actoFits), JSON.stringify(prohIni));
+    const prohCat = await p.evaluate(revisionFotos);
+    ok('v2', 'el catálogo tampoco usa fit-01..04 ni fit-10 y no hay <video>',
+      prohCat.fits.length === 0 && prohCat.videos === 0 && !FIT_MALO.test(prohCat.actoFits), JSON.stringify(prohCat));
+
+    // ---------- Sin errores de página en las dos páginas ----------
+    ok('v2', 'sin errores de página en las dos páginas', errores.length === 0 && erroresPi.length === 0, [...errores, ...erroresPi].join(' | '));
   }
 
   await b.close(); servidor.close();
