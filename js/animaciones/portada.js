@@ -1,154 +1,75 @@
 'use strict';
-/* V06: E2 cambia los frames de la portada.
-   V11: se quitó E3 (la cápsula DROP); de la portada se pasa directo al muro #drop.
-   Todo cuelga de SavageMov; sin GSAP, pausa o movimiento reducido queda estático. */
+/* V14: portada con el logo Savage cromado como protagonista.
+   Al hacer scroll el destello recorre el cromo (background-position de la
+   capa de brillo), el logo gira en 3D, escala y sale hacia arriba para dejar
+   paso al muro #drop. Todo cuelga de SavageMov; sin GSAP, pausa o movimiento
+   reducido el logo queda quieto y cromado. */
 (() => {
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const inicio = $('#inicio');
-  const marco = inicio && $('.portada__marco', inicio);
-  let capas = [];
-  let frames = [];
-  let actual = -1;
-  let portadaLista = false;
+  const inicio = document.getElementById('inicio');
+  const marca = inicio && inicio.querySelector('.portada__marca');
+  if (!inicio || !marca || !window.SavageMov) return;
 
-  /* ---------- E2 · Frames de prendas y fits ---------- */
-  function fotoSrc(f) {
-    return f && (f.g || f.s) || '';
-  }
+  const BRILLO_INICIAL = -80;
+  const BRILLO_FINAL = 220;
 
-  function baseFoto(src) {
-    return String(src || '').split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
-  }
-
-  function fitNombre(f) {
-    const m = baseFoto(fotoSrc(f)).match(/^fit-(\d+)/);
-    return m ? `Fit ${m[1]}` : 'Fit';
-  }
-
-  function leerFrames() {
-    if (!marco || typeof PRODUCTS === 'undefined' || typeof PORTADA === 'undefined' || typeof FITS === 'undefined') return;
-    const prendas = [], fits = [];
-    const vistas = new Set();
-    const agregar = (f, alt, esFit = false) => {
-      const src = fotoSrc(f);
-      if (!src || vistas.has(src) || /fit-(01|02|03|04|10)(?:-|\.)/.test(src)) return;
-      vistas.add(src);
-      (esFit ? fits : prendas).push({ src, alt: alt || 'Fotografía de Savage Bolivia' });
-    };
-
-    const configurada = PORTADA.actos?.portada?.prenda && typeof ALL !== 'undefined' ? ALL[PORTADA.actos.portada.prenda] : null;
-    if (configurada?.fotos?.[0]) agregar(configurada.fotos[0], configurada.name);
-    else if (PORTADA.foto1) agregar(PORTADA.foto1, 'Fotografía de portada Savage');
-    PRODUCTS.forEach(p => agregar(p.fotos?.[0], p.name));
-    FITS.filter(f => /^fit-(05|34|48)(?:-|$)/.test(baseFoto(fotoSrc(f)))).forEach(f => agregar(f, fitNombre(f), true));
-
-    // Si el catálogo tiene pocas prendas, se usan sus otras fotos reales para
-    // llegar a cuatro frames sin inventar imágenes ni textos.
-    if (prendas.length + fits.length < 4) {
-      PRODUCTS.forEach(p => (p.fotos || []).slice(1).forEach(f => agregar(f, p.name)));
-    }
-    const combinados = [];
-    for (let i = 0; i < Math.max(prendas.length, fits.length) && combinados.length < 6; i++) {
-      if (i < prendas.length) combinados.push(prendas[i]);
-      if (i < fits.length && combinados.length < 6) combinados.push(fits[i]);
-    }
-    frames = combinados;
-    if (!frames.length) {
-      const img = $('.portada__foto--actual', marco);
-      if (img?.getAttribute('src')) frames.push({ src: img.getAttribute('src'), alt: img.alt });
-    }
-  }
-
-  function pintar(i, animar = true) {
-    if (!capas.length || !frames.length) return;
-    i = Math.max(0, Math.min(frames.length - 1, i));
-    const frame = frames[i];
-    const visible = capas[0];
-    const siguiente = capas[1];
-    actual = i;
-    if (!animar || !window.gsap) {
-      visible.src = frame.src;
-      visible.alt = frame.alt;
-      if (window.gsap) window.gsap.set(siguiente, { opacity: 0 });
-      return;
-    }
-    gsap.killTweensOf(capas);
-    siguiente.src = frame.src;
-    siguiente.alt = '';
-    siguiente.setAttribute('aria-hidden', 'true');
-    gsap.set(visible, { opacity: 1 });
-    gsap.set(siguiente, { opacity: 0 });
-    gsap.to(siguiente, {
-      opacity: 1,
-      duration: .08,
-      ease: 'none',
-      onComplete() {
-        visible.src = frame.src;
-        visible.alt = frame.alt;
-        gsap.set(visible, { opacity: 1 });
-        gsap.set(siguiente, { opacity: 0 });
-      },
-    });
-  }
-
-  function registrarPortada() {
-    if (!window.SavageMov || !inicio || !capas.length) return;
+  function iniciarPortada() {
+    if (!window.gsap || !window.ScrollTrigger) return;
     SavageMov.registrar('portada', {
       montar() {
-        if (frames.length < 2) return;
-        const estado = { progreso: 0 };
-        gsap.to(estado, {
-          progreso: 1,
-          ease: 'none',
+        // En reposo (progreso 0) manda el destello en bucle de CSS; al
+        // empezar el scroll, GSAP toma el background-position con scrub.
+        const aplicar = p => {
+          marca.style.setProperty('--brillo', `${(BRILLO_INICIAL + (BRILLO_FINAL - BRILLO_INICIAL) * p).toFixed(2)}%`);
+          inicio.classList.toggle('portada--scrub', p > 0.002);
+        };
+        aplicar(0);
+        gsap.set(marca, {
+          transformPerspective: 1400,
+          transformOrigin: '50% 45%',
+          rotationX: 0,
+          rotationY: 0,
+          scale: 1,
+          y: 0,
+          opacity: 1,
+        });
+
+        const linea = gsap.timeline({
+          defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: inicio,
             start: 'top top',
             end: 'bottom bottom',
             scrub: true,
             invalidateOnRefresh: true,
-            onUpdate() {
-              const i = Math.min(frames.length - 1, Math.floor(estado.progreso * frames.length));
-              if (i !== actual) pintar(i);
+            onUpdate(self) {
+              aplicar(self.progress);
+            },
+            onRefresh(self) {
+              aplicar(self.progress);
             },
           },
         });
+
+        // Giro 3D suave durante todo el tramo.
+        linea.to(marca, { rotationX: 25, rotationY: 7, duration: 1 }, 0);
+        // Escala de 1 a 1.15 (1.06 en móvil, para no cortarse a los lados) y,
+        // en el último tercio, sale hacia arriba y se funde.
+        const movil = SavageMov.esMovil();
+        if (movil) gsap.set(marca, { transformOrigin: '50% 30%' });
+        linea.to(marca, { scale: movil ? 1.06 : 1.15, duration: 0.68 }, 0);
+        linea.to(marca, { y: '-38vh', opacity: 0, duration: 0.32, ease: 'power1.in' }, 0.68);
       },
       desmontar() {
-        if (window.gsap) gsap.set(capas, { clearProps: 'opacity' });
-        pintar(0, false);
+        inicio.classList.remove('portada--scrub');
+        marca.style.removeProperty('--brillo');
+        if (window.gsap) gsap.set(marca, { clearProps: 'transform,opacity' });
       },
     });
   }
 
-  function iniciarPortada() {
-    if (!marco || portadaLista) return;
-    portadaLista = true;
-    capas = $$('.portada__foto', marco);
-    if (capas.length < 2) {
-      const siguiente = document.createElement('img');
-      siguiente.className = 'portada__foto portada__foto--siguiente';
-      siguiente.alt = '';
-      siguiente.setAttribute('aria-hidden', 'true');
-      marco.appendChild(siguiente);
-      capas = $$('.portada__foto', marco);
-    }
-    leerFrames();
-    pintar(0, false);
-    registrarPortada();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarPortada, { once: true });
+  } else {
+    iniciarPortada();
   }
-
-  // tienda.js avisa cuando el catálogo ya tiene datos; así no se esperan
-  // temporizadores ni se usan datos de demostración para construir los frames.
-  window.SavagePortada = {
-    actualizar() {
-      if (!portadaLista) return;
-      leerFrames();
-      pintar(Math.max(0, actual), false);
-      registrarPortada();
-    },
-  };
-
-  if (document.readyState === 'complete') iniciarPortada();
-  else document.addEventListener('DOMContentLoaded', iniciarPortada, { once: true });
 })();

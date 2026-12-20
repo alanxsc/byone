@@ -318,6 +318,23 @@ const servidor = http.createServer((q, r) => {
 
     // ---------- Sin errores de página en las dos páginas ----------
     ok('v2', 'sin errores de página en las dos páginas', errores.length === 0 && erroresPi.length === 0, [...errores, ...erroresPi].join(' | '));
+
+    // ---------- Portada con el logo cromado (V14) ----------
+    // Sin frames de fotos en #inicio; el logo es una máscara con degradado metálico
+    const portada = await pi.evaluate(() => {
+      const ini = document.getElementById('inicio');
+      const marca = ini && ini.querySelector('.portada__cromo');
+      const cs = marca && getComputedStyle(marca);
+      return {
+        fotos: ini ? ini.querySelectorAll('img, figure, [data-pie]').length : -1,
+        mascara: cs ? (cs.maskImage || cs.webkitMaskImage || '') : '',
+        fondo: cs ? cs.backgroundImage : '',
+        etiqueta: marca ? marca.getAttribute('aria-label') : null,
+      };
+    });
+    ok('v2', 'la portada no tiene frames de fotos y muestra el logo cromado',
+      portada.fotos === 0 && /logo-savage/.test(portada.mascara) && /gradient/.test(portada.fondo) && portada.etiqueta === 'Savage',
+      JSON.stringify(portada));
   }
 
   await b.close(); servidor.close();
