@@ -286,20 +286,23 @@ del grano (3, posterior en el DOM) y la sombra (4) */
   height: 17vw;
 }
 
-/* Móvil (≤ 640 px): como máximo 1 sigilo por sección. El movimiento (la
-   mitad del recorrido y sin rotación) lo decide js/animaciones/sigilos.js.
-   El sigilo que queda (el primero de cada capa) se ubica donde se nota:
-   esquinas superiores libres o franjas de padding, parcialmente fuera. */
+/* Móvil (≤ 640 px): hasta 3 sigilos por sección (V13, DS-19). El movimiento
+   completo —recorrido y rotación, igual que en escritorio— lo decide
+   js/animaciones/sigilos.js. Los que vuelven se ubican en esquinas y franjas
+   de padding, parcialmente fuera del cuadro, para no tapar el texto ni los
+   botones; .sf recorta lo que sobresale y así no hay scroll horizontal. */
 @media (max-width: 640px) {
-  .sf__s:nth-child(n+2) {
+  .sf__s:nth-child(n+4) {
     display: none;
   }
 
   #inicio .sf__s--3 {
-    top: 52%;
-    right: -25vw;
-    width: 75vw;
-    height: 24vw;
+    /* V13: arriba a la derecha, junto al margen libre de la portada, para no
+       cruzar el botón «Ver la tienda» ni la bajada. */
+    top: 4%;
+    right: -22vw;
+    width: 66vw;
+    height: 22vw;
   }
 
   #drop .sf__s--4 {
@@ -308,6 +311,16 @@ del grano (3, posterior en el DOM) y la sombra (4) */
     right: -12vw;
     width: 45vw;
     height: 45vw;
+  }
+
+  /* V13: el segundo sigilo de Drop vuelve en móvil; se pega al borde derecho
+     para no cruzar el texto de los paneles del muro. */
+  #drop .sf__s--2 {
+    bottom: -10vw;
+    right: -10vw;
+    left: auto;
+    width: 18vw;
+    height: 64vw;
   }
 
   #fits .sf__s--1 {
@@ -319,6 +332,22 @@ del grano (3, posterior en el DOM) y la sombra (4) */
   #catalogo .sf__s--3 {
     width: 70vw;
     height: 22vw;
+  }
+
+  /* V13: #categorias no tenía medidas de sus sigilos (quedaban en 0×0).
+     Solo en móvil se ubican en esquinas opuestas, detrás de las tarjetas. */
+  #categorias .sf__s--1 {
+    top: -4vw;
+    right: -18vw;
+    width: 44vw;
+    height: 44vw;
+  }
+
+  #categorias .sf__s--2 {
+    bottom: -8vw;
+    left: -18vw;
+    width: 52vw;
+    height: 52vw;
   }
 
   #tienda .sf__s--1 {
@@ -337,5 +366,25 @@ del grano (3, posterior en el DOM) y la sombra (4) */
     left: -10vw;
     width: 80vw;
     height: 16vw;
+  }
+
+  /* V13: el segundo sigilo de Pedidos vuelve y se pasa al borde derecho para
+     no tapar el botón ni la columna de texto. */
+  #pedidos .sf__s--2 {
+    bottom: -12vw;
+    right: -10vw;
+    left: auto;
+    width: 18vw;
+    height: 60vw;
+  }
+
+  /* V13: el segundo sigilo del pie vuelve al margen derecho, lejos de los
+     enlaces (que en móvil van en una sola columna a la izquierda). */
+  #pie .sf__s--3 {
+    top: 30%;
+    right: -20vw;
+    left: auto;
+    width: 58vw;
+    height: 18vw;
   }
 }

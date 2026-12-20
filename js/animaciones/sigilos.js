@@ -17,6 +17,11 @@
    para que el movimiento se mida por pantalla. En la capa fija .fondo el
    movimiento sigue al scroll total de la página.
 
+   V13 (DS-19): el celular recupera la animación completa. Ya no hay versión
+   recortada: el recorrido (data-prof) y la rotación son los mismos que en
+   escritorio, también a 390 px. El rango de scroll en móvil sigue siendo el
+   completo (ver rangoDe).
+
    Todo cuelga del núcleo de W07 (SavageMov.registrar): al pausar, con
    movimiento reducido o al cambiar de breakpoint, el ctx.revert() del núcleo
    revierte los triggers y los estilos inline, y los sigilos quedan visibles
@@ -65,12 +70,15 @@
   }
 
   /* data-prof es un factor de profundidad: el signo marca el sentido y el
-     valor el recorrido (yPercent dentro de ±30; en móvil, a la mitad y sin
-     rotación). El alambre de púas (--5) además se desliza en xPercent. */
-  function ajustesDe(sig, moviles) {
+     valor el recorrido (yPercent dentro de ±30). La rotación acompaña al
+     recorrido. V13: mismas fuerzas en móvil y en escritorio; a 390 px se
+     probó el recorrido completo y no se ve exagerado, así que no se aplica
+     el mínimo de 0.8 × prof. El alambre de púas (--5) además se desliza en
+     xPercent. */
+  function ajustesDe(sig) {
     const prof = parseFloat(sig.dataset.prof) || 0;
-    const fuerza = moviles ? prof / 2 : prof;
-    const giro = moviles ? 0 : Math.sign(prof) * Math.min(15, 6 + Math.abs(prof) * 9);
+    const fuerza = prof;
+    const giro = Math.sign(prof) * Math.min(15, 6 + Math.abs(prof) * 9);
     const alambre = sig.classList.contains('sf__s--5');
     return {
       desde: {
@@ -124,7 +132,7 @@
         });
 
         sigils.forEach((sig) => {
-          const m = ajustesDe(sig, moviles);
+          const m = ajustesDe(sig);
           tl.fromTo(sig, m.desde, { ...m.hasta, ease: 'none', duration: 1 }, 0);
         });
       });

@@ -92,7 +92,6 @@
     if (centros.length !== paneles.length) recalcular();
     const vh = innerHeight || 1;
     const centroViewport = vh / 2;
-    const movil = esMovil();
     let cercano = Infinity;
     let activo = null;
 
@@ -100,7 +99,9 @@
       const distancia = ((centros[i] || 0) - scrollY - centroViewport) / vh;
       const limitada = clamp(distancia, -1, 1);
       const absoluta = Math.min(1.5, Math.abs(distancia));
-      const rotacion = limitada * (movil ? 10 : 25);
+      // V13 (DS-19): la misma curva de 25° en móvil y escritorio. A 390 px
+      // los paneles no se cortan feo, así que no hace falta bajar a 20°.
+      const rotacion = limitada * 25;
       const escala = 1 - Math.min(.1, absoluta * .1);
       panel.style.transform = `perspective(1200px) rotateX(${rotacion.toFixed(2)}deg) scale(${escala.toFixed(3)})`;
       panel.style.transformOrigin = distancia < 0 ? '50% 100%' : '50% 0%';

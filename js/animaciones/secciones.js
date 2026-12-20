@@ -8,7 +8,8 @@
    - E7 #grupo: sobre papel, la foto chica del centro crece hasta llenar la
      pantalla y empuja las palabras «Únete» / «al grupo» hacia los lados; al
      final se oscurece el velo de la foto y aparecen la bajada y el botón.
-     En móvil, sin pin: aparecen la foto y el cierre al entrar.
+     V13 (DS-19): igual en móvil y escritorio, con pin + scrub; el alto del
+     pin se mide con innerHeight para que la barra de direcciones no lo rompa.
    - E8 #pedidos (inicio): la foto de fondo pasa de nítida a desenfocada
      (blur(14px), solo en este tramo) con el scroll.
 
@@ -43,7 +44,11 @@
     if (!ancho || !alto) return 1;
     const sx = (2 * Math.max(cx, window.innerWidth - cx)) / ancho;
     const sy = (2 * Math.max(cy, window.innerHeight - cy)) / alto;
-    return Math.max(sx, sy);
+    // V13: en móvil se añade un 2 % para que el redondeo de píxeles no deje
+    // una franja de 1 px al descubierto al final del pin. En escritorio queda
+    // exactamente el factor de siempre.
+    const holgura = SavageMov.esMovil() ? 1.02 : 1;
+    return Math.max(sx, sy) * holgura;
   }
 
   const definicion = {
@@ -109,28 +114,13 @@
         const boton = $('.grupo__boton', grupo);
         const cierre = [bajada, boton].filter(Boolean);
 
-        if (SavageMov.esMovil()) {
-          // Móvil: sin pin. La foto aparece creciendo y el cierre al entrar.
-          if (foto) {
-            gsap.fromTo(foto,
-              { scale: 0.86 },
-              {
-                scale: 1, duration: 0.8, ease: 'power2.out',
-                scrollTrigger: { trigger: grupo, start: 'top 85%', once: true },
-              });
-          }
-          if (cierre.length) {
-            gsap.fromTo(cierre,
-              { y: 24, opacity: 0 },
-              {
-                y: 0, opacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.1,
-                scrollTrigger: { trigger: grupo, start: 'top 80%', once: true },
-              });
-          }
-        } else if (foto && pals.length === 2 && cierre.length) {
-          // Escritorio: pin + scrub. Sobre papel, la foto crece hasta cubrir la
-          // pantalla y empuja las palabras grises; luego oscurece su velo y
-          // sube el cierre en alto contraste (blanco + cápsula clara).
+        if (foto && pals.length === 2 && cierre.length) {
+          // V13 (DS-19): mismo pin + scrub en móvil y escritorio. Sobre papel,
+          // la foto crece hasta cubrir la pantalla y empuja las palabras
+          // grises; luego oscurece su velo y sube el cierre en alto contraste
+          // (blanco + cápsula clara). El tramo del pin se mide con innerHeight
+          // (no con vh) para que la barra de direcciones del móvil no lo
+          // descuadre; core.js además ignora esos resizes.
           if (bajada) {
             gsap.set(bajada, { color: '#f4f2ef', textShadow: '0 1px 12px rgba(0, 0, 0, .75)' });
           }
@@ -142,7 +132,7 @@
             scrollTrigger: {
               trigger: grupo,
               start: 'top top',
-              end: '+=120%',
+              end: () => '+=' + Math.round(window.innerHeight * 1.2),
               pin: true,
               scrub: 0.8,
               invalidateOnRefresh: true,

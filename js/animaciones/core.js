@@ -147,6 +147,10 @@
 
     if (tieneGsap()) {
       window.gsap.registerPlugin(window.ScrollTrigger);
+      // V13 (DS-19): al aparecer o esconderse la barra de direcciones del
+      // celular, ScrollTrigger no recalcula los pins (evita saltos). Lenis
+      // sigue sin activarse en móvil (ver iniciarLenis).
+      window.ScrollTrigger.config({ ignoreMobileResize: true });
     }
 
     estadoMovil = esMovil();
