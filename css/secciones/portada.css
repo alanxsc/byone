@@ -4,10 +4,6 @@
    cromo, el logo gira en 3D, escala y sale hacia arriba (portada.js).
    E1 (apertura) vive aquí; el resto de las secciones conserva sus reglas. */
 
-.cab {
-  --papel-tex: url(../../img/sigilos/fondo/textura-luz.svg);
-}
-
 .indice li:not(.papel) a {
   opacity: .88;
   text-shadow: 0 1px 12px rgba(8, 8, 8, .85);
@@ -22,9 +18,10 @@
   height: 180svh;
   min-height: 180svh;
   overflow-x: clip;
-  --papel-tex: url(../../img/sigilos/fondo/textura-luz.svg);
   background-color: var(--papel);
-  background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), var(--papel-tex);
+  /* url() directo: una url() relativa dentro de --papel-tex se resuelve donde
+     se usa (estilos.css), y en un subdirectorio (GitHub Pages) daba 404. */
+  background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), url(../../img/sigilos/fondo/textura-luz.svg);
   background-size: auto, 900px;
   color: var(--tinta);
 }
