@@ -1,1 +1,294 @@
-/* V15: cursor y toque (se llena en V15). */
+/* ==========================================================================
+   V15 — Cursor cromado y presión táctil.
+   La capa no intercepta eventos: el cursor del sistema y el foco siguen igual.
+   Ronda 2: cromo de alto contraste, púas SVG tipo garra y toque de 92 px.
+   ========================================================================== */
+
+.cur {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.cur.cur--vivo { display: block; }
+.cur,
+.cur *,
+.cur *::before,
+.cur *::after { pointer-events: none; }
+
+html.pausa .cur,
+html.pausa .cur * { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cur,
+  .cur * { display: none !important; }
+}
+
+/* Defs compartidas de las púas SVG (gradiente cromado y forma de garra). */
+.cur-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* El canvas usa DPR real limitado a 2; las espinas se pintan en px CSS. */
+.cur-lienzo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Anillo: el JS mueve el centro con transform; el cambio de tamaño es CSS. */
+.cur-anillo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    width .25s cubic-bezier(.23, 1, .32, 1),
+    height .25s cubic-bezier(.23, 1, .32, 1),
+    opacity .2s ease;
+}
+
+.cur-anillo.on { opacity: 1; }
+.cur-anillo.grande { width: 64px; height: 64px; }
+
+.cur-anillo__giro {
+  position: absolute;
+  inset: 0;
+}
+
+.cur-anillo.grande .cur-anillo__giro {
+  animation: cur-rotar 9s linear infinite;
+}
+
+@keyframes cur-rotar {
+  to { transform: rotate(360deg); }
+}
+
+.cur-anillo__aro {
+  position: absolute;
+  inset: 0;
+  /* Halo especular del aro cromado. */
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .3));
+}
+
+/* Aro cromado: degradado cónico con picos #ffffff/#2a2a2a recortado en 2 px. */
+.cur-cromo {
+  border-radius: 50%;
+  background: conic-gradient(from 205deg,
+    #ffffff 0deg, #2a2a2a 28deg, #f2f4f6 66deg, #2a2a2a 104deg,
+    #e4e8eb 142deg, #2a2a2a 180deg, #ffffff 218deg, #2a2a2a 256deg,
+    #dde1e5 294deg, #2a2a2a 328deg, #ffffff 360deg);
+  -webkit-mask: radial-gradient(closest-side,
+    transparent calc(100% - 2px), #000 calc(100% - 2px),
+    #000 100%, transparent calc(100% + 1px));
+  mask: radial-gradient(closest-side,
+    transparent calc(100% - 2px), #000 calc(100% - 2px),
+    #000 100%, transparent calc(100% + 1px));
+}
+
+/* Cuatro púas tipo garra de sigilo (17 px), solidarias al giro del aro. */
+.cur-pua {
+  position: absolute;
+  width: 7px;
+  height: 17px;
+  opacity: 0;
+  transition: opacity .25s ease;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, .35));
+}
+
+.cur-anillo.grande .cur-pua { opacity: 1; }
+
+.cur-pua--n {
+  left: 50%;
+  bottom: calc(100% + 4px);
+  margin-left: -3.5px;
+}
+
+.cur-pua--s {
+  left: 50%;
+  top: calc(100% + 4px);
+  margin-left: -3.5px;
+  transform: rotate(180deg);
+}
+
+.cur-pua--e {
+  top: 50%;
+  left: calc(100% + 4px);
+  margin-top: -8.5px;
+  transform: rotate(90deg);
+}
+
+.cur-pua--o {
+  top: 50%;
+  right: calc(100% + 4px);
+  margin-top: -8.5px;
+  transform: rotate(-90deg);
+}
+
+/* Punto de 5 px pegado al puntero, sin inercia. */
+.cur-punto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 7px rgba(255, 255, 255, .55);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.cur.cur--dentro .cur-punto { opacity: 1; }
+
+/* Onda de clic: 64 px, escala 0 → 1.6 y desvanecimiento en 450 ms. */
+.cur-onda {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+}
+
+.cur-onda__int {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .3));
+}
+
+.cur-onda.on .cur-onda__int {
+  animation: cur-onda 450ms cubic-bezier(.23, 1, .32, 1) forwards;
+}
+
+@keyframes cur-onda {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* Toque: aro cromado de 92 px que se expande, destello central de 12 px
+   y seis púas SVG afiladas que salen en estrella desde el dedo. */
+.cur-tacto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92px;
+  height: 92px;
+}
+
+.cur-tacto__int {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .45));
+}
+
+.cur-tacto.on .cur-tacto__int { opacity: 1; }
+
+/* Aro cromado de 2 px con alto contraste (#ffffff / #9a9a9a / #222222). */
+.cur-tacto__aro {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  background: conic-gradient(from 210deg,
+    #ffffff 0deg, #9a9a9a 55deg, #222222 110deg, #ffffff 165deg,
+    #9a9a9a 220deg, #222222 275deg, #ffffff 330deg, #9a9a9a 360deg);
+  -webkit-mask: radial-gradient(closest-side,
+    transparent calc(100% - 2px), #000 calc(100% - 2px),
+    #000 100%, transparent calc(100% + 1px));
+  mask: radial-gradient(closest-side,
+    transparent calc(100% - 2px), #000 calc(100% - 2px),
+    #000 100%, transparent calc(100% + 1px));
+}
+
+.cur-tacto.on .cur-tacto__aro {
+  /* La expansión ease-out; el desvanecimiento lineal durante los 500 ms,
+     para que el aro se vea durante todo el efecto (no solo al inicio). */
+  animation:
+    cur-tacto-aro 500ms cubic-bezier(.23, 1, .32, 1) forwards,
+    cur-tacto-op 500ms linear forwards;
+}
+
+@keyframes cur-tacto-aro {
+  from { transform: scale(.3); }
+  to { transform: scale(1); }
+}
+
+/* Destello central de 12 px desde el que proyectan las púas. */
+.cur-tacto__destello {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle,
+    #ffffff 0%, rgba(255, 255, 255, .65) 45%, rgba(255, 255, 255, 0) 72%);
+}
+
+.cur-tacto.on .cur-tacto__destello {
+  animation: cur-tacto-destello 500ms ease-out forwards;
+}
+
+@keyframes cur-tacto-destello {
+  from { transform: scale(.4); opacity: 1; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+
+/* Seis púas SVG de 21 px (base 4 px afilando a punta) en estrella. */
+.cur-tacto__pua {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 21px;
+  margin-left: -4px;
+  margin-top: -10.5px;
+  opacity: 0;
+}
+
+.cur-tacto.on .cur-tacto__pua {
+  animation:
+    cur-tacto-pua 500ms cubic-bezier(.23, 1, .32, 1) forwards,
+    cur-tacto-op 500ms linear forwards;
+}
+
+@keyframes cur-tacto-pua {
+  from { transform: rotate(var(--g)) translateY(-6px) scaleY(.25); }
+  to { transform: rotate(var(--g)) translateY(-50px) scaleY(1); }
+}
+
+@keyframes cur-tacto-op {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Presión táctil: scale individual para no pisar las transforms de GSAP. */
+@media (hover: none), (pointer: coarse) {
+  .cur-apretado { scale: .96; }
+}
+
+html.pausa .cur-apretado { scale: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cur-apretado { scale: none !important; }
+  .cur-anillo__giro,
+  .cur-onda__int,
+  .cur-tacto__aro,
+  .cur-tacto__destello,
+  .cur-tacto__pua { animation: none !important; }
+}
