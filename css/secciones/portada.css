@@ -1,9 +1,9 @@
-/* Portada E2: papel claro, foto enmarcada al centro y el logo SAVAGE gigante
-   cortado por el borde de abajo, detrás de la foto. E1 y E3 viven aquí; el
-   resto de las secciones conserva sus reglas. */
+/* Portada E2: marco de foto al centro y el logo SAVAGE gigante cortado por el
+   borde de abajo, detrás de la foto. E1 y E3 viven aquí; el resto de las
+   secciones conserva sus reglas. V12: la portada va sobre negro. */
 
 .cab {
-  --papel-tex: url(../../img/sigilos/fondo/textura-tinta.svg);
+  --papel-tex: url(../../img/sigilos/fondo/textura-luz.svg);
 }
 
 .indice li:not(.papel) a {
@@ -17,7 +17,7 @@
 #inicio {
   min-height: 100svh;
   overflow-x: clip;
-  --papel-tex: url(../../img/sigilos/fondo/textura-tinta.svg);
+  --papel-tex: url(../../img/sigilos/fondo/textura-luz.svg);
   background-color: var(--papel);
   background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), var(--papel-tex);
   background-size: auto, 900px;
@@ -41,8 +41,8 @@
   height: 52vh;
   aspect-ratio: 3 / 4;
   padding: 10px;
-  background: #e7e4e0;
-  box-shadow: 0 30px 80px rgb(0 0 0 / .18);
+  background: #171614;
+  box-shadow: 0 30px 80px rgb(0 0 0 / .55);
   z-index: 2;
 }
 #inicio .portada__marco img {
@@ -62,7 +62,8 @@
   pointer-events: none;
 }
 
-/* Logo gigante, cortado abajo y con una perspectiva leve como el ECHO. */
+/* Logo gigante, cortado abajo y con una perspectiva leve como el ECHO.
+   V12: la imagen viene en negro; sobre el fondo negro se invierte. */
 #inicio .portada__marca {
   position: absolute;
   left: 50%;
@@ -74,6 +75,7 @@
   height: auto;
   z-index: 1;
   pointer-events: none;
+  filter: invert(1);
 }
 
 /* Lema, bajada y botón: a la izquierda, fuera de la franja del logo */
@@ -118,7 +120,7 @@
   color: var(--papel);
 }
 
-/* Pie de foto: chip de papel bajo el marco, legible sobre las letras del logo. */
+/* Pie de foto: chip bajo el marco, legible sobre las letras del logo. */
 #inicio .pie-foto {
   position: absolute;
   left: 50%;
@@ -129,11 +131,11 @@
   z-index: 3;
   margin: 0;
   padding: 3px 10px;
-  background: var(--papel);
+  background: rgba(8, 8, 8, .92);
   font: 400 12px var(--f-mono);
   letter-spacing: .02em;
   text-align: center;
-  color: #4a4845;
+  color: var(--sobre-foto);
   white-space: nowrap;
   opacity: 1;
   visibility: visible;
@@ -370,86 +372,4 @@ html.saliendo .apertura {
   opacity: 0;
   transform: translateY(-4%);
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ==========================================================================
-   V06 · E3 portal en cápsula vertical DROP
-   ========================================================================== */
-
-/* Sin movimiento: franja de papel con la cápsula estática y degradado a negro. */
-#portal {
-  position: relative;
-  height: auto;
-  min-height: calc(70svh + var(--cab));
-  overflow: hidden;
-  padding-top: var(--cab);
-  background: linear-gradient(to bottom, #f3f1ef 0%, #f3f1ef 46%, #080808 100%);
-}
-.portal__escena {
-  position: relative;
-  width: 100%;
-  height: auto;
-  min-height: 60svh;
-  display: grid;
-  place-items: center;
-  padding: 24px 0;
-}
-.portal__capsula {
-  position: relative;
-  z-index: 2;
-  width: 14vw;
-  height: 60vh;
-  border-radius: 999px;
-  background: #080808;
-  color: var(--papel);
-  display: grid;
-  place-items: center;
-  transform-origin: 50% 50%;
-  will-change: transform;
-}
-.portal__drop {
-  writing-mode: vertical-rl;
-  font-family: var(--f-display);
-  font-weight: 700;
-  font-size: clamp(24px, 3vw, 48px);
-  line-height: 1;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.portal__velo {
-  display: none;
-}
-
-/* Con movimiento: la cápsula crece hasta tapar la pantalla; no usa pin. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.pausa) #portal {
-    height: 160vh;
-    min-height: 0;
-    overflow: clip;
-    padding-top: 0;
-    background: #f3f1ef;
-  }
-  html:not(.pausa) #portal .portal__escena {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    min-height: 0;
-    overflow: hidden;
-    padding-top: 0;
-  }
-  html:not(.pausa) #portal .portal__velo {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    background: #080808;
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .portal__drop {
-    font-size: 24px;
-  }
 }

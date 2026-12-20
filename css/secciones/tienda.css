@@ -46,8 +46,23 @@
   margin-top: 0.12em;
 }
 
+/* V12 · el manifiesto va sobre negro. js/animaciones/secciones.js pinta
+   .m-palabra con tinta oscura (rgba(20,19,18,.25) → #141312) y esos colores
+   viven en JS, que no se toca en esta ficha: aquí se ganan con !important y
+   el revelado palabra por palabra se reproduce con opacidad, a la misma
+   velocidad de entrada que el color del script. Fuera de rango (sin soporte
+   de animation-timeline) la animación dura 0 s y deja la palabra en opacidad
+   1, así que nunca se queda un texto fantasma. */
 #manifiesto .m-palabra {
-  color: var(--tinta);
+  color: var(--blanco) !important;
+  animation: m-revela linear both;
+  animation-timeline: view();
+  animation-range: 0% 35%;
+}
+
+@keyframes m-revela {
+  from { opacity: .22; }
+  to { opacity: 1; }
 }
 
 #manifiesto .m-foto {
@@ -82,6 +97,7 @@
 @media (prefers-reduced-motion: reduce) {
   #manifiesto .m-palabra {
     color: var(--tinta) !important;
+    animation: none;
   }
 
   #manifiesto .m-foto img {
@@ -91,6 +107,7 @@
 
 html.pausa #manifiesto .m-palabra {
   color: var(--tinta) !important;
+  animation: none;
 }
 
 html.pausa #manifiesto .m-foto img {
@@ -158,6 +175,9 @@ html.pausa #manifiesto .m-foto img {
   height: 22px;
   margin-bottom: 12px;
   background: url('../../img/sigilos/sigilo-divisor.svg') left center / contain no-repeat;
+  /* V12: el SVG usa currentColor y como imagen externa se pinta en negro;
+     sobre la hoja negra se invierte a claro. */
+  filter: invert(1);
   opacity: .8;
 }
 
@@ -277,6 +297,8 @@ html.pausa #manifiesto .m-foto img {
   width: 28px;
   height: 28px;
   background: url('../../img/sigilos/sigilo-esquina.svg') center / contain no-repeat;
+  /* V12: como el divisor, la garra viene en negro y sobre negro se invierte */
+  filter: invert(1);
   opacity: 0;
   pointer-events: none;
   transition: opacity .3s var(--curva);
@@ -403,23 +425,26 @@ body[data-pagina="catalogo"] .hoja__in {
 }
 
 /* V04: el catálogo es una hoja clara incluso cuando escena.js no encuentra
-   tramos [data-acto] y no puede calcular el contraste de la cabecera. */
+   tramos [data-acto] y no puede calcular el contraste de la cabecera.
+   V12: la hoja es negra; la textura pasa a ser la de luz y el borde inferior
+   a línea clara. */
 body[data-pagina="catalogo"] .cab {
   color: var(--tinta);
-  background: var(--papel) url(../../img/sigilos/fondo/textura-tinta.svg) 0 0 / 900px;
-  border-bottom: 1px solid rgba(0,0,0,.08);
+  background: var(--papel) url(../../img/sigilos/fondo/textura-luz.svg) 0 0 / 900px;
+  border-bottom: 1px solid var(--linea);
 }
 
 body[data-pagina="catalogo"] .cab::after {
   opacity: 0;
 }
 
+/* V12: sin cabecias sobre papel, se ve siempre el logo blanco. */
 body[data-pagina="catalogo"] .cab .logo-claro {
-  display: none;
+  display: block;
 }
 
 body[data-pagina="catalogo"] .cab .logo-oscuro {
-  display: block;
+  display: none;
 }
 
 body[data-pagina="catalogo"] .cab .cab__bolsa {
@@ -435,7 +460,7 @@ body[data-pagina="catalogo"] #pausaFija {
   position: static;
   align-self: flex-end;
   padding: 6px 10px;
-  background: var(--papel) url(../../img/sigilos/fondo/textura-tinta.svg) 0 0 / 900px;
+  background: var(--papel) url(../../img/sigilos/fondo/textura-luz.svg) 0 0 / 900px;
   color: var(--tinta);
   border: 1px solid var(--linea);
   text-shadow: none;
@@ -445,11 +470,13 @@ body[data-pagina="catalogo"] #pausaFija::before {
   display: none;
 }
 
-/* Contenedor del título: hace el corte por abajo con overflow: clip y deja
-   la línea inferior que ancla el corte. El tamaño de la palabra va en el
-   contenedor para que el padding superior (en em) escale con ella y proteja
-   el acento de la Á, que en Oswald 700 sobresale ~0.2em sobre la caja de
-   línea y se cortaría si el padding no acompañara al título. */
+/* Contenedor del título. V12: la palabra CATÁLOGO se ve COMPLETA (la ficha pide
+   el título del catálogo entero), así que se quita el recorte por abajo del
+   corte de V04 y el padding acompaña a las letras. El overflow: clip se
+   conserva porque además evita que el título ancho desborde en X la hoja en
+   móvil. El tamaño va en el contenedor para que el padding superior (en em)
+   escale con él y proteja el acento de la Á, que en Oswald 700 sobresale
+   ~0.2em sobre la caja de línea. */
 .catalogo__cab {
   overflow: clip;
   border-bottom: 1px solid var(--linea);
@@ -457,6 +484,7 @@ body[data-pagina="catalogo"] #pausaFija::before {
      (390 px) los 88 px harían salirse la palabra del contenedor. */
   font-size: min(clamp(88px, 19vw, 300px), 24.4cqw);
   padding-top: .25em;
+  padding-bottom: .12em;
 }
 
 .catalogo__titulo {
@@ -467,11 +495,7 @@ body[data-pagina="catalogo"] #pausaFija::before {
   line-height: .85;
   letter-spacing: -.02em;
   color: var(--tinta);
-  /* Corte sutil por abajo: el margen negativo sube el borde inferior del
-     contenedor .catalogo__cab sobre las letras y el clip del contenedor
-     recorta lo que sobresale (~0.1em, 12 % de la altura de las mayúsculas
-     en Oswald 700), dejando legibles la base de la L y las curvas de C, O y G. */
-  margin-bottom: -.055em;
+  margin-bottom: 0;
 }
 
 /* Subtítulo chico con la cantidad de prendas (lo pinta V03/V04 si existe;
@@ -507,7 +531,7 @@ body[data-pagina="catalogo"] #pausaFija::before {
   flex-direction: column;
   row-gap: 10px;
   padding-block: 12px 14px;
-  background: var(--papel) url(../../img/sigilos/fondo/textura-tinta.svg) 0 0 / 900px;
+  background: var(--papel) url(../../img/sigilos/fondo/textura-luz.svg) 0 0 / 900px;
   border-bottom: 1px solid var(--linea);
 }
 

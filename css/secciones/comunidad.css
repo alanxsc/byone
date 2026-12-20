@@ -2,15 +2,15 @@
 
 /* ==========================================================================
    E7 · Grupo de WhatsApp (#grupo)
-   Sobre papel, con palabras en gris medio grueso (.display--grueso) y la foto
-   al centro que crece hasta cubrir la pantalla al bajar.
+   V12: sobre negro, con palabras en gris claro grueso (.display--grueso) y la
+   foto al centro que crece hasta cubrir la pantalla al bajar.
    ========================================================================== */
 #grupo {
   position: relative;
   z-index: 2;
   isolation: isolate;
   background-color: var(--papel);
-  background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), url(../../img/sigilos/fondo/textura-tinta.svg);
+  background-image: linear-gradient(var(--papel-velo), var(--papel-velo)), url(../../img/sigilos/fondo/textura-luz.svg);
   background-size: auto, 900px;
   color: var(--tinta);
   min-height: 100svh;
@@ -21,7 +21,7 @@
   overflow: hidden;
 }
 
-/* Sobre papel los sigilos de #grupo van en tinta tenue (vence a sigilos.css) */
+/* Sobre negro los sigilos de #grupo van en blanco tenue (vence a sigilos.css) */
 body[data-pagina="inicio"] #grupo .sf__s {
   background-color: var(--tinta);
   opacity: .07;
@@ -73,7 +73,7 @@ body[data-pagina="inicio"] #grupo .sf__s {
   overflow: hidden;
   border-radius: 0;
   background: var(--negro-elevado);
-  outline: 1px solid rgba(20, 19, 18, .12);
+  outline: 1px solid rgba(244, 242, 239, .16);
 }
 
 #grupo .grupo__foto img {
@@ -291,7 +291,7 @@ body[data-pagina="inicio"] #pedidos .pedidos-wa__boton {
   padding: 0 28px;
   border-radius: 999px;
   background: var(--blanco);
-  color: var(--tinta);
+  color: var(--negro);
   font-weight: 600;
 }
 
@@ -456,6 +456,8 @@ html.pausa body[data-pagina="inicio"] #pedidos .pedidos-wa__foto {
   height: auto;
   pointer-events: none;
   user-select: none;
+  /* V12: la marca viene en negro y el pie es negro */
+  filter: invert(1);
 }
 
 /* En móvil compacta el aire vertical del pie para que, al final del scroll

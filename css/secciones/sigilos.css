@@ -85,11 +85,12 @@
   mask-image: url(../../img/sigilos/fondo/sigilo-fondo-5.svg);
 }
 
-/* Color según el fondo: tinta tenue sobre papel, blanco tenue sobre negro */
+/* Color según el fondo: en negro (V12: toda la web) van en blanco tenue */
 #inicio .sf__s,
 #manifiesto .sf__s,
 #catalogo .sf__s,
 #tienda .sf__s,
+#categorias .sf__s,
 #pedidos .sf__s,
 #pie .sf__s {
   background-color: var(--tinta);

@@ -3,16 +3,21 @@
    Dos materiales: foto oscura y papel blanco gastado. Sin color de acento.
    ========================================================================== */
 
+/* V12 · toda la web en negro: el «papel» es negro y la «tinta» es clara.
+   Se conservan los nombres de las variables para no reescribir cientos de
+   reglas; el valor de cada una es ahora el del material contrario.
+   Todas las zonas (portada, manifiesto, grupo, pie, rasgados y catálogo)
+   heredan de aquí, y las capas (ficha, bolsa, menú, modal) también. */
 :root {
-  --papel: #f3f1ef;
-  --superficie: #f8f7f5;
-  --superficie-2: #ebe8e5;
-  --superficie-3: #dfdbd7;
-  --tinta: #141312;
-  --texto: #3d3a37;
-  --apagado: #6a6662;
-  --linea: #dedad6;
-  --linea-fuerte: #c4bfba;
+  --papel: #080808;
+  --superficie: #121212;
+  --superficie-2: #1a1a1a;
+  --superficie-3: #262626;
+  --tinta: #f4f2ef;
+  --texto: #c9c6c2;
+  --apagado: #a6a29e;
+  --linea: #3a3733;
+  --linea-fuerte: #6f6b68;
   --noche: #0c0a09;
   --sobre-foto: #f3f1ef;
   --linea-foto: rgba(243, 241, 239, .5);
@@ -24,9 +29,11 @@
   --cab: 56px;
   --lado: 0px;              /* espacio del índice lateral (escritorio) */
   --salida: cubic-bezier(.22, 1, .36, 1);
-  --papel-tex: url(../img/sigilos/fondo/textura-tinta.svg);
-  --papel-velo: rgb(243 241 239 / .66);   /* dos tercios de papel sobre la textura de rayones */
-  color-scheme: light;
+  /* La textura sobre negro es la de luz; se declara aquí (hoja css/) para que
+     las secciones de css/secciones/ la resuelvan sin 404. */
+  --papel-tex: url(../img/sigilos/fondo/textura-luz.svg);
+  --papel-velo: rgb(8 8 8 / .66);        /* dos tercios de negro sobre la textura de rayones */
+  color-scheme: dark;
 }
 @media (min-width: 861px) {
   :root { --margen: 32px; --cab: 64px; --lado: 232px; }
@@ -100,8 +107,8 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   mask: url(../img/rasgado.svg) 0 100% / 1200px 100% repeat-x;
 }
 .rasgado--abajo::before, .rasgado--abajo::after { -webkit-mask-position: -437px 100%; mask-position: -437px 100%; }
-/* La fibra blanca asoma 3 px por encima del papel */
-.rasgado::before { background: #fff; }
+/* La fibra del rasgado asoma 3 px por encima: sobre negro va en gris oscuro */
+.rasgado::before { background: #3a3733; }
 .rasgado::after { top: 3px; background: var(--papel) var(--papel-tex) 0 0 / 900px; }
 
 /* ==========================================================================
@@ -120,8 +127,9 @@ html.abriendo .apertura { display: block; }
   color: var(--tinta);
 }
 .apertura__logo img { height: 100%; width: auto; max-width: 78vw; object-fit: contain; }
-.apertura__logo .vector { filter: brightness(0); }
-.apertura__logo .foto { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.25); height: 220%; }
+/* Sobre el negro de la apertura el logo negro se pinta en claro */
+.apertura__logo .vector { filter: brightness(0) invert(1); }
+.apertura__logo .foto { mix-blend-mode: screen; filter: grayscale(1) contrast(1.25); height: 220%; }
 .apertura__texto {
   font-weight: 800;
   font-size: clamp(28px, 6vw, 56px);
@@ -227,12 +235,14 @@ html.pausa .fondo__capa { transition: opacity .3s ease; }
 }
 .cab__logo { display: block; padding: 8px 0; }
 .cab__logo img { height: 22px; width: auto; }
-.logo-oscuro, .cab--papel .logo-claro { display: none; }
-.cab--papel .logo-oscuro { display: block; }
+/* V12: ninguna cabecera va sobre papel claro; siempre se ve el logo blanco. */
+.logo-oscuro { display: none; }
+.cab--papel .logo-claro { display: block; }
+.cab--papel .logo-oscuro { display: none; }
 .cab__bolsa {
   display: inline-flex; align-items: center; gap: 8px;
   height: 36px; padding: 0 14px;
-  background: var(--sobre-foto); color: var(--tinta);
+  background: var(--sobre-foto); color: var(--negro);
   font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
   transition: background-color .25s ease, color .25s ease, transform .1s ease;
 }
@@ -268,10 +278,11 @@ html.pausa .fondo__capa { transition: opacity .3s ease; }
   transition: opacity .3s ease, color .25s ease, background-color .25s ease, border-color .25s ease;
 }
 html.con-indice .indice { opacity: 1; pointer-events: auto; }
+/* V12: sin placas claras; la placa «papel» queda igual que la de foto */
 .indice.papel {
-  background: rgba(243, 242, 238, .90);
-  border-color: rgba(10, 10, 10, .12);
-  color: var(--tinta);
+  background: rgba(10, 10, 10, .90);
+  border-color: rgba(243, 242, 238, .14);
+  color: var(--sobre-foto);
 }
 .indice.foto {
   background: rgba(10, 10, 10, .82);
@@ -306,9 +317,9 @@ html.con-indice .indice { opacity: 1; pointer-events: auto; }
   transition: color .25s ease, background-color .25s ease, border-color .25s ease, opacity .3s ease;
 }
 .pausa-fija.pausa-fija--papel {
-  background: rgba(243, 242, 238, .92);
-  border-color: rgba(10, 10, 10, .14);
-  color: var(--tinta);
+  background: rgba(10, 10, 10, .92);
+  border-color: rgba(243, 242, 238, .16);
+  color: var(--sobre-foto);
 }
 .pausa-fija.pausa-fija--foto {
   background: rgba(10, 10, 10, .86);
@@ -431,7 +442,7 @@ main:focus { outline: none; }
 @media (hover: hover) and (pointer: fine) {
   .boton:hover span[aria-hidden] { transform: translateX(4px); }
 }
-.boton--papel { background: var(--sobre-foto); color: var(--tinta); }
+.boton--papel { background: var(--sobre-foto); color: var(--negro); }
 .boton--tinta { background: var(--tinta); color: var(--papel); }
 .boton--linea { min-height: 44px; padding: 0 14px; font-size: 14px; border: 1px solid var(--linea-fuerte); color: var(--tinta); }
 .boton--bloque { width: 100%; }
@@ -706,6 +717,8 @@ input.buscador__input:focus { outline: 2px solid var(--tinta); outline-offset: 1
 
 .capa--menu .capa__panel { inset: 0; transform: translateY(-12px); padding-top: env(safe-area-inset-top, 0px); }
 .capa--menu.open .capa__panel { transform: none; }
+/* V12: el panel del menú es oscuro y la imagen del logo viene en negro */
+.capa--menu .capa__cab img { filter: invert(1); }
 .menu { padding: 32px var(--margen); }
 .menu a { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--tinta); border-bottom: 1px solid var(--linea); }
 .menu a b { font: 400 12px var(--f-mono); color: var(--apagado); }
