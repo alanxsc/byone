@@ -1,63 +1,16 @@
 'use strict';
-/* V06: E2 cambia los frames de la portada y E3 sustituye la V por la cápsula DROP.
+/* V06: E2 cambia los frames de la portada.
+   V11: se quitó E3 (la cápsula DROP); de la portada se pasa directo al muro #drop.
    Todo cuelga de SavageMov; sin GSAP, pausa o movimiento reducido queda estático. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const portal = $('#portal');
   const inicio = $('#inicio');
   const marco = inicio && $('.portada__marco', inicio);
   let capas = [];
   let frames = [];
   let actual = -1;
   let portadaLista = false;
-
-  /* ---------- E3 · Cápsula DROP ---------- */
-  function iniciarPortal() {
-    if (!portal) return;
-    portal.innerHTML =
-      '<div class="portal__escena">' +
-        '<div class="portal__capsula" aria-hidden="true"><span class="portal__drop">DROP</span></div>' +
-        '<div class="portal__velo" aria-hidden="true"></div>' +
-      '</div>';
-
-    if (!window.SavageMov) return;
-    SavageMov.registrar('portal', {
-      montar() {
-        const caps = $('.portal__capsula', portal);
-        const texto = $('.portal__drop', portal);
-        const velo = $('.portal__velo', portal);
-        if (!caps || !texto || !velo) return;
-        const cobertura = () => {
-          const ancho = caps.offsetWidth || innerWidth * .14;
-          const alto = caps.offsetHeight || innerHeight * .6;
-          return Math.max(innerWidth / ancho, innerHeight / alto) * 1.15;
-        };
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: portal,
-            start: 'top top',
-            // V10 r2: el recorrido llega hasta que el portal sale por completo
-            // ('bottom top'), así no queda un viewport entero de negro muerto
-            // entre el velo y #drop: el velo termina cuando '01 DROP' ya está
-            // arriba, con el padding de la hoja como único negro sobre él.
-            end: 'bottom top',
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-          },
-          // El scrub sigue después del último scroll; en móvil no hay ticker
-          // de contraste, así que la cabecera se vuelve a pintar desde aquí.
-          onUpdate: () => window.Escena?.pedir(),
-        })
-          .fromTo(caps, { scale: 1 }, { scale: cobertura, ease: 'power2.in', duration: 1 }, 0)
-          .fromTo(texto, { opacity: 1 }, { opacity: 0, ease: 'none', duration: .2 }, .3)
-          .fromTo(velo, { opacity: 0 }, { opacity: 1, ease: 'none', duration: .25 }, .75);
-      },
-      desmontar() {
-        gsap.set(['.portal__capsula', '.portal__drop', '.portal__velo'], { clearProps: 'all' });
-      },
-    });
-  }
 
   /* ---------- E2 · Frames de prendas y fits ---------- */
   function fotoSrc(f) {
@@ -196,7 +149,6 @@
     },
   };
 
-  iniciarPortal();
   if (document.readyState === 'complete') iniciarPortada();
   else document.addEventListener('DOMContentLoaded', iniciarPortada, { once: true });
 })();

@@ -83,28 +83,12 @@
   const cab = $('#cab'), indice = $('#indice'), pausaFija = $('#pausaFija'), tarjeta = $('#tarjeta');
   let pendiente = 0;
   const pedir = () => { if (!pendiente) pendiente = requestAnimationFrame(cuadro); };
-  // El fondo se evalúa en el punto exacto de cada control fijo. El portal
-  // estático tiene una franja clara bajo la cabecera; en el modo animado,
-  // el velo negro indica cuándo esa franja desaparece.
+  // El tema de los controles fijos (cabecera, índice y «Pausar movimiento»)
+  // es siempre oscuro. La única excepción es 'foto': cuando la foto de #grupo
+  // domina el viewport, el resto del tramo se trata como foto oscura y recibe
+  // los velos de contraste. V11: ya no hay portal ni tema papel.
   const contiene = (r, x, y) => r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
   const fondoEn = (x, y) => {
-    const portal = $('#portal');
-    if (portal && contiene(portal.getBoundingClientRect(), x, y)) {
-      const escena = $('.portal__escena', portal);
-      const velo = $('.portal__velo', portal);
-      const caps = $('.portal__capsula', portal);
-      const animado = !pausado() && window.SavageMov?.activo() && window.gsap && window.ScrollTrigger;
-      if (velo && parseFloat(getComputedStyle(velo).opacity) >= .5) return 'negro';
-      // La cápsula negra también manda el contraste cuando ya tapa el punto.
-      if (caps && contiene(caps.getBoundingClientRect(), x, y)) return 'negro';
-      if (!animado) {
-        if (!escena) return 'papel';
-        const r = escena.getBoundingClientRect();
-        return y <= r.top + r.height * .48 ? 'papel' : 'negro';
-      }
-      return 'papel';
-    }
-
     const grupo = $('#grupo');
     if (grupo && contiene(grupo.getBoundingClientRect(), x, y)) {
       const foto = $('.grupo__foto', grupo);
@@ -114,15 +98,9 @@
         // como foto oscura y recibe los velos de contraste.
         if (r.width >= innerWidth * .4 && r.height >= innerHeight * .4) return 'foto';
       }
-      return 'papel'; // V07: #grupo pasó a fondo papel
     }
 
-    if (document.body.dataset.pagina === 'catalogo') {
-      return $$('[data-fondo="negro"]').some(h => contiene(h.getBoundingClientRect(), x, y)) ? 'negro' : 'papel';
-    }
-
-    return $$('#inicio, .hoja:not([data-fondo="negro"]), #pie')
-      .some(h => contiene(h.getBoundingClientRect(), x, y)) ? 'papel' : 'negro';
+    return 'negro';
   };
   const fondoElemento = el => {
     const r = el.getBoundingClientRect();
